@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useScrollSpy } from "@/hooks/useScrollSpy";
 
@@ -19,6 +19,19 @@ const NAV_ITEMS = [
 export const SiteHeader = () => {
   const activeSection = useScrollSpy(NAV_ITEMS.map((item) => item.id));
   const [mobileOpen, setMobileOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMobileOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
 
   const scrollTo = (id: string) => {
     const el = document.getElementById(id);
@@ -60,9 +73,12 @@ export const SiteHeader = () => {
           <div className="flex lg:hidden items-center justify-between h-12">
             <span className="font-serif text-lg text-text-primary">Menu</span>
             <button
+              ref={triggerRef}
               onClick={() => setMobileOpen(!mobileOpen)}
               className="p-2.5 text-text-secondary"
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-nav-dialog"
             >
               <svg
                 width="24"
@@ -87,6 +103,10 @@ export const SiteHeader = () => {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
+            id="mobile-nav-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu navigation"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

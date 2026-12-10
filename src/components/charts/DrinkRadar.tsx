@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import type { DimensionalScores } from "@/data/types";
+import { DIMENSIONS } from "@/lib/chart-data";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 interface Props {
@@ -10,20 +11,11 @@ interface Props {
   animate?: boolean;
 }
 
-const AXES: { key: keyof DimensionalScores; label: string }[] = [
-  { key: "boozy", label: "Boozy" },
-  { key: "refreshing", label: "Refreshing" },
-  { key: "sweet", label: "Sweet" },
-  { key: "dry", label: "Dry" },
-  { key: "bitter", label: "Bitter" },
-  { key: "tart", label: "Tart" },
-  { key: "weight", label: "Weight" },
-  { key: "complexity", label: "Complexity" },
-];
+const AXES = DIMENSIONS;
 
-const SIZE = 280;
+const SIZE = 340;
 const CENTER = SIZE / 2;
-const RADIUS = 110;
+const RADIUS = 96;
 const RINGS = [2, 4, 6, 8, 10];
 
 const polarToCartesian = (
@@ -52,7 +44,7 @@ export const DrinkRadar = ({ dimensions, color, animate = true }: Props) => {
   return (
     <svg
       viewBox={`0 0 ${SIZE} ${SIZE}`}
-      className="w-full max-w-[280px]"
+      className="w-full max-w-[340px]"
       role="img"
       aria-label={`Radar chart showing dimensional profile: ${AXES.map(
         (a) => `${a.label} ${dimensions[a.key]}/10`
@@ -110,13 +102,14 @@ export const DrinkRadar = ({ dimensions, color, animate = true }: Props) => {
 
       {/* Axis labels + values */}
       {AXES.map((axis, i) => {
-        const labelR = RADIUS + 24;
+        const labelR = RADIUS + 30;
         const pos = polarToCartesian(i * angleStep, labelR);
         const value = dimensions[axis.key];
-        const valuePos = polarToCartesian(
-          i * angleStep,
-          (value / 10) * RADIUS + 12
-        );
+        const valueR =
+          value >= 9
+            ? (value / 10) * RADIUS - 14
+            : (value / 10) * RADIUS + 12;
+        const valuePos = polarToCartesian(i * angleStep, valueR);
 
         return (
           <g key={axis.key}>

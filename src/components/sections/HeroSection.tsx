@@ -34,8 +34,9 @@ export const HeroSection = () => {
     <motion.div
       ref={sectionRef}
       id="hero"
+      tabIndex={-1}
       style={shouldReduceMotion ? {} : { marginBottom: heroMargin }}
-      className="relative min-h-[75vh] flex items-center justify-center overflow-hidden px-4"
+      className="relative min-h-[75vh] flex items-center justify-center overflow-hidden px-4 focus:outline-none"
     >
       {/* Watercolor blobs — stay fixed, content collapses independently */}
       <WatercolorBlob

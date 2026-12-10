@@ -10,7 +10,11 @@ export const PhilosophySection = () => {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <section id="philosophy" className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+    <section
+      id="philosophy"
+      tabIndex={-1}
+      className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 focus:outline-none"
+    >
       <motion.div
         ref={ref}
         initial={shouldReduceMotion ? {} : { opacity: 0, y: 16 }}

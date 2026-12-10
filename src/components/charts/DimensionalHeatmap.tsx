@@ -56,9 +56,19 @@ const PADDING = 8;
 const SVG_W = ROW_LABEL_W + DIMENSIONS.length * CELL_W + PADDING * 2;
 const SVG_H = COL_HEADER_H + drinks.length * CELL_H + PADDING * 2;
 
+const isElementFocusVisible = (el: Element): boolean => {
+  try {
+    return el.matches(":focus-visible");
+  } catch {
+    return true;
+  }
+};
+
 const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
   const shouldReduceMotion = useReducedMotion();
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
+  const [focusedRow, setFocusedRow] = useState<number | null>(null);
+  const isInteractive = Boolean(onSelectDrink);
 
   const handleRowClick = useCallback(
     (drinkId: number) => {
@@ -72,8 +82,8 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
   return (
     <svg
       viewBox={`0 0 ${SVG_W} ${SVG_H}`}
-      className="w-full max-w-[700px]"
-      role="img"
+      className="w-full max-w-[700px] overflow-visible"
+      role="group"
       aria-label={ariaLabel}
     >
       {/* Column headers */}
@@ -118,25 +128,53 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
       {drinks.map((drink, rowIdx) => {
         const y = COL_HEADER_H + rowIdx * CELL_H + PADDING;
         const isHovered = hoveredRow === rowIdx;
+        const isFocused = focusedRow === rowIdx;
 
         return (
           <g
             key={drink.id}
             onMouseEnter={() => setHoveredRow(rowIdx)}
             onMouseLeave={() => setHoveredRow(null)}
-            onClick={() => handleRowClick(drink.id)}
-            style={{ cursor: onSelectDrink ? "pointer" : "default" }}
-            role="button"
-            tabIndex={0}
-            aria-label={`${getShortName(drink)}: ${DIMENSIONS.map(
-              (d) => `${d.label} ${drink.dimensions[d.key]}`
-            ).join(", ")}`}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                handleRowClick(drink.id);
-              }
-            }}
+            onClick={isInteractive ? () => handleRowClick(drink.id) : undefined}
+            onFocus={
+              isInteractive
+                ? (e) => {
+                    if (isElementFocusVisible(e.currentTarget)) {
+                      setFocusedRow(rowIdx);
+                    }
+                  }
+                : undefined
+            }
+            onBlur={
+              isInteractive
+                ? () => setFocusedRow((prev) => (prev === rowIdx ? null : prev))
+                : undefined
+            }
+            style={{ cursor: isInteractive ? "pointer" : "default" }}
+            className={
+              isInteractive
+                ? "focus:outline-none focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2"
+                : undefined
+            }
+            role={isInteractive ? "button" : undefined}
+            tabIndex={isInteractive ? 0 : undefined}
+            aria-label={
+              isInteractive
+                ? `${getShortName(drink)}: ${DIMENSIONS.map(
+                    (d) => `${d.label} ${drink.dimensions[d.key]}`
+                  ).join(", ")}`
+                : undefined
+            }
+            onKeyDown={
+              isInteractive
+                ? (e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      handleRowClick(drink.id);
+                    }
+                  }
+                : undefined
+            }
           >
             {/* Row highlight background */}
             {isHovered && (
@@ -149,7 +187,22 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
                 fill="#FBBF24"
                 initial={shouldReduceMotion ? { opacity: 0.12 } : { opacity: 0 }}
                 animate={{ opacity: 0.12 }}
-                transition={{ duration: 0.15 }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.15 }}
+              />
+            )}
+
+            {/* Keyboard focus ring */}
+            {isFocused && (
+              <rect
+                x={PADDING - 2}
+                y={y - 1}
+                width={SVG_W - PADDING * 2 + 4}
+                height={CELL_H + 2}
+                rx={5}
+                fill="none"
+                stroke="#1C1917"
+                strokeWidth={2}
+                pointerEvents="none"
               />
             )}
 
@@ -250,34 +303,57 @@ const MiniBar = ({
 };
 
 const MobileHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
+  const isInteractive = Boolean(onSelectDrink);
+
   return (
     <div
       className="space-y-3"
-      role="img"
+      role="group"
       aria-label={`Compact dimensional scores for ${drinks.length} cocktails`}
     >
-      {drinks.map((drink) => (
-        <button
-          key={drink.id}
-          onClick={() => onSelectDrink?.(drink.id)}
-          className="w-full text-left p-3 rounded-lg bg-amber-50/50 border border-amber-100
-                     hover:bg-amber-100/60 active:bg-amber-100 transition-colors"
-        >
-          <div className="text-[13px] font-semibold text-amber-900 mb-2">
-            {getShortName(drink)}
-          </div>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-1">
-            {DIMENSIONS.map((dim, colIdx) => (
-              <MiniBar
-                key={dim.key}
-                value={drink.dimensions[dim.key]}
-                label={dim.label}
-                dimmed={activeDimension != null && activeDimension !== colIdx}
-              />
-            ))}
-          </div>
-        </button>
-      ))}
+      {drinks.map((drink) => {
+        const cardContent = (
+          <>
+            <div className="text-[13px] font-semibold text-amber-900 mb-2">
+              {getShortName(drink)}
+            </div>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-1">
+              {DIMENSIONS.map((dim, colIdx) => (
+                <MiniBar
+                  key={dim.key}
+                  value={drink.dimensions[dim.key]}
+                  label={dim.label}
+                  dimmed={activeDimension != null && activeDimension !== colIdx}
+                />
+              ))}
+            </div>
+          </>
+        );
+
+        if (!isInteractive) {
+          return (
+            <div
+              key={drink.id}
+              className="w-full text-left p-3 rounded-lg bg-amber-50/50 border border-amber-100"
+            >
+              {cardContent}
+            </div>
+          );
+        }
+
+        return (
+          <button
+            key={drink.id}
+            type="button"
+            onClick={() => onSelectDrink?.(drink.id)}
+            className="w-full text-left p-3 rounded-lg bg-amber-50/50 border border-amber-100
+                       hover:bg-amber-100/60 active:bg-amber-100 transition-colors
+                       focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1917] focus-visible:ring-offset-2"
+          >
+            {cardContent}
+          </button>
+        );
+      })}
     </div>
   );
 };

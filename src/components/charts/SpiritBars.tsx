@@ -108,6 +108,14 @@ const OUTER_RADIUS = 120;
 const THICKNESS = 36;
 const GAP_DEGREES = 2;
 
+const isElementFocusVisible = (el: Element): boolean => {
+  try {
+    return el.matches(":focus-visible");
+  } catch {
+    return true;
+  }
+};
+
 export const SpiritBars = ({
   highlightSpirit,
   onHighlightSpirit,
@@ -118,8 +126,9 @@ export const SpiritBars = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(containerRef, { once: true, margin: "-50px" });
   const [hoveredSpirit, setHoveredSpirit] = useState<string | null>(null);
+  const [focusedSpirit, setFocusedSpirit] = useState<string | null>(null);
 
-  const spiritCounts = useMemo(computeSpiritCounts, []);
+  const spiritCounts = useMemo(() => computeSpiritCounts(), []);
   const totalDrinks = useMemo(
     () => spiritCounts.reduce((sum, s) => sum + s.count, 0),
     [spiritCounts],
@@ -130,22 +139,29 @@ export const SpiritBars = ({
   const arcs = useMemo(() => {
     const totalGap = GAP_DEGREES * spiritCounts.length;
     const available = 360 - totalGap;
-    let cursor = 0;
 
-    return spiritCounts.map((item) => {
+    return spiritCounts.reduce<
+      (SpiritCount & {
+        startAngle: number;
+        endAngle: number;
+        midAngle: number;
+        path: string;
+      })[]
+    >((acc, item) => {
+      const prev = acc[acc.length - 1];
+      const startAngle = prev ? prev.endAngle + GAP_DEGREES : 0;
       const sweep = (item.count / totalDrinks) * available;
-      const startAngle = cursor;
-      const endAngle = cursor + sweep;
-      cursor = endAngle + GAP_DEGREES;
+      const endAngle = startAngle + sweep;
 
-      return {
+      acc.push({
         ...item,
         startAngle,
         endAngle,
         midAngle: startAngle + sweep / 2,
         path: describeArc(CX, CY, OUTER_RADIUS, startAngle, endAngle, THICKNESS),
-      };
-    });
+      });
+      return acc;
+    }, []);
   }, [spiritCounts, totalDrinks]);
 
   const handleArcClick = (spirit: string) => {
@@ -168,8 +184,8 @@ export const SpiritBars = ({
     <div ref={containerRef} className="w-full flex flex-col items-center">
       <svg
         viewBox={`0 0 ${SIZE} ${SIZE}`}
-        className="w-full max-w-[280px]"
-        role="img"
+        className="w-full max-w-[280px] overflow-visible"
+        role="group"
         aria-label={ariaLabel}
       >
         {/* Arc segments */}
@@ -179,6 +195,7 @@ export const SpiritBars = ({
           const isDimmed =
             highlightSpirit != null && highlightSpirit !== arc.spirit;
           const isHovered = hoveredSpirit === arc.spirit;
+          const isFocused = focusedSpirit === arc.spirit;
 
           // Compute slight outward translation for hover/highlight
           const midRad = ((arc.midAngle - 90) * Math.PI) / 180;
@@ -191,10 +208,20 @@ export const SpiritBars = ({
               key={arc.spirit}
               onMouseEnter={() => setHoveredSpirit(arc.spirit)}
               onMouseLeave={() => setHoveredSpirit(null)}
+              onFocus={(e) => {
+                if (isElementFocusVisible(e.currentTarget)) {
+                  setFocusedSpirit(arc.spirit);
+                }
+              }}
+              onBlur={() =>
+                setFocusedSpirit((prev) => (prev === arc.spirit ? null : prev))
+              }
               onClick={() => handleArcClick(arc.spirit)}
               style={{ cursor: handleHighlight ? "pointer" : "default" }}
+              className="focus:outline-none focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2"
               role="button"
               tabIndex={0}
+              aria-pressed={isHighlighted}
               aria-label={`${SPIRIT_LABELS[arc.spirit]}: ${arc.count} drink${arc.count !== 1 ? "s" : ""}`}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
@@ -265,6 +292,24 @@ export const SpiritBars = ({
                   }}
                 />
               )}
+              {/* Keyboard focus ring */}
+              {isFocused && (
+                <motion.path
+                  d={arc.path}
+                  fill="none"
+                  stroke="#1C1917"
+                  strokeWidth={2.5}
+                  animate={{
+                    translateX: tx,
+                    translateY: ty,
+                  }}
+                  transition={{ duration: shouldReduceMotion ? 0 : 0.15 }}
+                  style={{
+                    transformOrigin: `${CX}px ${CY}px`,
+                  }}
+                  pointerEvents="none"
+                />
+              )}
             </motion.g>
           );
         })}
@@ -314,7 +359,8 @@ export const SpiritBars = ({
             <button
               key={arc.spirit}
               type="button"
-              className="flex items-center gap-1.5 text-[11px] font-medium transition-opacity duration-200"
+              aria-pressed={isHighlighted}
+              className="flex items-center gap-1.5 text-[11px] font-medium transition-opacity duration-200 rounded px-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1917] focus-visible:ring-offset-2"
               style={{
                 color: isDimmed ? "#C4A882" : "#6E3A12",
                 opacity: isDimmed ? 0.5 : 1,

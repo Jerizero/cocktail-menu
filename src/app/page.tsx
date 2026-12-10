@@ -12,7 +12,6 @@ import { TechniqueSection } from "@/components/sections/TechniqueSection";
 import { RnDSection } from "@/components/sections/RnDSection";
 import { InspirationSection } from "@/components/sections/InspirationSection";
 import { PageBackgroundWrapper } from "./PageBackgroundWrapper";
-import { ScatteredBlobs } from "./ScatteredBlobs";
 import { SectionDivider } from "@/components/ui/SectionDivider";
 import { BotanicalIllustration } from "@/components/ui/BotanicalIllustration";
 import { ClientProviders } from "./ClientProviders";
@@ -29,10 +28,7 @@ export default function Home() {
         <PhilosophySection />
         <SectionDivider variant={1} />
 
-        <div className="relative">
-          <div className="hidden md:contents">
-            <ScatteredBlobs />
-          </div>
+        <div className="relative overflow-x-clip">
           <BotanicalIllustration type="plantain-leaf" className="top-[3%] -right-8 opacity-[0.07]" size={160} />
           <BotanicalIllustration type="coffee-beans" className="top-[25%] -left-4 opacity-[0.07]" size={120} />
           <BotanicalIllustration type="palm-leaf" className="top-[50%] -right-6 opacity-[0.07]" size={150} />

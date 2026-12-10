@@ -30,14 +30,20 @@ export const WatercolorBlob = ({
   const shouldReduceMotion = useReducedMotion();
   const { scrollY } = useScroll();
   const y = useTransform(scrollY, [0, 3000], [0, -150 * parallaxSpeed], { clamp: false });
+  const hasSizeClass = Boolean(
+    className && /(?:^|\s)(?:[a-z0-9-]+:)?(?:w-|h-|size-)/.test(className)
+  );
 
   return (
     <motion.div
-      style={{ y: shouldReduceMotion ? 0 : y }}
+      style={{
+        y: shouldReduceMotion ? 0 : y,
+        ...(hasSizeClass ? {} : { width: size, height: size }),
+      }}
       className={cn("absolute pointer-events-none", className)}
       aria-hidden="true"
     >
-      <svg viewBox="0 0 200 200" width={size} height={size} xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 200 200" className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
         <path
           d={BLOB_SHAPES[variant]}
           transform="translate(100 100)"

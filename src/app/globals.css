@@ -103,21 +103,6 @@ html {
   border-radius: 2px;
 }
 
-.section-accent-right {
-  position: relative;
-}
-.section-accent-right::before {
-  content: '';
-  position: absolute;
-  right: 0;
-  top: 10%;
-  bottom: 10%;
-  width: 3px;
-  background: linear-gradient(to bottom, transparent, var(--warm-brown), transparent);
-  opacity: 0.15;
-  border-radius: 2px;
-}
-
 /* Scrollbar-hide for inspiration horizontal scroll */
 .scrollbar-hide::-webkit-scrollbar {
   display: none;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { AnimatePresence } from "framer-motion";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -16,30 +16,79 @@ export const MenuSection = () => {
   const [activeCategory, setActiveCategory] = useState<Category>("aperitivos");
   const [selectedDrink, setSelectedDrink] = useState<Drink | null>(null);
   const { pendingDrinkId, clearPendingDrink } = useDrinkNavigation();
+  const triggerElementRef = useRef<HTMLElement | null>(null);
+  const selectedDrinkRef = useRef<Drink | null>(null);
+
+  useEffect(() => {
+    selectedDrinkRef.current = selectedDrink;
+  }, [selectedDrink]);
 
   const filtered = drinks.filter((d) => d.category === activeCategory);
 
-  const openDrink = useCallback((drink: Drink) => {
+  const openDrink = useCallback((drink: Drink, triggerEl?: HTMLElement | null) => {
+    if (triggerEl !== undefined) {
+      triggerElementRef.current = triggerEl;
+    } else {
+      const active = document.activeElement;
+      triggerElementRef.current =
+        active instanceof HTMLElement && active !== document.body ? active : null;
+    }
+    selectedDrinkRef.current = drink;
     setSelectedDrink(drink);
     window.history.replaceState(null, "", `#drink-${drink.slug}`);
   }, []);
 
+  const restoreFocus = useCallback((closedDrinkId: number | null) => {
+    const trigger = triggerElementRef.current;
+    triggerElementRef.current = null;
+
+    if (trigger && trigger.isConnected && trigger !== document.body) {
+      trigger.focus({ preventScroll: true });
+      return;
+    }
+
+    if (closedDrinkId !== null) {
+      const card = document.querySelector<HTMLElement>(
+        `#menu [data-drink-id="${closedDrinkId}"]`
+      );
+      if (card) {
+        card.focus({ preventScroll: true });
+        return;
+      }
+    }
+
+    const heading = document.querySelector<HTMLElement>("#menu h2");
+    if (heading) {
+      if (!heading.hasAttribute("tabindex")) {
+        heading.setAttribute("tabindex", "-1");
+      }
+      heading.focus({ preventScroll: true });
+    }
+  }, []);
+
   const closeDrink = useCallback(() => {
+    const closedId = selectedDrinkRef.current?.id ?? null;
+    selectedDrinkRef.current = null;
     setSelectedDrink(null);
     window.history.replaceState(null, "", window.location.pathname);
-  }, []);
+    restoreFocus(closedId);
+  }, [restoreFocus]);
 
   // Handle cross-section navigation: when another section requests a drink modal
   useEffect(() => {
     if (pendingDrinkId === null) return;
     const drink = drinks.find((d) => d.id === pendingDrinkId);
     if (drink) {
+      const active = document.activeElement;
+      const trigger =
+        active instanceof HTMLElement && active !== document.body ? active : null;
       setActiveCategory(drink.category);
       // Small delay so category switch renders before modal opens
-      setTimeout(() => {
-        openDrink(drink);
+      const timer = setTimeout(() => {
+        openDrink(drink, trigger);
         clearPendingDrink();
       }, 100);
+      return () => clearTimeout(timer);
     } else {
       clearPendingDrink();
     }
@@ -97,7 +146,7 @@ export const MenuSection = () => {
             key={drink.id}
             drink={drink}
             index={i}
-            onClick={() => openDrink(drink)}
+            onClick={(e) => openDrink(drink, e.currentTarget)}
           />
         ))}
       </div>

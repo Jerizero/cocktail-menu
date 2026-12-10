@@ -9,6 +9,7 @@ import { StatusBadge } from "./StatusBadge";
 import { SPIRIT_COLORS, CATEGORY_COLORS } from "@/lib/colors";
 import { useScrollLock } from "@/hooks/useScrollLock";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useDialogFocus } from "@/hooks/useDialogFocus";
 
 interface Props {
   drink: Drink;
@@ -35,41 +36,30 @@ const SLIDE_VARIANTS = {
 };
 
 export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }: Props) => {
-  const modalRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const shouldReduceMotion = useReducedMotion();
   const [direction, setDirection] = useState(0);
+  const [hasSwitchedDrink, setHasSwitchedDrink] = useState(false);
+  const [initialDrinkId] = useState(drink.id);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   useScrollLock(true);
 
   const spiritColor =
     SPIRIT_COLORS[drink.spirits[0]] || CATEGORY_COLORS[drink.category];
 
-  // Focus trap
+  useDialogFocus({
+    containerRef: dialogRef,
+    initialFocusRef: closeButtonRef,
+    activeKey: `${drink.id}-${Boolean(hasPrev)}-${Boolean(hasNext)}`,
+  });
+
+  // Reset card scroll position when switching drinks
   useEffect(() => {
-    const modal = modalRef.current;
-    if (!modal) return;
-
-    const focusables = modal.querySelectorAll<HTMLElement>(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-    );
-    const first = focusables[0];
-    const last = focusables[focusables.length - 1];
-
-    const handleTab = (e: KeyboardEvent) => {
-      if (e.key === "Tab") {
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last?.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first?.focus();
-        }
-      }
-    };
-
-    first?.focus();
-    document.addEventListener("keydown", handleTab);
-    return () => document.removeEventListener("keydown", handleTab);
+    if (cardRef.current) {
+      cardRef.current.scrollTop = 0;
+    }
   }, [drink.id]);
 
   // Keyboard navigation
@@ -78,10 +68,12 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
       if (e.key === "Escape") onClose();
       if (e.key === "ArrowLeft" && hasPrev && onPrev) {
         setDirection(-1);
+        setHasSwitchedDrink(true);
         onPrev();
       }
       if (e.key === "ArrowRight" && hasNext && onNext) {
         setDirection(1);
+        setHasSwitchedDrink(true);
         onNext();
       }
     },
@@ -96,6 +88,7 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
   const handlePrev = () => {
     if (hasPrev && onPrev) {
       setDirection(-1);
+      setHasSwitchedDrink(true);
       onPrev();
     }
   };
@@ -103,6 +96,7 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
   const handleNext = () => {
     if (hasNext && onNext) {
       setDirection(1);
+      setHasSwitchedDrink(true);
       onNext();
     }
   };
@@ -122,9 +116,11 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
         if (dx < 0 && hasNext && onNext) {
           setDirection(1);
+          setHasSwitchedDrink(true);
           onNext();
         } else if (dx > 0 && hasPrev && onPrev) {
           setDirection(-1);
+          setHasSwitchedDrink(true);
           onPrev();
         }
       }
@@ -132,8 +128,15 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
     [hasPrev, hasNext, onPrev, onNext]
   );
 
+  const liveAnnouncement =
+    hasSwitchedDrink || drink.id !== initialDrinkId ? drink.name : "";
+
   return (
     <motion.div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={drink.name}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -144,11 +147,22 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
       }}
     >
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-text-primary/60 backdrop-blur-md" />
+      <div
+        data-testid="drink-modal-backdrop"
+        aria-hidden="true"
+        onClick={onClose}
+        className="absolute inset-0 bg-text-primary/60 backdrop-blur-md"
+      />
+
+      {/* Screen reader announcement when switching drinks */}
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {liveAnnouncement}
+      </div>
 
       {/* Navigation arrows — hidden on mobile, replaced by swipe */}
       {hasPrev && onPrev && (
         <button
+          type="button"
           onClick={handlePrev}
           className="hidden md:block absolute left-8 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-cream/80 backdrop-blur-sm border border-border/50 text-text-secondary hover:text-text-primary hover:bg-cream transition-all duration-200 shadow-lg"
           aria-label="Previous drink"
@@ -160,6 +174,7 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
       )}
       {hasNext && onNext && (
         <button
+          type="button"
           onClick={handleNext}
           className="hidden md:block absolute right-8 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-cream/80 backdrop-blur-sm border border-border/50 text-text-secondary hover:text-text-primary hover:bg-cream transition-all duration-200 shadow-lg"
           aria-label="Next drink"
@@ -170,35 +185,38 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
         </button>
       )}
 
-      {/* Modal — editorial slideshow card */}
-      <AnimatePresence mode="wait" custom={direction}>
-        <motion.div
-          key={drink.id}
-          ref={modalRef}
-          role="dialog"
-          aria-modal="true"
-          aria-label={drink.name}
-          custom={direction}
-          variants={shouldReduceMotion ? undefined : SLIDE_VARIANTS}
-          initial={shouldReduceMotion ? {} : "enter"}
-          animate="center"
-          exit={shouldReduceMotion ? {} : "exit"}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-20 bg-cream border border-border/30 rounded-2xl max-w-3xl w-full mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto shadow-2xl pb-[env(safe-area-inset-bottom)]"
-          style={{ touchAction: "pan-y" }}
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
+      {/* Persistent modal card shell */}
+      <div
+        ref={cardRef}
+        className="relative z-20 bg-cream border border-border/30 rounded-2xl max-w-3xl w-full mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto overflow-x-hidden shadow-2xl pb-[env(safe-area-inset-bottom)]"
+        style={{ touchAction: "pan-y" }}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
+        {/* Close button — stays mounted across drink transitions */}
+        <button
+          ref={closeButtonRef}
+          type="button"
+          onClick={onClose}
+          className="absolute top-4 right-4 z-20 p-2.5 sm:p-2 text-text-muted hover:text-text-primary transition-colors duration-200 rounded-full hover:bg-cream-dark focus:outline-none focus:ring-2 focus:ring-amber/40"
+          aria-label="Close"
         >
-          {/* Close button */}
-          <button
-            onClick={onClose}
-            className="absolute top-4 right-4 z-20 p-2.5 sm:p-2 text-text-muted hover:text-text-primary transition-colors duration-200 rounded-full hover:bg-cream-dark focus:outline-none focus:ring-2 focus:ring-amber/40"
-            aria-label="Close"
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M4 4l12 12M4 16L16 4" />
+          </svg>
+        </button>
+
+        {/* Modal — editorial slideshow content */}
+        <AnimatePresence mode="wait" custom={direction}>
+          <motion.div
+            key={drink.id}
+            custom={direction}
+            variants={shouldReduceMotion ? undefined : SLIDE_VARIANTS}
+            initial={shouldReduceMotion ? {} : "enter"}
+            animate="center"
+            exit={shouldReduceMotion ? {} : "exit"}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           >
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M4 4l12 12M4 16L16 4" />
-            </svg>
-          </button>
 
           {/* Hero area — large illustration + identity */}
           <div
@@ -396,8 +414,9 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
               </>
             )}
           </div>
-        </motion.div>
-      </AnimatePresence>
+          </motion.div>
+        </AnimatePresence>
+      </div>
     </motion.div>
   );
 };

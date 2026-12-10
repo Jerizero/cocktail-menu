@@ -10,7 +10,7 @@ import { SPIRIT_COLORS, CATEGORY_COLORS } from "@/lib/colors";
 interface Props {
   drink: Drink;
   index: number;
-  onClick: () => void;
+  onClick: (e: React.MouseEvent<HTMLButtonElement>) => void;
 }
 
 const DIMENSION_LABELS: Record<string, string> = {
@@ -41,6 +41,7 @@ export const DrinkCard = ({ drink, index, onClick }: Props) => {
 
   return (
     <motion.button
+      data-drink-id={drink.id}
       onClick={onClick}
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}

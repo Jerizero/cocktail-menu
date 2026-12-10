@@ -447,27 +447,34 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
       </svg>
 
       {/* Legend / key */}
-      <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 px-2">
-        {drinks.map((drink, i) => (
-          <button
-            key={drink.id}
-            onClick={() => onSelectDrink?.(drink.id)}
-            className="flex items-center gap-1.5 text-left py-0.5 hover:bg-amber-50 rounded px-1 transition-colors"
-          >
-            <span
-              className="w-4 h-4 rounded-full text-[9px] font-bold flex items-center justify-center shrink-0"
-              style={{
-                backgroundColor: CATEGORY_COLORS[drink.category],
-                color: "#FFFBEB",
-              }}
+      <div className="mt-3 grid grid-cols-2 gap-x-2 gap-y-1.5 px-2">
+        {drinks.map((drink, i) => {
+          const isSelected = selectedId === drink.id;
+          return (
+            <button
+              key={drink.id}
+              type="button"
+              aria-pressed={isSelected}
+              onClick={() => onSelectDrink?.(drink.id)}
+              className={`touch-target flex items-center gap-1.5 min-w-0 w-full text-left py-2 px-2 rounded-md cursor-pointer interactive-focus interactive-press ${
+                isSelected ? "bg-amber/10" : "hover:bg-amber-50"
+              }`}
             >
-              {i + 1}
-            </span>
-            <span className="text-[11px] text-amber-900 truncate">
-              {getShortName(drink)}
-            </span>
-          </button>
-        ))}
+              <span
+                className="w-4 h-4 rounded-full text-[9px] font-bold flex items-center justify-center shrink-0"
+                style={{
+                  backgroundColor: CATEGORY_COLORS[drink.category],
+                  color: "#FFFBEB",
+                }}
+              >
+                {i + 1}
+              </span>
+              <span className="text-[11px] text-amber-900 truncate">
+                {getShortName(drink)}
+              </span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );

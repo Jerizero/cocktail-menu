@@ -4,20 +4,22 @@ import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useScrollSpy } from "@/hooks/useScrollSpy";
 
-const NAV_ITEMS = [
+export const NAV_ITEMS = [
   { id: "hero", label: "Home" },
   { id: "philosophy", label: "Philosophy" },
   { id: "menu", label: "The Menu" },
+  { id: "roots", label: "Our Roots" },
   { id: "dimensions", label: "Analysis" },
   { id: "flavor-map", label: "Flavor Map" },
   { id: "spirits", label: "Spirits" },
-  { id: "roots", label: "Our Roots" },
   { id: "techniques", label: "Techniques" },
   { id: "rnd", label: "R&D Lab" },
-];
+] as const;
+
+const SECTION_IDS = NAV_ITEMS.map((item) => item.id);
 
 export const SiteHeader = () => {
-  const activeSection = useScrollSpy(NAV_ITEMS.map((item) => item.id));
+  const activeSection = useScrollSpy(SECTION_IDS);
   const [mobileOpen, setMobileOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
 

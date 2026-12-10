@@ -35,14 +35,9 @@ export const MenuSection = () => {
     const drink = drinks.find((d) => d.id === pendingDrinkId);
     if (drink) {
       setActiveCategory(drink.category);
-      // Small delay so category switch renders before modal opens
-      setTimeout(() => {
-        openDrink(drink);
-        clearPendingDrink();
-      }, 100);
-    } else {
-      clearPendingDrink();
+      openDrink(drink);
     }
+    clearPendingDrink();
   }, [pendingDrinkId, clearPendingDrink, openDrink]);
 
   // Navigate between drinks within the same category

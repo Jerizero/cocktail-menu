@@ -22,7 +22,7 @@ export default function Home() {
     <ClientProviders>
       <SiteHeader />
       <PageBackgroundWrapper />
-      <main className="relative pt-14 lg:pt-14">
+      <main className="relative pt-[calc(3rem+1px+env(safe-area-inset-top))] lg:pt-[calc(3.5rem+1px)]">
         {/* Act I: The Hook */}
         <HeroSection />
         <NarrativeSection />

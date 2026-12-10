@@ -58,6 +58,13 @@ body::after {
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: calc(3rem + 1px + env(safe-area-inset-top, 0px));
+}
+
+@media (min-width: 1024px) {
+  html {
+    scroll-padding-top: calc(3.5rem + 1px + env(safe-area-inset-top, 0px));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

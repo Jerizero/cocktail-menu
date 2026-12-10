@@ -99,7 +99,7 @@ export const DimensionalSection = () => {
   }, []);
 
   return (
-    <SectionWrapper id="dimensions" entrance="none" drift="left" className="section-accent-left">
+    <SectionWrapper id="dimensions" entrance="none" drift="left">
       <SectionHeading
         title="Dimensional Analysis"
         subtitle="Eight dimensions reveal how 15 drinks create a balanced menu"

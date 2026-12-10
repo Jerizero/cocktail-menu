@@ -29,7 +29,7 @@ export default function Home() {
         <PhilosophySection />
         <SectionDivider variant={1} />
 
-        <div className="relative">
+        <div className="relative overflow-x-clip">
           <div className="hidden md:contents">
             <ScatteredBlobs />
           </div>

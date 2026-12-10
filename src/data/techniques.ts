@@ -27,7 +27,7 @@ export const techniques: Technique[] = [
     id: "enzyme-clarification",
     name: "Enzyme clarification (Pectinex)",
     category: "clarification",
-    usedIn: [7],
+    usedIn: [9],
     keyNotes: "Decant + coffee filter polish.",
   },
   {
@@ -56,6 +56,7 @@ export const techniques: Technique[] = [
     name: "Spice tea",
     category: "infusion",
     usedIn: [],
+    sideProject: "Coquito",
     keyNotes:
       "Toast whole spices \u2192 smash \u2192 steep. Never ground spice directly.",
   },
@@ -64,6 +65,7 @@ export const techniques: Technique[] = [
     name: "Fat-wash spirits",
     category: "infusion",
     usedIn: [],
+    sideProject: "Coquito",
     keyNotes: "4oz oil per 750ml. Both spirits washed together.",
   },
   {

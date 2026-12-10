@@ -119,10 +119,14 @@ export const SpiritBars = ({
   const isInView = useInView(containerRef, { once: true, margin: "-50px" });
   const [hoveredSpirit, setHoveredSpirit] = useState<string | null>(null);
 
-  const spiritCounts = useMemo(computeSpiritCounts, []);
-  const totalDrinks = useMemo(
+  const spiritCounts = useMemo(() => computeSpiritCounts(), []);
+  const totalSpiritOccurrences = useMemo(
     () => spiritCounts.reduce((sum, s) => sum + s.count, 0),
     [spiritCounts],
+  );
+  const alcoholicDrinkCount = useMemo(
+    () => drinks.filter((d) => d.spirits.length > 0).length,
+    [],
   );
   const uniqueSpirits = spiritCounts.length;
 
@@ -132,21 +136,26 @@ export const SpiritBars = ({
     const available = 360 - totalGap;
     let cursor = 0;
 
-    return spiritCounts.map((item) => {
-      const sweep = (item.count / totalDrinks) * available;
+    const result = [];
+    for (const item of spiritCounts) {
+      const sweep =
+        totalSpiritOccurrences > 0
+          ? (item.count / totalSpiritOccurrences) * available
+          : 0;
       const startAngle = cursor;
       const endAngle = cursor + sweep;
       cursor = endAngle + GAP_DEGREES;
 
-      return {
+      result.push({
         ...item,
         startAngle,
         endAngle,
         midAngle: startAngle + sweep / 2,
         path: describeArc(CX, CY, OUTER_RADIUS, startAngle, endAngle, THICKNESS),
-      };
-    });
-  }, [spiritCounts, totalDrinks]);
+      });
+    }
+    return result;
+  }, [spiritCounts, totalSpiritOccurrences]);
 
   const handleArcClick = (spirit: string) => {
     if (!handleHighlight) return;
@@ -157,7 +166,7 @@ export const SpiritBars = ({
     }
   };
 
-  const ariaLabel = `Donut chart showing spirit distribution across ${drinks.length} cocktails. ${spiritCounts
+  const ariaLabel = `Donut chart showing spirit distribution across ${alcoholicDrinkCount} cocktails. ${spiritCounts
     .map(
       (s) =>
         `${SPIRIT_LABELS[s.spirit]}: ${s.count} drink${s.count !== 1 ? "s" : ""}`,
@@ -298,7 +307,7 @@ export const SpiritBars = ({
           className="text-[10px] font-medium"
           fill="#8C4310"
         >
-          {totalDrinks} Drinks
+          {alcoholicDrinkCount} Drinks
         </text>
       </svg>
 

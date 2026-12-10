@@ -165,7 +165,7 @@ Count distinct flavor voices per drink. If more than 4 (excluding water/ice/bitt
 - **Modifiers**: Spiced Bean & Batata Nectar, Rum-Raisin
 - **Technique**: Pectinex + agar-agar for viscosity (NOT clarified — served thick/rich)
 - **Status**: Spec'd, not tested
-- **Notes**: Differentiated from Piña Colada by texture — this is viscous/rich, Piña Colada is crystal clear/elegant.
+- **Notes**: Differentiated from Piña Fantasma (#11) by texture — this is viscous and rich on a rock, while Piña Fantasma is frozen.
 
 #### 10. El Tabaquero — Tenares Homage (Smoked Old Fashioned)
 - **Base**: VSOP Cognac
@@ -309,7 +309,7 @@ Count distinct flavor voices per drink. If more than 4 (excluding water/ice/bitt
 | Milk clarification + backloading | Sueño | Punch INTO milk. Backload anything without tannins. Triple coffee filter. |
 | Oleo-Tang / Oleocitrate | Sueño | PEELS not zest. Citric acid + Tang as abrasive. |
 | Blender fat-wash | Coco Concon | Flash blend 10-15s, freeze, skim fat cap, strain. |
-| Enzyme clarification (Pectinex) | Alpine cordial, Cafecito foam | Decant + coffee filter polish. |
+| Enzyme clarification (Pectinex) | Alpine cordial, Habichuela Dulce (#9) | Decant + coffee filter polish. |
 | Direct warm infusion | Negroni (plantain in gin) | 24-48hr room temp, freeze, strain. |
 | Oven roast infusion | Negroni (alternative) | 400°F, 20-25 min, no oil needed. |
 | Acid adjustment | Sueño (naranja agria mimic) | Citric + malic acid blend. |

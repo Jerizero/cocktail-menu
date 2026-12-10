@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 // Section color stops — more pronounced warmth shift for visual rhythm
@@ -33,36 +33,37 @@ const getColor = (progress: number): string => {
 
 export const PageBackground = () => {
   const shouldReduceMotion = useReducedMotion();
-  const [color, setColor] = useState(getColor(0));
 
   useEffect(() => {
     if (shouldReduceMotion) {
       // Snap to midpoint color
-      setColor(getColor(0.5));
-      return;
+      document.body.style.backgroundColor = getColor(0.5);
+      return () => {
+        document.body.style.backgroundColor = "";
+      };
     }
 
     let ticking = false;
+    let rafId = 0;
     const onScroll = () => {
       if (ticking) return;
       ticking = true;
-      requestAnimationFrame(() => {
+      rafId = requestAnimationFrame(() => {
         const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
         const progress = maxScroll > 0 ? window.scrollY / maxScroll : 0;
-        setColor(getColor(progress));
+        document.body.style.backgroundColor = getColor(progress);
         ticking = false;
       });
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(rafId);
+      document.body.style.backgroundColor = "";
+    };
   }, [shouldReduceMotion]);
-
-  useEffect(() => {
-    document.body.style.backgroundColor = color;
-    return () => { document.body.style.backgroundColor = ""; };
-  }, [color]);
 
   return null; // No DOM — just sets body background
 };

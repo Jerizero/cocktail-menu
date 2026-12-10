@@ -119,7 +119,7 @@ export const SpiritBars = ({
   const isInView = useInView(containerRef, { once: true, margin: "-50px" });
   const [hoveredSpirit, setHoveredSpirit] = useState<string | null>(null);
 
-  const spiritCounts = useMemo(computeSpiritCounts, []);
+  const spiritCounts = useMemo(() => computeSpiritCounts(), []);
   const totalDrinks = useMemo(
     () => spiritCounts.reduce((sum, s) => sum + s.count, 0),
     [spiritCounts],
@@ -131,21 +131,24 @@ export const SpiritBars = ({
     const totalGap = GAP_DEGREES * spiritCounts.length;
     const available = 360 - totalGap;
     let cursor = 0;
+    const result = [];
 
-    return spiritCounts.map((item) => {
+    for (const item of spiritCounts) {
       const sweep = (item.count / totalDrinks) * available;
       const startAngle = cursor;
       const endAngle = cursor + sweep;
       cursor = endAngle + GAP_DEGREES;
 
-      return {
+      result.push({
         ...item,
         startAngle,
         endAngle,
         midAngle: startAngle + sweep / 2,
         path: describeArc(CX, CY, OUTER_RADIUS, startAngle, endAngle, THICKNESS),
-      };
-    });
+      });
+    }
+
+    return result;
   }, [spiritCounts, totalDrinks]);
 
   const handleArcClick = (spirit: string) => {

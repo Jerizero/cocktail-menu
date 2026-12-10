@@ -175,7 +175,7 @@ const Annotation = ({
 const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
   const shouldReduceMotion = useReducedMotion();
   const [hoveredId, setHoveredId] = useState<number | null>(null);
-  const labelPlacements = useMemo(computeLabelPlacements, []);
+  const labelPlacements = useMemo(() => computeLabelPlacements(), []);
 
   const centerX = PLOT_W / 2;
   const centerY = PLOT_H / 2;

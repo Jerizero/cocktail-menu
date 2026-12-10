@@ -1,21 +1,17 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useSyncExternalStore } from "react";
 
-export const useReducedMotion = (): boolean => {
-  const [shouldReduceMotion, setShouldReduceMotion] = useState(false);
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
-  useEffect(() => {
-    const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setShouldReduceMotion(mql.matches);
-
-    const handler = (e: MediaQueryListEvent) => {
-      setShouldReduceMotion(e.matches);
-    };
-
-    mql.addEventListener("change", handler);
-    return () => mql.removeEventListener("change", handler);
-  }, []);
-
-  return shouldReduceMotion;
+const subscribe = (onStoreChange: () => void) => {
+  const mql = window.matchMedia(REDUCED_MOTION_QUERY);
+  mql.addEventListener("change", onStoreChange);
+  return () => mql.removeEventListener("change", onStoreChange);
 };
+
+const getSnapshot = () => window.matchMedia(REDUCED_MOTION_QUERY).matches;
+const getServerSnapshot = () => false;
+
+export const useReducedMotion = (): boolean =>
+  useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);

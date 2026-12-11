@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Menu, X } from "lucide-react";
 import { useScrollSpy } from "@/hooks/useScrollSpy";
 
 const NAV_ITEMS = [
@@ -80,20 +81,11 @@ export const SiteHeader = () => {
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav-dialog"
             >
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                {mobileOpen ? (
-                  <path d="M6 6l12 12M6 18L18 6" />
-                ) : (
-                  <path d="M4 6h16M4 12h16M4 18h16" />
-                )}
-              </svg>
+              {mobileOpen ? (
+                <X className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <Menu className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
+              )}
             </button>
           </div>
         </nav>

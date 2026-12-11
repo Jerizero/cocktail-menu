@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { ArrowRight } from "lucide-react";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { DRMap, RegionSelector } from "@/components/ui/DRMap";
@@ -36,9 +37,10 @@ const RegionDetail = ({ regionId }: { regionId: Region }) => {
           <button
             type="button"
             onClick={() => openDrinkModal(drink.id)}
-            className="text-amber font-semibold hover:text-amber-700 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-amber font-semibold hover:text-amber-700 transition-colors cursor-pointer"
           >
-            {drink.name} →
+            <span>{drink.name}</span>
+            <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
       </div>

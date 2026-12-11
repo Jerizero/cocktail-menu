@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useRef, forwardRef } from "react";
-import { motion, AnimatePresence, useIsPresent, type Variants } from "framer-motion";
+import { useState, useRef } from "react";
+import type { Variants } from "framer-motion";
+import { PopLayoutPanel, PopLayoutPresence, POP_ENTER_EASE_OUT, POP_EXIT } from "@/components/ui/PopLayoutPanel";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { FlavorScatter } from "@/components/charts/FlavorScatter";
@@ -30,57 +31,17 @@ const getTopScores = (dimensions: DimensionalScores) =>
     .sort(([, a], [, b]) => b - a)
     .slice(0, 3);
 
-const ENTER_TRANSITION = { duration: 0.14, ease: [0, 0, 0.2, 1] as const };
-const EXIT_TRANSITION = { duration: 0.08, ease: [0.4, 0, 1, 1] as const };
-const REDUCED_TRANSITION = { duration: 0 };
-
 const panelVariants: Variants = {
   initial: { opacity: 0, x: 16 },
-  animate: { opacity: 1, x: 0, transition: ENTER_TRANSITION },
-  exit: { opacity: 0, x: -12, transition: EXIT_TRANSITION },
+  animate: { opacity: 1, x: 0, transition: POP_ENTER_EASE_OUT },
+  exit: { opacity: 0, x: -12, transition: POP_EXIT },
 };
 
 const mobilePanelVariants: Variants = {
   initial: { opacity: 0, y: 16 },
-  animate: { opacity: 1, y: 0, transition: ENTER_TRANSITION },
-  exit: { opacity: 0, y: -12, transition: EXIT_TRANSITION },
+  animate: { opacity: 1, y: 0, transition: POP_ENTER_EASE_OUT },
+  exit: { opacity: 0, y: -12, transition: POP_EXIT },
 };
-
-const reducedPanelVariants: Variants = {
-  initial: { opacity: 1, x: 0, y: 0 },
-  animate: { opacity: 1, x: 0, y: 0, transition: REDUCED_TRANSITION },
-  exit: { opacity: 0, x: 0, y: 0, transition: REDUCED_TRANSITION },
-};
-
-interface FlavorDetailCardProps {
-  variants: Variants;
-  shouldReduceMotion: boolean;
-  className: string;
-  children: React.ReactNode;
-}
-
-const FlavorDetailCard = forwardRef<HTMLDivElement, FlavorDetailCardProps>(
-  ({ variants, shouldReduceMotion, className, children }, ref) => {
-    const isPresent = useIsPresent();
-
-    return (
-      <motion.div
-        ref={ref}
-        aria-hidden={!isPresent || undefined}
-        variants={shouldReduceMotion ? reducedPanelVariants : variants}
-        initial="initial"
-        animate="animate"
-        exit="exit"
-        transition={shouldReduceMotion ? REDUCED_TRANSITION : undefined}
-        className={`${className} ${isPresent ? "relative z-10" : "z-0 pointer-events-none"}`}
-      >
-        {children}
-      </motion.div>
-    );
-  }
-);
-
-FlavorDetailCard.displayName = "FlavorDetailCard";
 
 export const FlavorMapSection = () => {
   const [selectedDrinkId, setSelectedDrinkId] = useState<number | null>(null);
@@ -178,18 +139,16 @@ export const FlavorMapSection = () => {
             />
           </div>
 
-          <div className="relative">
-            <AnimatePresence mode="popLayout" initial={false}>
-              <FlavorDetailCard
-                key={selectedDrinkId ?? "empty"}
-                variants={panelVariants}
-                shouldReduceMotion={shouldReduceMotion}
-                className="rounded-2xl border border-amber-200/40 bg-amber-50/30 p-6"
-              >
-                {detailContent}
-              </FlavorDetailCard>
-            </AnimatePresence>
-          </div>
+          <PopLayoutPresence>
+            <PopLayoutPanel
+              key={selectedDrinkId ?? "empty"}
+              variants={panelVariants}
+              shouldReduceMotion={shouldReduceMotion}
+              className="rounded-2xl border border-amber-200/40 bg-amber-50/30 p-6"
+            >
+              {detailContent}
+            </PopLayoutPanel>
+          </PopLayoutPresence>
         </div>
       )}
 
@@ -203,17 +162,17 @@ export const FlavorMapSection = () => {
             />
           </div>
 
-          <div ref={detailRef} className="relative">
-            <AnimatePresence mode="popLayout" initial={false}>
-              <FlavorDetailCard
+          <div ref={detailRef}>
+            <PopLayoutPresence>
+              <PopLayoutPanel
                 key={selectedDrinkId ?? "empty"}
                 variants={mobilePanelVariants}
                 shouldReduceMotion={shouldReduceMotion}
                 className="rounded-2xl border border-amber-200/40 bg-amber-50/30 p-5"
               >
                 {detailContent}
-              </FlavorDetailCard>
-            </AnimatePresence>
+              </PopLayoutPanel>
+            </PopLayoutPresence>
           </div>
         </div>
       )}

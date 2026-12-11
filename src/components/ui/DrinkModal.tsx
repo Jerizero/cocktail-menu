@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useCallback, useState, forwardRef } from "react";
-import { motion, AnimatePresence, useIsPresent } from "framer-motion";
+import { useEffect, useRef, useCallback, useState } from "react";
+import { motion } from "framer-motion";
+import { PopLayoutPanel, PopLayoutPresence, POP_ENTER_EASE_SMOOTH, POP_EXIT, POP_REDUCED } from "./PopLayoutPanel";
 import type { Drink } from "@/data/types";
 import { DrinkRadar } from "@/components/charts/DrinkRadar";
 import { DrinkIllustration } from "./DrinkIllustration";
@@ -19,10 +20,6 @@ interface Props {
   hasNext?: boolean;
 }
 
-const ENTER_TRANSITION = { duration: 0.14, ease: [0.22, 1, 0.36, 1] as const };
-const EXIT_TRANSITION = { duration: 0.08, ease: [0.4, 0, 1, 1] as const };
-const REDUCED_TRANSITION = { duration: 0 };
-
 const SLIDE_VARIANTS = {
   enter: (direction: number) => ({
     x: direction === 0 ? 0 : direction > 0 ? 48 : -48,
@@ -31,308 +28,14 @@ const SLIDE_VARIANTS = {
   center: {
     x: 0,
     opacity: 1,
-    transition: ENTER_TRANSITION,
+    transition: POP_ENTER_EASE_SMOOTH,
   },
   exit: (direction: number) => ({
     x: direction === 0 ? 0 : direction < 0 ? 48 : -48,
     opacity: 0,
-    transition: EXIT_TRANSITION,
+    transition: POP_EXIT,
   }),
 };
-
-const REDUCED_SLIDE_VARIANTS = {
-  enter: {
-    x: 0,
-    opacity: 1,
-  },
-  center: {
-    x: 0,
-    opacity: 1,
-    transition: REDUCED_TRANSITION,
-  },
-  exit: {
-    x: 0,
-    opacity: 0,
-    transition: REDUCED_TRANSITION,
-  },
-};
-
-interface DrinkModalCardProps {
-  drink: Drink;
-  spiritColor: string;
-  direction: number;
-  shouldReduceMotion: boolean;
-  hasPrev?: boolean;
-  hasNext?: boolean;
-  onClose: () => void;
-  onTouchStart: (e: React.TouchEvent) => void;
-  onTouchEnd: (e: React.TouchEvent) => void;
-  onDialogNode: (id: number, node: HTMLDivElement | null) => void;
-}
-
-const DrinkModalCard = forwardRef<HTMLDivElement, DrinkModalCardProps>(
-  (
-    {
-      drink,
-      spiritColor,
-      direction,
-      shouldReduceMotion,
-      hasPrev,
-      hasNext,
-      onClose,
-      onTouchStart,
-      onTouchEnd,
-      onDialogNode,
-    },
-    forwardedRef
-  ) => {
-    const isPresent = useIsPresent();
-
-    const setRefs = useCallback(
-      (node: HTMLDivElement | null) => {
-        if (typeof forwardedRef === "function") {
-          forwardedRef(node);
-        } else if (forwardedRef) {
-          forwardedRef.current = node;
-        }
-        onDialogNode(drink.id, node);
-      },
-      [forwardedRef, onDialogNode, drink.id]
-    );
-
-    return (
-      <motion.div
-        ref={setRefs}
-        role={isPresent ? "dialog" : undefined}
-        aria-modal={isPresent ? "true" : undefined}
-        aria-label={isPresent ? drink.name : undefined}
-        aria-hidden={!isPresent || undefined}
-        custom={direction}
-        variants={shouldReduceMotion ? REDUCED_SLIDE_VARIANTS : SLIDE_VARIANTS}
-        initial="enter"
-        animate="center"
-        exit="exit"
-        transition={shouldReduceMotion ? REDUCED_TRANSITION : undefined}
-        className={`relative bg-cream border border-border/30 rounded-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl pb-[env(safe-area-inset-bottom)] ${
-          isPresent ? "z-10" : "z-0 pointer-events-none"
-        }`}
-        style={{ touchAction: "pan-y" }}
-        onTouchStart={onTouchStart}
-        onTouchEnd={onTouchEnd}
-      >
-        {/* Close button */}
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 z-20 p-2.5 sm:p-2 text-text-muted hover:text-text-primary transition-colors duration-200 rounded-full hover:bg-cream-dark focus:outline-none focus:ring-2 focus:ring-amber/40"
-          aria-label="Close"
-        >
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M4 4l12 12M4 16L16 4" />
-          </svg>
-        </button>
-
-        {/* Hero area — large illustration + identity */}
-        <div
-          className="relative flex flex-col md:flex-row items-center gap-4 md:gap-10 p-5 sm:p-8 md:p-12 pb-4 sm:pb-6"
-          style={{ background: `linear-gradient(135deg, ${drink.visual.liquidColor}08 0%, ${drink.visual.liquidColor}04 100%)` }}
-        >
-          {/* Decorative ring behind illustration */}
-          <div className="relative shrink-0">
-            <div
-              className="absolute inset-0 -m-4 rounded-full opacity-10"
-              style={{ border: `2px solid ${drink.visual.liquidColor}` }}
-            />
-            <div className="hidden md:block">
-              <DrinkIllustration visual={drink.visual} size="modal" />
-            </div>
-            <div className="block md:hidden">
-              <DrinkIllustration visual={drink.visual} size="card" />
-            </div>
-          </div>
-
-          <div className="text-center md:text-left flex-1">
-            <div className="flex items-center justify-center md:justify-start gap-3 mb-3">
-              <span className="text-sm font-medium tabular-nums" style={{ color: spiritColor }}>
-                #{drink.id}
-              </span>
-              <StatusBadge status={drink.status} />
-              {drink.region && (
-                <span className="inline-flex items-center gap-1.5 text-xs text-amber font-medium">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber" />
-                  {drink.region === "samana" ? "Samaná" : "Tenares"} Homage
-                </span>
-              )}
-            </div>
-            <h2 className="font-serif text-3xl md:text-4xl text-text-primary mb-2 leading-tight">
-              {drink.name}
-            </h2>
-            <p className="text-text-muted text-lg">{drink.subtitle}</p>
-
-            {drink.story && (
-              <p className="text-sm text-text-secondary/80 italic mt-3 max-w-md leading-relaxed">
-                {drink.story}
-              </p>
-            )}
-
-            {/* Service style + glass */}
-            <div className="flex items-center justify-center md:justify-start gap-4 mt-4 text-sm text-text-secondary">
-              <span className="capitalize">{drink.serviceStyle.replace(/-/g, ' ')}</span>
-              <span className="w-1 h-1 rounded-full bg-text-muted" />
-              <span className="capitalize">{drink.visual.glassType.replace(/-/g, ' ')} glass</span>
-              {drink.visual.garnish && (
-                <>
-                  <span className="w-1 h-1 rounded-full bg-text-muted" />
-                  <span className="text-text-muted text-xs">{drink.visual.garnish}</span>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Content — two-column editorial layout */}
-        <div className="p-5 sm:p-8 md:p-12 pt-6 space-y-8">
-          <div className="grid md:grid-cols-[1fr_auto] gap-10">
-            {/* Left: recipe breakdown */}
-            <div className="space-y-6">
-              {/* Base */}
-              <div>
-                <h4 className="text-xs font-semibold text-text-muted uppercase tracking-[0.15em] mb-2">
-                  Base
-                </h4>
-                <p className="text-text-primary font-medium">{drink.base}</p>
-              </div>
-
-              {/* Ingredients */}
-              {drink.ingredients && drink.ingredients.length > 0 && (
-                <div>
-                  <h4 className="text-xs font-semibold text-text-muted uppercase tracking-[0.15em] mb-2">
-                    Ingredients
-                  </h4>
-                  <ul className="space-y-1">
-                    {drink.ingredients.map((ing) => (
-                      <li key={ing} className="text-sm text-text-secondary flex items-start gap-2">
-                        <span className="w-1 h-1 rounded-full bg-amber/50 mt-2 shrink-0" />
-                        {ing}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Modifiers */}
-              <div>
-                <h4 className="text-xs font-semibold text-text-muted uppercase tracking-[0.15em] mb-2">
-                  Modifiers
-                </h4>
-                <ul className="space-y-1">
-                  {drink.modifiers.map((m) => (
-                    <li key={m} className="text-sm text-text-secondary flex items-start gap-2">
-                      <span className="w-1 h-1 rounded-full bg-amber/50 mt-2 shrink-0" />
-                      {m}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Technique */}
-              <div>
-                <h4 className="text-xs font-semibold text-text-muted uppercase tracking-[0.15em] mb-2">
-                  Technique
-                </h4>
-                <p className="text-sm text-text-primary leading-relaxed">{drink.technique}</p>
-              </div>
-
-              {drink.batchSpecs && (
-                <div className="bg-cream-dark/60 rounded-lg p-4">
-                  <h4 className="text-xs font-semibold text-text-muted uppercase tracking-[0.15em] mb-2">
-                    Batch Specs
-                  </h4>
-                  <p className="text-xs text-text-secondary leading-relaxed font-mono">
-                    {drink.batchSpecs}
-                  </p>
-                </div>
-              )}
-            </div>
-
-            {/* Right: radar chart */}
-            <div className="flex flex-col items-center justify-start">
-              <DrinkRadar
-                dimensions={drink.dimensions}
-                color={spiritColor}
-                animate={!shouldReduceMotion}
-              />
-            </div>
-          </div>
-
-          {/* Notes */}
-          {drink.notes.length > 0 && (
-            <div className="border-t border-border/50 pt-6">
-              <h4 className="text-xs font-semibold text-text-muted uppercase tracking-[0.15em] mb-3">
-                Notes
-              </h4>
-              <ul className="space-y-2">
-                {drink.notes.map((note, i) => (
-                  <li
-                    key={i}
-                    className="text-sm text-text-secondary pl-4 relative before:content-[''] before:absolute before:left-0 before:top-2 before:w-1.5 before:h-1.5 before:rounded-full before:bg-border"
-                  >
-                    {note}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {/* Status cards */}
-          <div className="flex flex-col sm:flex-row gap-4">
-            {drink.testedNotes && (
-              <div className="flex-1 bg-forest/5 border border-forest/20 rounded-xl p-5">
-                <h4 className="text-xs font-semibold text-forest uppercase tracking-[0.15em] mb-2">
-                  Tasting Notes
-                </h4>
-                <p className="text-sm text-text-secondary leading-relaxed">{drink.testedNotes}</p>
-              </div>
-            )}
-
-            {drink.openQuestions && (
-              <div className="flex-1 bg-amber/5 border border-amber/20 rounded-xl p-5">
-                <h4 className="text-xs font-semibold text-amber uppercase tracking-[0.15em] mb-2">
-                  Open Questions
-                </h4>
-                <p className="text-sm text-text-secondary leading-relaxed">
-                  {drink.openQuestions}
-                </p>
-              </div>
-            )}
-          </div>
-
-          {drink.regionNote && (
-            <div className="bg-cream-dark rounded-xl p-5 border border-border/30">
-              <h4 className="text-xs font-semibold text-text-muted uppercase tracking-[0.15em] mb-2">
-                Regional Connection
-              </h4>
-              <p className="text-sm text-text-secondary leading-relaxed">{drink.regionNote}</p>
-            </div>
-          )}
-
-          {/* Navigation hint */}
-          {(hasPrev || hasNext) && (
-            <>
-              <p className="hidden md:block text-center text-text-muted text-xs pt-2">
-                Use <kbd className="px-1.5 py-0.5 bg-cream-dark rounded text-[10px] font-mono">←</kbd> <kbd className="px-1.5 py-0.5 bg-cream-dark rounded text-[10px] font-mono">→</kbd> to browse drinks
-              </p>
-              <p className="block md:hidden text-center text-text-muted text-xs pt-2">
-                Swipe to browse
-              </p>
-            </>
-          )}
-        </div>
-      </motion.div>
-    );
-  }
-);
-
-DrinkModalCard.displayName = "DrinkModalCard";
 
 export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }: Props) => {
   const dialogRefs = useRef<Map<number, HTMLDivElement>>(new Map());
@@ -344,13 +47,13 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
   const spiritColor =
     SPIRIT_COLORS[drink.spirits[0]] || CATEGORY_COLORS[drink.category];
 
-  const handleDialogNode = useCallback((id: number, node: HTMLDivElement | null) => {
-    if (node) {
-      dialogRefs.current.set(id, node);
-    } else {
-      dialogRefs.current.delete(id);
-    }
-  }, []);
+  const handleDialogNode = useCallback(
+    (node: HTMLDivElement | null) => {
+      if (node) dialogRefs.current.set(drink.id, node);
+      else dialogRefs.current.delete(drink.id);
+    },
+    [drink.id]
+  );
 
   // Focus trap bound to active incoming dialog node
   useEffect(() => {
@@ -445,7 +148,7 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={shouldReduceMotion ? REDUCED_TRANSITION : { duration: 0.2 }}
+      transition={shouldReduceMotion ? POP_REDUCED : { duration: 0.2 }}
       className="fixed inset-0 z-50 flex items-center justify-center"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -479,23 +182,231 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
       )}
 
       {/* Modal — editorial slideshow card */}
-      <div className="relative z-20 max-w-3xl w-full mx-3 sm:mx-4">
-        <AnimatePresence mode="popLayout" initial={false} custom={direction}>
-          <DrinkModalCard
-            key={drink.id}
-            drink={drink}
-            spiritColor={spiritColor}
-            direction={direction}
-            shouldReduceMotion={shouldReduceMotion}
-            hasPrev={hasPrev}
-            hasNext={hasNext}
-            onClose={onClose}
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
-            onDialogNode={handleDialogNode}
-          />
-        </AnimatePresence>
-      </div>
+      <PopLayoutPresence custom={direction} className="z-20 max-w-3xl w-full mx-3 sm:mx-4">
+        <PopLayoutPanel
+          key={drink.id}
+          onNode={handleDialogNode}
+          dialogLabel={drink.name}
+          custom={direction}
+          variants={SLIDE_VARIANTS}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          shouldReduceMotion={shouldReduceMotion}
+          className="bg-cream border border-border/30 rounded-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl pb-[env(safe-area-inset-bottom)]"
+          style={{ touchAction: "pan-y" }}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
+          {/* Close button */}
+          <button
+            onClick={onClose}
+            className="absolute top-4 right-4 z-20 p-2.5 sm:p-2 text-text-muted hover:text-text-primary transition-colors duration-200 rounded-full hover:bg-cream-dark focus:outline-none focus:ring-2 focus:ring-amber/40"
+            aria-label="Close"
+          >
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M4 4l12 12M4 16L16 4" />
+            </svg>
+          </button>
+
+          {/* Hero area — large illustration + identity */}
+          <div
+            className="relative flex flex-col md:flex-row items-center gap-4 md:gap-10 p-5 sm:p-8 md:p-12 pb-4 sm:pb-6"
+            style={{ background: `linear-gradient(135deg, ${drink.visual.liquidColor}08 0%, ${drink.visual.liquidColor}04 100%)` }}
+          >
+            {/* Decorative ring behind illustration */}
+            <div className="relative shrink-0">
+              <div
+                className="absolute inset-0 -m-4 rounded-full opacity-10"
+                style={{ border: `2px solid ${drink.visual.liquidColor}` }}
+              />
+              <div className="hidden md:block">
+                <DrinkIllustration visual={drink.visual} size="modal" />
+              </div>
+              <div className="block md:hidden">
+                <DrinkIllustration visual={drink.visual} size="card" />
+              </div>
+            </div>
+
+            <div className="text-center md:text-left flex-1">
+              <div className="flex items-center justify-center md:justify-start gap-3 mb-3">
+                <span className="text-sm font-medium tabular-nums" style={{ color: spiritColor }}>
+                  #{drink.id}
+                </span>
+                <StatusBadge status={drink.status} />
+                {drink.region && (
+                  <span className="inline-flex items-center gap-1.5 text-xs text-amber font-medium">
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber" />
+                    {drink.region === "samana" ? "Samaná" : "Tenares"} Homage
+                  </span>
+                )}
+              </div>
+              <h2 className="font-serif text-3xl md:text-4xl text-text-primary mb-2 leading-tight">
+                {drink.name}
+              </h2>
+              <p className="text-text-muted text-lg">{drink.subtitle}</p>
+
+              {drink.story && (
+                <p className="text-sm text-text-secondary/80 italic mt-3 max-w-md leading-relaxed">
+                  {drink.story}
+                </p>
+              )}
+
+              {/* Service style + glass */}
+              <div className="flex items-center justify-center md:justify-start gap-4 mt-4 text-sm text-text-secondary">
+                <span className="capitalize">{drink.serviceStyle.replace(/-/g, ' ')}</span>
+                <span className="w-1 h-1 rounded-full bg-text-muted" />
+                <span className="capitalize">{drink.visual.glassType.replace(/-/g, ' ')} glass</span>
+                {drink.visual.garnish && (
+                  <>
+                    <span className="w-1 h-1 rounded-full bg-text-muted" />
+                    <span className="text-text-muted text-xs">{drink.visual.garnish}</span>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Content — two-column editorial layout */}
+          <div className="p-5 sm:p-8 md:p-12 pt-6 space-y-8">
+            <div className="grid md:grid-cols-[1fr_auto] gap-10">
+              {/* Left: recipe breakdown */}
+              <div className="space-y-6">
+                {/* Base */}
+                <div>
+                  <h4 className="text-xs font-semibold text-text-muted uppercase tracking-[0.15em] mb-2">
+                    Base
+                  </h4>
+                  <p className="text-text-primary font-medium">{drink.base}</p>
+                </div>
+
+                {/* Ingredients */}
+                {drink.ingredients && drink.ingredients.length > 0 && (
+                  <div>
+                    <h4 className="text-xs font-semibold text-text-muted uppercase tracking-[0.15em] mb-2">
+                      Ingredients
+                    </h4>
+                    <ul className="space-y-1">
+                      {drink.ingredients.map((ing) => (
+                        <li key={ing} className="text-sm text-text-secondary flex items-start gap-2">
+                          <span className="w-1 h-1 rounded-full bg-amber/50 mt-2 shrink-0" />
+                          {ing}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {/* Modifiers */}
+                <div>
+                  <h4 className="text-xs font-semibold text-text-muted uppercase tracking-[0.15em] mb-2">
+                    Modifiers
+                  </h4>
+                  <ul className="space-y-1">
+                    {drink.modifiers.map((m) => (
+                      <li key={m} className="text-sm text-text-secondary flex items-start gap-2">
+                        <span className="w-1 h-1 rounded-full bg-amber/50 mt-2 shrink-0" />
+                        {m}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Technique */}
+                <div>
+                  <h4 className="text-xs font-semibold text-text-muted uppercase tracking-[0.15em] mb-2">
+                    Technique
+                  </h4>
+                  <p className="text-sm text-text-primary leading-relaxed">{drink.technique}</p>
+                </div>
+
+                {drink.batchSpecs && (
+                  <div className="bg-cream-dark/60 rounded-lg p-4">
+                    <h4 className="text-xs font-semibold text-text-muted uppercase tracking-[0.15em] mb-2">
+                      Batch Specs
+                    </h4>
+                    <p className="text-xs text-text-secondary leading-relaxed font-mono">
+                      {drink.batchSpecs}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Right: radar chart */}
+              <div className="flex flex-col items-center justify-start">
+                <DrinkRadar
+                  dimensions={drink.dimensions}
+                  color={spiritColor}
+                  animate={true}
+                />
+              </div>
+            </div>
+
+            {/* Notes */}
+            {drink.notes.length > 0 && (
+              <div className="border-t border-border/50 pt-6">
+                <h4 className="text-xs font-semibold text-text-muted uppercase tracking-[0.15em] mb-3">
+                  Notes
+                </h4>
+                <ul className="space-y-2">
+                  {drink.notes.map((note, i) => (
+                    <li
+                      key={i}
+                      className="text-sm text-text-secondary pl-4 relative before:content-[''] before:absolute before:left-0 before:top-2 before:w-1.5 before:h-1.5 before:rounded-full before:bg-border"
+                    >
+                      {note}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* Status cards */}
+            <div className="flex flex-col sm:flex-row gap-4">
+              {drink.testedNotes && (
+                <div className="flex-1 bg-forest/5 border border-forest/20 rounded-xl p-5">
+                  <h4 className="text-xs font-semibold text-forest uppercase tracking-[0.15em] mb-2">
+                    Tasting Notes
+                  </h4>
+                  <p className="text-sm text-text-secondary leading-relaxed">{drink.testedNotes}</p>
+                </div>
+              )}
+
+              {drink.openQuestions && (
+                <div className="flex-1 bg-amber/5 border border-amber/20 rounded-xl p-5">
+                  <h4 className="text-xs font-semibold text-amber uppercase tracking-[0.15em] mb-2">
+                    Open Questions
+                  </h4>
+                  <p className="text-sm text-text-secondary leading-relaxed">
+                    {drink.openQuestions}
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {drink.regionNote && (
+              <div className="bg-cream-dark rounded-xl p-5 border border-border/30">
+                <h4 className="text-xs font-semibold text-text-muted uppercase tracking-[0.15em] mb-2">
+                  Regional Connection
+                </h4>
+                <p className="text-sm text-text-secondary leading-relaxed">{drink.regionNote}</p>
+              </div>
+            )}
+
+            {/* Navigation hint */}
+            {(hasPrev || hasNext) && (
+              <>
+                <p className="hidden md:block text-center text-text-muted text-xs pt-2">
+                  Use <kbd className="px-1.5 py-0.5 bg-cream-dark rounded text-[10px] font-mono">←</kbd> <kbd className="px-1.5 py-0.5 bg-cream-dark rounded text-[10px] font-mono">→</kbd> to browse drinks
+                </p>
+                <p className="block md:hidden text-center text-text-muted text-xs pt-2">
+                  Swipe to browse
+                </p>
+              </>
+            )}
+          </div>
+        </PopLayoutPanel>
+      </PopLayoutPresence>
     </motion.div>
   );
 };

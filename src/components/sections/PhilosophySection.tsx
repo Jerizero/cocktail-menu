@@ -12,13 +12,7 @@ export const PhilosophySection = () => {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <SectionWrapper
-      id="philosophy"
-      variant="narrow"
-      padding="compact"
-      entrance="none"
-      className="max-w-3xl"
-    >
+    <SectionWrapper id="philosophy" variant="narrow" padding="compact" entrance="none" className="max-w-3xl">
       <motion.div
         ref={ref}
         initial={shouldReduceMotion ? {} : { opacity: 0, y: 16 }}
@@ -33,9 +27,7 @@ export const PhilosophySection = () => {
           </em>{" "}
           distilled into liquid form.
         </p>
-        <Eyebrow as="p" className="mt-4">
-          Technique-forward &middot; Story-driven &middot; Family-rooted
-        </Eyebrow>
+        <Eyebrow as="p" className="mt-4">Technique-forward &middot; Story-driven &middot; Family-rooted</Eyebrow>
       </motion.div>
     </SectionWrapper>
   );

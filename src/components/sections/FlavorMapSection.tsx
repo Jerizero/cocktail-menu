@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Subheading } from "@/components/ui/Subheading";
-import { SurfaceCard } from "@/components/ui/SurfaceCard";
+import { surfaceCardClasses } from "@/components/ui/SurfaceCard";
 import { FlavorScatter } from "@/components/charts/FlavorScatter";
 import { DrinkRadar } from "@/components/charts/DrinkRadar";
 import { drinks } from "@/data/drinks";
@@ -68,10 +68,8 @@ export const FlavorMapSection = () => {
   const detailContent = selectedDrink ? (
     <>
       {/* Drink name + subtitle */}
-      <Subheading tier="section" className="text-amber-900">
-        {selectedDrink.name}
-      </Subheading>
-      <p className="text-body-sm text-amber-700/70 mt-1 leading-relaxed">
+      <Subheading tier="section" className="text-amber-900">{selectedDrink.name}</Subheading>
+      <p className="text-sm text-amber-700/70 mt-1 leading-relaxed">
         {selectedDrink.subtitle}
       </p>
 
@@ -148,10 +146,9 @@ export const FlavorMapSection = () => {
               animate={shouldReduceMotion ? {} : "animate"}
               exit={shouldReduceMotion ? {} : "exit"}
               transition={{ duration: 0.25, ease: [0, 0, 0.2, 1] }}
+              className={surfaceCardClasses({ tone: "tinted", padding: "spacious" })}
             >
-              <SurfaceCard tone="tinted" padding="spacious">
-                {detailContent}
-              </SurfaceCard>
+              {detailContent}
             </motion.div>
           </AnimatePresence>
         </div>
@@ -176,10 +173,9 @@ export const FlavorMapSection = () => {
                 animate={shouldReduceMotion ? {} : "animate"}
                 exit={shouldReduceMotion ? {} : "exit"}
                 transition={{ duration: 0.25, ease: [0, 0, 0.2, 1] }}
+                className={surfaceCardClasses({ tone: "tinted", padding: "default" })}
               >
-                <SurfaceCard tone="tinted" padding="default">
-                  {detailContent}
-                </SurfaceCard>
+                {detailContent}
               </motion.div>
             </AnimatePresence>
           </div>

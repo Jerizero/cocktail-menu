@@ -237,7 +237,7 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
               <h2 className="font-serif text-section-title text-text-primary mb-2 leading-tight">
                 {drink.name}
               </h2>
-              <p className="text-text-muted text-card-title">{drink.subtitle}</p>
+              <p className="text-text-muted text-lg">{drink.subtitle}</p>
 
               {drink.story && (
                 <p className="text-sm text-text-secondary/80 italic mt-3 max-w-md leading-relaxed">
@@ -267,21 +267,17 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
               <div className="space-y-6">
                 {/* Base */}
                 <div>
-                  <Eyebrow as="h3" className="mb-2">
-                    Base
-                  </Eyebrow>
+                  <Eyebrow as="h3" className="mb-2">Base</Eyebrow>
                   <p className="text-text-primary font-medium">{drink.base}</p>
                 </div>
 
                 {/* Ingredients */}
                 {drink.ingredients && drink.ingredients.length > 0 && (
                   <div>
-                    <Eyebrow as="h3" className="mb-2">
-                      Ingredients
-                    </Eyebrow>
+                    <Eyebrow as="h3" className="mb-2">Ingredients</Eyebrow>
                     <ul className="space-y-1">
                       {drink.ingredients.map((ing) => (
-                        <li key={ing} className="text-body-sm text-text-secondary flex items-start gap-2">
+                        <li key={ing} className="text-sm text-text-secondary flex items-start gap-2">
                           <span className="w-1 h-1 rounded-full bg-amber/50 mt-2 shrink-0" />
                           {ing}
                         </li>
@@ -292,12 +288,10 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
 
                 {/* Modifiers */}
                 <div>
-                  <Eyebrow as="h3" className="mb-2">
-                    Modifiers
-                  </Eyebrow>
+                  <Eyebrow as="h3" className="mb-2">Modifiers</Eyebrow>
                   <ul className="space-y-1">
                     {drink.modifiers.map((m) => (
-                      <li key={m} className="text-body-sm text-text-secondary flex items-start gap-2">
+                      <li key={m} className="text-sm text-text-secondary flex items-start gap-2">
                         <span className="w-1 h-1 rounded-full bg-amber/50 mt-2 shrink-0" />
                         {m}
                       </li>
@@ -307,18 +301,14 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
 
                 {/* Technique */}
                 <div>
-                  <Eyebrow as="h3" className="mb-2">
-                    Technique
-                  </Eyebrow>
-                  <p className="text-body-sm text-text-primary leading-relaxed">{drink.technique}</p>
+                  <Eyebrow as="h3" className="mb-2">Technique</Eyebrow>
+                  <p className="text-sm text-text-primary leading-relaxed">{drink.technique}</p>
                 </div>
 
                 {drink.batchSpecs && (
                   <SurfaceCard tone="cream" padding="compact" className="bg-cream-dark/60 border-border/30 p-4">
-                    <Eyebrow as="h3" className="mb-2">
-                      Batch Specs
-                    </Eyebrow>
-                    <p className="text-caption text-text-secondary leading-relaxed font-mono">
+                    <Eyebrow as="h3" className="mb-2">Batch Specs</Eyebrow>
+                    <p className="text-xs text-text-secondary leading-relaxed font-mono">
                       {drink.batchSpecs}
                     </p>
                   </SurfaceCard>
@@ -338,14 +328,12 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
             {/* Notes */}
             {drink.notes.length > 0 && (
               <div className="border-t border-border/50 pt-6">
-                <Eyebrow as="h3" className="mb-3">
-                  Notes
-                </Eyebrow>
+                <Eyebrow as="h3" className="mb-3">Notes</Eyebrow>
                 <ul className="space-y-2">
                   {drink.notes.map((note, i) => (
                     <li
                       key={i}
-                      className="text-body-sm text-text-secondary pl-4 relative before:content-[''] before:absolute before:left-0 before:top-2 before:w-1.5 before:h-1.5 before:rounded-full before:bg-border"
+                      className="text-sm text-text-secondary pl-4 relative before:content-[''] before:absolute before:left-0 before:top-2 before:w-1.5 before:h-1.5 before:rounded-full before:bg-border"
                     >
                       {note}
                     </li>
@@ -358,19 +346,15 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
             <div className="flex flex-col sm:flex-row gap-4">
               {drink.testedNotes && (
                 <SurfaceCard tone="forest" padding="default" className="flex-1">
-                  <Eyebrow as="h3" className="text-forest mb-2">
-                    Tasting Notes
-                  </Eyebrow>
-                  <p className="text-body-sm text-text-secondary leading-relaxed">{drink.testedNotes}</p>
+                  <Eyebrow as="h3" className="text-forest mb-2">Tasting Notes</Eyebrow>
+                  <p className="text-sm text-text-secondary leading-relaxed">{drink.testedNotes}</p>
                 </SurfaceCard>
               )}
 
               {drink.openQuestions && (
                 <SurfaceCard tone="amber" padding="default" className="flex-1">
-                  <Eyebrow as="h3" className="text-amber mb-2">
-                    Open Questions
-                  </Eyebrow>
-                  <p className="text-body-sm text-text-secondary leading-relaxed">
+                  <Eyebrow as="h3" className="text-amber mb-2">Open Questions</Eyebrow>
+                  <p className="text-sm text-text-secondary leading-relaxed">
                     {drink.openQuestions}
                   </p>
                 </SurfaceCard>
@@ -379,20 +363,18 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
 
             {drink.regionNote && (
               <SurfaceCard tone="cream" padding="default" className="border-border/30">
-                <Eyebrow as="h3" className="mb-2">
-                  Regional Connection
-                </Eyebrow>
-                <p className="text-body-sm text-text-secondary leading-relaxed">{drink.regionNote}</p>
+                <Eyebrow as="h3" className="mb-2">Regional Connection</Eyebrow>
+                <p className="text-sm text-text-secondary leading-relaxed">{drink.regionNote}</p>
               </SurfaceCard>
             )}
 
             {/* Navigation hint */}
             {(hasPrev || hasNext) && (
               <>
-                <p className="hidden md:block text-center text-text-muted text-caption pt-2">
+                <p className="hidden md:block text-center text-text-muted text-xs pt-2">
                   Use <kbd className="px-1.5 py-0.5 bg-cream-dark rounded text-caption font-mono">←</kbd> <kbd className="px-1.5 py-0.5 bg-cream-dark rounded text-caption font-mono">→</kbd> to browse drinks
                 </p>
-                <p className="block md:hidden text-center text-text-muted text-caption pt-2">
+                <p className="block md:hidden text-center text-text-muted text-xs pt-2">
                   Swipe to browse
                 </p>
               </>

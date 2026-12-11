@@ -15,8 +15,6 @@
   --text-secondary: #57534E;
   --text-muted: #A8A29E;
   --border: #E7E5E4;
-
-  /* Semantic typography scale (minimum 12px for HTML UI text) */
   --type-display: 3rem;
   --type-section-title: 1.875rem;
   --type-subheading: 1.5rem;
@@ -25,16 +23,11 @@
   --type-body-sm: 0.875rem;
   --type-caption: 0.75rem;
   --type-eyebrow: 0.75rem;
-
-  /* Semantic vertical section rhythm (3 tiers) */
   --section-py-compact: 2rem;
   --section-py-standard: 2.5rem;
   --section-py-feature: 3.5rem;
-
-  /* Semantic surface border radii (2 tiers) */
   --surface-radius-card: 0.75rem;
   --surface-radius-modal: 1rem;
-
   color-scheme: only light;
 }
 
@@ -65,8 +58,6 @@
   --color-border: var(--border);
   --font-serif: var(--font-playfair);
   --font-sans: var(--font-inter);
-
-  /* Typography tokens */
   --text-display: var(--type-display);
   --text-section-title: var(--type-section-title);
   --text-subheading: var(--type-subheading);
@@ -75,13 +66,9 @@
   --text-body-sm: var(--type-body-sm);
   --text-caption: var(--type-caption);
   --text-eyebrow: var(--type-eyebrow);
-
-  /* Section vertical spacing tokens */
   --spacing-section-compact: var(--section-py-compact);
   --spacing-section-standard: var(--section-py-standard);
   --spacing-section-feature: var(--section-py-feature);
-
-  /* Surface border-radius tokens */
   --radius-card: var(--surface-radius-card);
   --radius-modal: var(--surface-radius-modal);
 }

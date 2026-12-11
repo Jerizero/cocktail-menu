@@ -32,9 +32,7 @@ const RegionDetail = ({ regionId }: { regionId: Region }) => {
       <div className="flex items-start gap-4">
         <DrinkIllustration visual={drink.visual} size="card" className="shrink-0" />
         <div>
-          <Subheading tier="section" className="mb-1">
-            {region.name}
-          </Subheading>
+          <Subheading tier="section" className="mb-1">{region.name}</Subheading>
           <button
             type="button"
             onClick={() => openDrinkModal(drink.id)}
@@ -55,7 +53,7 @@ const RegionDetail = ({ regionId }: { regionId: Region }) => {
           <p className="text-text-primary font-medium">{region.keyIngredient}</p>
         </div>
         <div className="pt-3 border-t border-border">
-          <p className="text-text-secondary text-body-sm leading-relaxed">{region.about}</p>
+          <p className="text-text-secondary text-sm leading-relaxed">{region.about}</p>
         </div>
       </div>
     </motion.div>

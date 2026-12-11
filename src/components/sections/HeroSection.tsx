@@ -88,7 +88,7 @@ export const HeroSection = () => {
             delay: 0.4,
             ease: [0.22, 1, 0.36, 1],
           }}
-          className="text-body sm:text-card-title text-text-muted max-w-xl"
+          className="text-base sm:text-lg text-text-muted max-w-xl"
         >
           15 drinks rooted in family heritage from{" "}
           <span className="text-amber font-medium">Samaná</span> &amp;{" "}
@@ -101,7 +101,7 @@ export const HeroSection = () => {
           initial={shouldReduceMotion ? {} : { opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.6, delay: 0.6 }}
-          className="flex items-center justify-center gap-8 text-body-sm text-text-muted"
+          className="flex items-center justify-center gap-8 text-sm text-text-muted"
         >
           <span>R&amp;D Collection</span>
           <span className="w-1 h-1 rounded-full bg-text-muted" />

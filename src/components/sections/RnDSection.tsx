@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Subheading } from "@/components/ui/Subheading";
-import { SurfaceCard } from "@/components/ui/SurfaceCard";
+import { surfaceCardClasses } from "@/components/ui/SurfaceCard";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { drinks } from "@/data/drinks";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -55,9 +55,7 @@ export const RnDSection = () => {
 
       {/* Status Tracker */}
       <div className="mb-16">
-        <Subheading tier="section" className="mb-6">
-          Menu Status
-        </Subheading>
+        <Subheading tier="section" className="mb-6">Menu Status</Subheading>
 
         <div className="space-y-8">
           {STATUS_ORDER.map((status) => {
@@ -67,7 +65,7 @@ export const RnDSection = () => {
               <div key={status}>
                 <div className="flex items-center gap-3 mb-3">
                   <StatusBadge status={status} withDot />
-                  <span className="text-text-muted text-body-sm">
+                  <span className="text-text-muted text-sm">
                     ({group.length})
                   </span>
                 </div>
@@ -79,29 +77,28 @@ export const RnDSection = () => {
                       whileInView={{ opacity: 1 }}
                       viewport={{ once: true }}
                       transition={{ duration: 0.3 }}
+                      className={surfaceCardClasses({ tone: "cream", padding: "compact" })}
                     >
-                      <SurfaceCard tone="cream" padding="compact" className="h-full">
-                        <button
-                          type="button"
-                          onClick={() => openDrinkModal(drink.id)}
-                          className="font-serif text-text-primary text-body-sm hover:text-amber transition-colors text-left cursor-pointer"
-                        >
-                          {drink.name} →
-                        </button>
-                        <p className="text-text-muted text-caption mt-0.5">
-                          {drink.subtitle}
+                      <button
+                        type="button"
+                        onClick={() => openDrinkModal(drink.id)}
+                        className="font-serif text-text-primary text-sm hover:text-amber transition-colors text-left cursor-pointer"
+                      >
+                        {drink.name} →
+                      </button>
+                      <p className="text-text-muted text-xs mt-0.5">
+                        {drink.subtitle}
+                      </p>
+                      {drink.testedNotes && (
+                        <p className="text-text-secondary text-xs mt-2 leading-relaxed">
+                          {drink.testedNotes}
                         </p>
-                        {drink.testedNotes && (
-                          <p className="text-text-secondary text-caption mt-2 leading-relaxed">
-                            {drink.testedNotes}
-                          </p>
-                        )}
-                        {drink.openQuestions && (
-                          <p className="text-amber/80 text-caption mt-1">
-                            Open: {drink.openQuestions}
-                          </p>
-                        )}
-                      </SurfaceCard>
+                      )}
+                      {drink.openQuestions && (
+                        <p className="text-amber/80 text-xs mt-1">
+                          Open: {drink.openQuestions}
+                        </p>
+                      )}
                     </motion.div>
                   ))}
                 </div>

@@ -4,7 +4,7 @@ export const Footer = () => (
       <p className="font-serif text-card-title text-text-primary mb-2">
         Dominican-Inspired Cocktail Menu
       </p>
-      <p className="text-body-sm text-text-muted mb-4">
+      <p className="text-sm text-text-muted mb-4">
         R&D collaboration &middot; Family roots: Samaná &amp; Tenares
       </p>
       <div className="flex items-center justify-center gap-1">

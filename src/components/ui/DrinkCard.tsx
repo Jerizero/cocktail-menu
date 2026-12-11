@@ -54,13 +54,7 @@ export const DrinkCard = ({ drink, index, onClick }: Props) => {
       }}
       whileHover={{ y: -4 }}
       whileTap={{ scale: 0.98 }}
-      className={surfaceCardClasses({
-        padding: "none",
-        tone: "default",
-        radius: "card",
-        className:
-          "group text-left w-full overflow-hidden transition-shadow duration-300 hover:shadow-lg hover:shadow-amber/5 hover:border-amber/30 focus:outline-none focus:ring-2 focus:ring-amber/40 focus:ring-offset-2 focus:ring-offset-cream",
-      })}
+      className={surfaceCardClasses({ padding: "none", className: "group text-left w-full overflow-hidden transition-shadow duration-300 hover:shadow-lg hover:shadow-amber/5 hover:border-amber/30 focus:outline-none focus:ring-2 focus:ring-amber/40 focus:ring-offset-2 focus:ring-offset-cream" })}
       aria-label={`${drink.name} — ${drink.subtitle}. ${drink.visual.garnish}`}
     >
       {/* Illustration area with drink-color wash */}
@@ -88,17 +82,12 @@ export const DrinkCard = ({ drink, index, onClick }: Props) => {
           )}
         </div>
 
-        <Subheading
-          tier="card"
-          className="mb-0.5 group-hover:text-amber transition-colors duration-200"
-        >
-          {drink.name}
-        </Subheading>
-        <p className="text-body-sm text-text-muted mb-1.5">{drink.subtitle}</p>
+        <Subheading tier="card" className="mb-0.5 group-hover:text-amber transition-colors duration-200">{drink.name}</Subheading>
+        <p className="text-sm text-text-muted mb-1.5">{drink.subtitle}</p>
 
         {/* Ingredients */}
         <div className="mb-3 space-y-0.5">
-          <p className="text-caption text-text-primary font-medium truncate">{drink.base.split('(')[0].trim()}</p>
+          <p className="text-xs text-text-primary font-medium truncate">{drink.base.split('(')[0].trim()}</p>
           {drink.modifiers.slice(0, 3).map((mod) => (
             <p key={mod} className="text-caption text-text-muted truncate">{mod.split('(')[0].trim()}</p>
           ))}

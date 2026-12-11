@@ -13,13 +13,7 @@ export const NarrativeSection = () => {
   const { scrollY } = useScroll();
 
   return (
-    <SectionWrapper
-      id="narrative"
-      variant="narrow"
-      padding="feature"
-      entrance="none"
-      className="relative"
-    >
+    <SectionWrapper id="narrative" variant="narrow" padding="feature" entrance="none" className="relative">
       {/* Watercolor ingredient illustrations — desktop only, atmospheric */}
       <WatercolorIngredient
         type="coconut"

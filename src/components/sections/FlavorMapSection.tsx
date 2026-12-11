@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useRef, forwardRef } from "react";
+import { motion, AnimatePresence, useIsPresent, type Variants } from "framer-motion";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { FlavorScatter } from "@/components/charts/FlavorScatter";
@@ -30,17 +30,57 @@ const getTopScores = (dimensions: DimensionalScores) =>
     .sort(([, a], [, b]) => b - a)
     .slice(0, 3);
 
-const panelVariants = {
-  initial: { opacity: 0, x: 20 },
-  animate: { opacity: 1, x: 0 },
-  exit: { opacity: 0, x: 20 },
+const ENTER_TRANSITION = { duration: 0.14, ease: [0, 0, 0.2, 1] as const };
+const EXIT_TRANSITION = { duration: 0.08, ease: [0.4, 0, 1, 1] as const };
+const REDUCED_TRANSITION = { duration: 0 };
+
+const panelVariants: Variants = {
+  initial: { opacity: 0, x: 16 },
+  animate: { opacity: 1, x: 0, transition: ENTER_TRANSITION },
+  exit: { opacity: 0, x: -12, transition: EXIT_TRANSITION },
 };
 
-const mobilePanelVariants = {
-  initial: { opacity: 0, y: 20 },
-  animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: 20 },
+const mobilePanelVariants: Variants = {
+  initial: { opacity: 0, y: 16 },
+  animate: { opacity: 1, y: 0, transition: ENTER_TRANSITION },
+  exit: { opacity: 0, y: -12, transition: EXIT_TRANSITION },
 };
+
+const reducedPanelVariants: Variants = {
+  initial: { opacity: 1, x: 0, y: 0 },
+  animate: { opacity: 1, x: 0, y: 0, transition: REDUCED_TRANSITION },
+  exit: { opacity: 0, x: 0, y: 0, transition: REDUCED_TRANSITION },
+};
+
+interface FlavorDetailCardProps {
+  variants: Variants;
+  shouldReduceMotion: boolean;
+  className: string;
+  children: React.ReactNode;
+}
+
+const FlavorDetailCard = forwardRef<HTMLDivElement, FlavorDetailCardProps>(
+  ({ variants, shouldReduceMotion, className, children }, ref) => {
+    const isPresent = useIsPresent();
+
+    return (
+      <motion.div
+        ref={ref}
+        aria-hidden={!isPresent || undefined}
+        variants={shouldReduceMotion ? reducedPanelVariants : variants}
+        initial="initial"
+        animate="animate"
+        exit="exit"
+        transition={shouldReduceMotion ? REDUCED_TRANSITION : undefined}
+        className={`${className} ${isPresent ? "relative z-10" : "z-0 pointer-events-none"}`}
+      >
+        {children}
+      </motion.div>
+    );
+  }
+);
+
+FlavorDetailCard.displayName = "FlavorDetailCard";
 
 export const FlavorMapSection = () => {
   const [selectedDrinkId, setSelectedDrinkId] = useState<number | null>(null);
@@ -138,19 +178,18 @@ export const FlavorMapSection = () => {
             />
           </div>
 
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={selectedDrinkId ?? "empty"}
-              variants={shouldReduceMotion ? undefined : panelVariants}
-              initial={shouldReduceMotion ? {} : "initial"}
-              animate={shouldReduceMotion ? {} : "animate"}
-              exit={shouldReduceMotion ? {} : "exit"}
-              transition={{ duration: 0.25, ease: [0, 0, 0.2, 1] }}
-              className="rounded-2xl border border-amber-200/40 bg-amber-50/30 p-6"
-            >
-              {detailContent}
-            </motion.div>
-          </AnimatePresence>
+          <div className="relative">
+            <AnimatePresence mode="popLayout" initial={false}>
+              <FlavorDetailCard
+                key={selectedDrinkId ?? "empty"}
+                variants={panelVariants}
+                shouldReduceMotion={shouldReduceMotion}
+                className="rounded-2xl border border-amber-200/40 bg-amber-50/30 p-6"
+              >
+                {detailContent}
+              </FlavorDetailCard>
+            </AnimatePresence>
+          </div>
         </div>
       )}
 
@@ -164,19 +203,16 @@ export const FlavorMapSection = () => {
             />
           </div>
 
-          <div ref={detailRef}>
-            <AnimatePresence mode="wait">
-              <motion.div
+          <div ref={detailRef} className="relative">
+            <AnimatePresence mode="popLayout" initial={false}>
+              <FlavorDetailCard
                 key={selectedDrinkId ?? "empty"}
-                variants={shouldReduceMotion ? undefined : mobilePanelVariants}
-                initial={shouldReduceMotion ? {} : "initial"}
-                animate={shouldReduceMotion ? {} : "animate"}
-                exit={shouldReduceMotion ? {} : "exit"}
-                transition={{ duration: 0.25, ease: [0, 0, 0.2, 1] }}
+                variants={mobilePanelVariants}
+                shouldReduceMotion={shouldReduceMotion}
                 className="rounded-2xl border border-amber-200/40 bg-amber-50/30 p-5"
               >
                 {detailContent}
-              </motion.div>
+              </FlavorDetailCard>
             </AnimatePresence>
           </div>
         </div>

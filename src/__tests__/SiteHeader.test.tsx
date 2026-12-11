@@ -5,7 +5,7 @@ import { SiteHeader, NAV_ITEMS } from "@/components/ui/SiteHeader";
 type ObserverInstance = {
   callback: IntersectionObserverCallback;
   observed: Element[];
-  disconnect: ReturnType<typeof vi.fn>;
+  disconnect: ReturnType<typeof vi.fn<() => void>>;
 };
 
 let observers: ObserverInstance[] = [];
@@ -104,7 +104,7 @@ describe("SiteHeader", () => {
     const rootsEl = document.getElementById("roots")!;
     act(() => {
       observers[0].callback(
-        [{ isIntersecting: true, target: rootsEl } as IntersectionObserverEntry],
+        [{ isIntersecting: true, target: rootsEl } as unknown as IntersectionObserverEntry],
         {} as IntersectionObserver
       );
     });

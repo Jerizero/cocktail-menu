@@ -6,9 +6,9 @@ type ObserverInstance = {
   callback: IntersectionObserverCallback;
   options?: IntersectionObserverInit;
   observed: Element[];
-  observe: ReturnType<typeof vi.fn>;
-  unobserve: ReturnType<typeof vi.fn>;
-  disconnect: ReturnType<typeof vi.fn>;
+  observe: ReturnType<typeof vi.fn<(el: Element) => void>>;
+  unobserve: ReturnType<typeof vi.fn<(el: Element) => void>>;
+  disconnect: ReturnType<typeof vi.fn<() => void>>;
 };
 
 let observers: ObserverInstance[] = [];
@@ -29,11 +29,11 @@ beforeEach(() => {
       options?: IntersectionObserverInit
     ) {
       this.rootMargin = options?.rootMargin ?? "";
-      const observe = vi.fn((el: Element) => {
+      const observe = vi.fn<(el: Element) => void>((el: Element) => {
         this.instance.observed.push(el);
       });
-      const unobserve = vi.fn();
-      const disconnect = vi.fn();
+      const unobserve = vi.fn<(el: Element) => void>();
+      const disconnect = vi.fn<() => void>();
       this.instance = {
         callback,
         options,
@@ -101,7 +101,7 @@ describe("useScrollSpy", () => {
     const rootsEl = document.getElementById("roots")!;
     act(() => {
       observers[0].callback(
-        [{ isIntersecting: true, target: rootsEl } as IntersectionObserverEntry],
+        [{ isIntersecting: true, target: rootsEl } as unknown as IntersectionObserverEntry],
         {} as IntersectionObserver
       );
     });

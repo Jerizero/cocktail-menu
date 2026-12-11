@@ -155,20 +155,14 @@ export const DimensionalSection = () => {
         {/* Sticky chart column (right, 60%) */}
         <div className="col-span-3">
           <div className="sticky top-20">
-            <DimensionalHeatmap
-              activeDimension={activeDimension}
-              onSelectDrink={openDrinkModal}
-            />
+            <DimensionalHeatmap activeDimension={activeDimension} onSelectDrink={openDrinkModal} />
           </div>
         </div>
       </div>
 
       {/* Mobile: stacked layout (chart first, then narrative) */}
       <div className="md:hidden space-y-8">
-        <DimensionalHeatmap
-          activeDimension={activeDimension}
-          onSelectDrink={openDrinkModal}
-        />
+        <DimensionalHeatmap activeDimension={activeDimension} onSelectDrink={openDrinkModal} />
 
         <div className="space-y-6">
           {DIMENSION_NARRATIVES.map((step) => (

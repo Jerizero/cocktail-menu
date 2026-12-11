@@ -3,11 +3,7 @@
 import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { drinks } from "@/data/drinks";
-import {
-  getShortName,
-  getHighestComplexityDrink,
-  getLightestRefreshingDrink,
-} from "@/lib/chart-data";
+import { getShortName, getHighestComplexityDrink, getLightestRefreshingDrink } from "@/lib/chart-data";
 import { CATEGORY_COLORS } from "@/lib/colors";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useIsMobile } from "@/hooks/useIsMobile";
@@ -36,7 +32,7 @@ export const getPosition = (drink: (typeof drinks)[0]) => {
   return { x, y, r };
 };
 
-// Dot-aware label collision avoidance
+// Simple label collision avoidance
 export interface LabelPlacement {
   drinkId: number;
   x: number;
@@ -46,62 +42,30 @@ export interface LabelPlacement {
   offsetY: number;
 }
 
-const DOT_PADDING = 4;
-const LABEL_PADDING = 2;
-
-export const estimateLabelRect = (
-  x: number,
-  y: number,
-  anchor: "start" | "middle" | "end",
-  name: string
-) => {
-  const estWidth = name.length * 6.5;
-  const estHeight = 14;
-  const lx =
-    anchor === "start"
-      ? x
-      : anchor === "middle"
-        ? x - estWidth / 2
-        : x - estWidth;
-  const ly = y - estHeight / 2;
-  return { x: lx, y: ly, w: estWidth, h: estHeight };
+export const estimateLabelRect = (x: number, y: number, anchor: "start" | "middle" | "end", name: string) => {
+  const w = name.length * 6.5;
+  const h = 14;
+  return { x: anchor === "start" ? x : anchor === "middle" ? x - w / 2 : x - w, y: y - h / 2, w, h };
 };
 
 export const computeLabelPlacements = (): LabelPlacement[] => {
   const placements: LabelPlacement[] = [];
-  const occupied: { x: number; y: number; w: number; h: number }[] = [];
-
-  // Seed occupied with padded bounding boxes for all 15 drink circles
-  for (const drink of drinks) {
-    const pos = getPosition(drink);
-    occupied.push({
-      x: pos.x - pos.r - DOT_PADDING,
-      y: pos.y - pos.r - DOT_PADDING,
-      w: (pos.r + DOT_PADDING) * 2,
-      h: (pos.r + DOT_PADDING) * 2,
-    });
-  }
+  const occupied = drinks.map((d) => {
+    const p = getPosition(d);
+    return { x: p.x - p.r - 4, y: p.y - p.r - 4, w: (p.r + 4) * 2, h: (p.r + 4) * 2 };
+  });
 
   for (const drink of drinks) {
     const pos = getPosition(drink);
     const name = getShortName(drink);
-
-    // Try right, left, above, below, and diagonal candidates
     const candidates: { anchor: "start" | "middle" | "end"; ox: number; oy: number }[] = [
-      { anchor: "start", ox: pos.r + 6, oy: 0 },
-      { anchor: "end", ox: -(pos.r + 6), oy: 0 },
-      { anchor: "middle", ox: 0, oy: -(pos.r + 12) },
-      { anchor: "middle", ox: 0, oy: pos.r + 14 },
-      { anchor: "start", ox: pos.r + 4, oy: -(pos.r + 10) },
-      { anchor: "end", ox: -(pos.r + 4), oy: -(pos.r + 10) },
-      { anchor: "start", ox: pos.r + 4, oy: pos.r + 12 },
-      { anchor: "end", ox: -(pos.r + 4), oy: pos.r + 12 },
-      { anchor: "middle", ox: 0, oy: -(pos.r + 24) },
-      { anchor: "middle", ox: 0, oy: pos.r + 26 },
-      { anchor: "start", ox: pos.r + 6, oy: -12 },
-      { anchor: "start", ox: pos.r + 6, oy: 12 },
-      { anchor: "end", ox: -(pos.r + 6), oy: -12 },
-      { anchor: "end", ox: -(pos.r + 6), oy: 12 },
+      { anchor: "start", ox: pos.r + 6, oy: 0 }, { anchor: "end", ox: -(pos.r + 6), oy: 0 },
+      { anchor: "middle", ox: 0, oy: -(pos.r + 12) }, { anchor: "middle", ox: 0, oy: pos.r + 14 },
+      { anchor: "start", ox: pos.r + 4, oy: -(pos.r + 10) }, { anchor: "end", ox: -(pos.r + 4), oy: -(pos.r + 10) },
+      { anchor: "start", ox: pos.r + 4, oy: pos.r + 12 }, { anchor: "end", ox: -(pos.r + 4), oy: pos.r + 12 },
+      { anchor: "middle", ox: 0, oy: -(pos.r + 24) }, { anchor: "middle", ox: 0, oy: pos.r + 26 },
+      { anchor: "start", ox: pos.r + 6, oy: -12 }, { anchor: "start", ox: pos.r + 6, oy: 12 },
+      { anchor: "end", ox: -(pos.r + 6), oy: -12 }, { anchor: "end", ox: -(pos.r + 6), oy: 12 },
     ];
 
     let placed = false;
@@ -116,13 +80,7 @@ export const computeLabelPlacements = (): LabelPlacement[] => {
           rect.y + rect.h > o.y
       );
 
-      if (
-        !collides &&
-        rect.x >= -10 &&
-        rect.x + rect.w <= PLOT_W + 20 &&
-        rect.y >= -10 &&
-        rect.y + rect.h <= PLOT_H + 20
-      ) {
+      if (!collides && rect.x >= -10 && rect.x + rect.w <= PLOT_W + 20 && rect.y >= -10 && rect.y + rect.h <= PLOT_H + 20) {
         placements.push({
           drinkId: drink.id,
           x: pos.x + c.ox,
@@ -131,12 +89,7 @@ export const computeLabelPlacements = (): LabelPlacement[] => {
           offsetX: c.ox,
           offsetY: c.oy,
         });
-        occupied.push({
-          x: rect.x - LABEL_PADDING,
-          y: rect.y - LABEL_PADDING,
-          w: rect.w + LABEL_PADDING * 2,
-          h: rect.h + LABEL_PADDING * 2,
-        });
+        occupied.push({ x: rect.x - 2, y: rect.y - 2, w: rect.w + 4, h: rect.h + 4 });
         placed = true;
         break;
       }

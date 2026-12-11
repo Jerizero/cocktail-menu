@@ -105,10 +105,7 @@ export const DrinkRadar = ({ dimensions, color, animate = true }: Props) => {
         const labelR = RADIUS + 30;
         const pos = polarToCartesian(i * angleStep, labelR);
         const value = dimensions[axis.key];
-        const valueR =
-          value >= 9
-            ? (value / 10) * RADIUS - 14
-            : (value / 10) * RADIUS + 12;
+        const valueR = (value / 10) * RADIUS + (value >= 9 ? -14 : 12);
         const valuePos = polarToCartesian(i * angleStep, valueR);
 
         return (

@@ -25,9 +25,13 @@ export const PhilosophySection = () => {
           </em>{" "}
           distilled into liquid form.
         </p>
-        <p className="text-text-muted text-sm mt-4 tracking-wider uppercase">
-          Technique-forward &middot; Story-driven &middot; Family-rooted
-        </p>
+        <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-text-muted text-sm mt-4 tracking-wider uppercase">
+          <li>Technique-forward</li>
+          <li aria-hidden="true" className="hidden sm:block h-3.5 w-px bg-border" />
+          <li>Story-driven</li>
+          <li aria-hidden="true" className="hidden sm:block h-3.5 w-px bg-border" />
+          <li>Family-rooted</li>
+        </ul>
       </motion.div>
     </section>
   );

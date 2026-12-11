@@ -4,17 +4,10 @@ export const Footer = () => (
       <p className="font-serif text-xl text-text-primary mb-2">
         Dominican-Inspired Cocktail Menu
       </p>
-      <p className="text-sm text-text-muted mb-4">
-        R&D collaboration &middot; Family roots: Samaná &amp; Tenares
-      </p>
-      <div className="flex items-center justify-center gap-1">
-        {[...Array(12)].map((_, i) => (
-          <div
-            key={i}
-            className="w-1.5 h-1.5 rounded-full"
-            style={{ backgroundColor: `hsl(${30 + i * 8}, 70%, ${45 + i * 3}%)`, opacity: 0.4 }}
-          />
-        ))}
+      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-text-muted">
+        <span>R&amp;D collaboration</span>
+        <span aria-hidden="true" className="hidden sm:block h-3.5 w-px bg-border" />
+        <span>Family roots: Samaná &amp; Tenares</span>
       </div>
     </div>
   </footer>

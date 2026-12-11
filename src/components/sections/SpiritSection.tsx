@@ -55,7 +55,7 @@ export const SpiritSection = () => {
             <h3 className="font-serif text-lg text-amber-900 font-semibold leading-snug">
               Rum Anchors the Menu
             </h3>
-            <p className="text-text-muted text-sm leading-relaxed">
+            <p className="text-text-secondary text-sm leading-relaxed">
               Dominican heritage runs through every pour. Rum appears in more
               drinks than any other spirit, grounding the menu in Caribbean
               warmth before branching into cognac, gin, and beyond.

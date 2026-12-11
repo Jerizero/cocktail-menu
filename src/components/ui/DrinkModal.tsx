@@ -17,6 +17,8 @@ interface Props {
   onNext?: () => void;
   hasPrev?: boolean;
   hasNext?: boolean;
+  currentIndex?: number;
+  totalCount?: number;
 }
 
 const SLIDE_VARIANTS = {
@@ -34,7 +36,16 @@ const SLIDE_VARIANTS = {
   }),
 };
 
-export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }: Props) => {
+export const DrinkModal = ({
+  drink,
+  onClose,
+  onPrev,
+  onNext,
+  hasPrev,
+  hasNext,
+  currentIndex,
+  totalCount,
+}: Props) => {
   const modalRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
   const [direction, setDirection] = useState(0);
@@ -50,7 +61,7 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
     if (!modal) return;
 
     const focusables = modal.querySelectorAll<HTMLElement>(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
     );
     const first = focusables[0];
     const last = focusables[focusables.length - 1];
@@ -184,7 +195,7 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
           animate="center"
           exit={shouldReduceMotion ? {} : "exit"}
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-20 bg-cream border border-border/30 rounded-2xl max-w-3xl w-full mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto shadow-2xl pb-[env(safe-area-inset-bottom)]"
+          className="relative z-20 bg-cream border border-border/30 rounded-2xl max-w-3xl w-full mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto shadow-2xl md:pb-[env(safe-area-inset-bottom)]"
           style={{ touchAction: "pan-y" }}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
@@ -244,13 +255,13 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
               )}
 
               {/* Service style + glass */}
-              <div className="flex items-center justify-center md:justify-start gap-4 mt-4 text-sm text-text-secondary">
-                <span className="capitalize">{drink.serviceStyle.replace(/-/g, ' ')}</span>
-                <span className="w-1 h-1 rounded-full bg-text-muted" />
-                <span className="capitalize">{drink.visual.glassType.replace(/-/g, ' ')} glass</span>
+              <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-3 gap-y-1.5 mt-4 text-sm text-text-secondary">
+                <span className="capitalize whitespace-nowrap">{drink.serviceStyle.replace(/-/g, ' ')}</span>
+                <span className="w-1 h-1 rounded-full bg-text-muted shrink-0" />
+                <span className="capitalize whitespace-nowrap">{drink.visual.glassType.replace(/-/g, ' ')} glass</span>
                 {drink.visual.garnish && (
                   <>
-                    <span className="w-1 h-1 rounded-full bg-text-muted" />
+                    <span className="w-1 h-1 rounded-full bg-text-muted shrink-0" />
                     <span className="text-text-muted text-xs">{drink.visual.garnish}</span>
                   </>
                 )}
@@ -396,6 +407,43 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
               </>
             )}
           </div>
+          {/* Mobile sticky navigation bar */}
+          {(hasPrev || hasNext) && (
+            <div className="md:hidden sticky bottom-0 z-20 bg-cream/95 backdrop-blur-sm border-t border-border/60 px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={handlePrev}
+                disabled={!hasPrev || !onPrev}
+                className="min-h-[44px] px-3 inline-flex items-center gap-1.5 rounded-lg text-sm font-medium text-text-primary hover:bg-cream-dark disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                aria-label="Previous drink"
+              >
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M12 4l-6 6 6 6" />
+                </svg>
+                <span>Previous</span>
+              </button>
+              {typeof currentIndex === "number" &&
+                currentIndex >= 0 &&
+                typeof totalCount === "number" &&
+                totalCount > 0 && (
+                  <span className="text-xs font-medium text-text-muted tabular-nums">
+                    {currentIndex + 1} / {totalCount}
+                  </span>
+                )}
+              <button
+                type="button"
+                onClick={handleNext}
+                disabled={!hasNext || !onNext}
+                className="min-h-[44px] px-3 inline-flex items-center gap-1.5 rounded-lg text-sm font-medium text-text-primary hover:bg-cream-dark disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                aria-label="Next drink"
+              >
+                <span>Next</span>
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M8 4l6 6-6 6" />
+                </svg>
+              </button>
+            </div>
+          )}
         </motion.div>
       </AnimatePresence>
     </motion.div>

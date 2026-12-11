@@ -1,8 +1,7 @@
 "use client";
 
-import { createContext, useContext, useState, useCallback, type ReactNode } from "react";
+import { createContext, useContext, useState, useCallback, useRef, type ReactNode } from "react";
 import { drinks } from "@/data/drinks";
-import type { Drink } from "@/data/types";
 
 interface DrinkNavigationContextValue {
   /** The drink currently requested to be opened from outside MenuSection */
@@ -11,16 +10,22 @@ interface DrinkNavigationContextValue {
   openDrinkModal: (drinkId: number) => void;
   /** Called by MenuSection after consuming the pending drink */
   clearPendingDrink: () => void;
+  /** Returns and clears the element that triggered cross-section navigation */
+  consumeTriggerElement: () => HTMLElement | null;
 }
 
 const DrinkNavigationContext = createContext<DrinkNavigationContextValue | null>(null);
 
 export const DrinkNavigationProvider = ({ children }: { children: ReactNode }) => {
   const [pendingDrinkId, setPendingDrinkId] = useState<number | null>(null);
+  const triggerElementRef = useRef<HTMLElement | null>(null);
 
   const openDrinkModal = useCallback((drinkId: number) => {
     const drink = drinks.find((d) => d.id === drinkId);
     if (!drink) return;
+
+    triggerElementRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
     setPendingDrinkId(drinkId);
 
@@ -35,8 +40,16 @@ export const DrinkNavigationProvider = ({ children }: { children: ReactNode }) =
     setPendingDrinkId(null);
   }, []);
 
+  const consumeTriggerElement = useCallback(() => {
+    const el = triggerElementRef.current;
+    triggerElementRef.current = null;
+    return el;
+  }, []);
+
   return (
-    <DrinkNavigationContext.Provider value={{ pendingDrinkId, openDrinkModal, clearPendingDrink }}>
+    <DrinkNavigationContext.Provider
+      value={{ pendingDrinkId, openDrinkModal, clearPendingDrink, consumeTriggerElement }}
+    >
       {children}
     </DrinkNavigationContext.Provider>
   );

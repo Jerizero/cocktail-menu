@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { AnimatePresence } from "framer-motion";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -15,11 +15,17 @@ import { useDrinkNavigation } from "@/hooks/useDrinkNavigation";
 export const MenuSection = () => {
   const [activeCategory, setActiveCategory] = useState<Category>("aperitivos");
   const [selectedDrink, setSelectedDrink] = useState<Drink | null>(null);
-  const { pendingDrinkId, clearPendingDrink } = useDrinkNavigation();
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const { pendingDrinkId, clearPendingDrink, consumeTriggerElement } = useDrinkNavigation();
 
   const filtered = drinks.filter((d) => d.category === activeCategory);
 
-  const openDrink = useCallback((drink: Drink) => {
+  const openDrink = useCallback((drink: Drink, explicitTrigger?: HTMLElement | null) => {
+    if (explicitTrigger !== undefined) {
+      triggerRef.current = explicitTrigger;
+    } else if (document.activeElement instanceof HTMLElement) {
+      triggerRef.current = document.activeElement;
+    }
     setSelectedDrink(drink);
     window.history.replaceState(null, "", `#drink-${drink.slug}`);
   }, []);
@@ -27,23 +33,29 @@ export const MenuSection = () => {
   const closeDrink = useCallback(() => {
     setSelectedDrink(null);
     window.history.replaceState(null, "", window.location.pathname);
+    const trigger = triggerRef.current;
+    triggerRef.current = null;
+    if (trigger && trigger.isConnected) {
+      trigger.focus();
+    }
   }, []);
 
   // Handle cross-section navigation: when another section requests a drink modal
   useEffect(() => {
     if (pendingDrinkId === null) return;
     const drink = drinks.find((d) => d.id === pendingDrinkId);
+    const crossSectionTrigger = consumeTriggerElement();
     if (drink) {
       setActiveCategory(drink.category);
       // Small delay so category switch renders before modal opens
       setTimeout(() => {
-        openDrink(drink);
+        openDrink(drink, crossSectionTrigger);
         clearPendingDrink();
       }, 100);
     } else {
       clearPendingDrink();
     }
-  }, [pendingDrinkId, clearPendingDrink, openDrink]);
+  }, [pendingDrinkId, clearPendingDrink, consumeTriggerElement, openDrink]);
 
   // Navigate between drinks within the same category
   const currentIndex = selectedDrink ? filtered.findIndex(d => d.id === selectedDrink.id) : -1;
@@ -111,6 +123,8 @@ export const MenuSection = () => {
             onNext={goToNext}
             hasPrev={hasPrev}
             hasNext={hasNext}
+            currentIndex={currentIndex}
+            totalCount={filtered.length}
           />
         )}
       </AnimatePresence>

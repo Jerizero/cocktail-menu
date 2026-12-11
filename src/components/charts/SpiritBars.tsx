@@ -282,18 +282,9 @@ export const SpiritBars = ({
                   strokeWidth={2}
                   strokeLinejoin="round"
                   initial={false}
-                  animate={{
-                    translateX: tx,
-                    translateY: ty,
-                  }}
-                  transition={{
-                    duration: shouldReduceMotion ? 0 : 0.25,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  style={{
-                    transformOrigin: `${CX}px ${CY}px`,
-                    pointerEvents: "none",
-                  }}
+                  animate={{ translateX: tx, translateY: ty }}
+                  transition={{ duration: shouldReduceMotion ? 0 : 0.25, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ transformOrigin: `${CX}px ${CY}px`, pointerEvents: "none" }}
                 />
               )}
             </motion.g>

@@ -60,6 +60,10 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
   const shouldReduceMotion = useReducedMotion();
   const animate = isInView && !shouldReduceMotion;
   const [focusedRegion, setFocusedRegion] = useState<Region | null>(null);
+  const strokeFor = (region: Region, activeColor: string) =>
+    focusedRegion === region ? "#1C1917" : activeRegion === region ? activeColor : "#A89F91";
+  const strokeWidthFor = (region: Region) =>
+    focusedRegion === region ? 3 : activeRegion === region ? 2 : 1;
 
   const handleClick = useCallback(
     (region: Region) => {
@@ -128,20 +132,8 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
         d={SAMANA_PATH}
         fill="#A94E0F"
         fillOpacity={activeRegion === "samana" ? 0.35 : 0.15}
-        stroke={
-          focusedRegion === "samana"
-            ? "#1C1917"
-            : activeRegion === "samana"
-              ? "#A94E0F"
-              : "#A89F91"
-        }
-        strokeWidth={
-          focusedRegion === "samana"
-            ? 3
-            : activeRegion === "samana"
-              ? 2
-              : 1
-        }
+        stroke={strokeFor("samana", "#A94E0F")}
+        strokeWidth={strokeWidthFor("samana")}
         className="cursor-pointer"
         tabIndex={0}
         role="button"
@@ -150,12 +142,8 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
         onClick={() => handleClick("samana")}
         onKeyDown={(e) => handleKeyDown(e, "samana")}
         onFocus={() => setFocusedRegion("samana")}
-        onBlur={() =>
-          setFocusedRegion((prev) => (prev === "samana" ? null : prev))
-        }
-        whileHover={
-          shouldReduceMotion ? { fillOpacity: 0.3 } : { fillOpacity: 0.3, scale: 1.05 }
-        }
+        onBlur={() => setFocusedRegion((prev) => (prev === "samana" ? null : prev))}
+        whileHover={shouldReduceMotion ? { fillOpacity: 0.3 } : { fillOpacity: 0.3, scale: 1.05 }}
         initial={animate ? { opacity: 0 } : {}}
         animate={isInView ? { opacity: 1 } : {}}
         transition={{ delay: animate ? 1.3 : 0, duration: shouldReduceMotion ? 0 : 0.5 }}
@@ -167,20 +155,8 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
         d={TENARES_PATH}
         fill="#6E3A12"
         fillOpacity={activeRegion === "tenares" ? 0.35 : 0.15}
-        stroke={
-          focusedRegion === "tenares"
-            ? "#1C1917"
-            : activeRegion === "tenares"
-              ? "#6E3A12"
-              : "#A89F91"
-        }
-        strokeWidth={
-          focusedRegion === "tenares"
-            ? 3
-            : activeRegion === "tenares"
-              ? 2
-              : 1
-        }
+        stroke={strokeFor("tenares", "#6E3A12")}
+        strokeWidth={strokeWidthFor("tenares")}
         className="cursor-pointer"
         tabIndex={0}
         role="button"
@@ -189,12 +165,8 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
         onClick={() => handleClick("tenares")}
         onKeyDown={(e) => handleKeyDown(e, "tenares")}
         onFocus={() => setFocusedRegion("tenares")}
-        onBlur={() =>
-          setFocusedRegion((prev) => (prev === "tenares" ? null : prev))
-        }
-        whileHover={
-          shouldReduceMotion ? { fillOpacity: 0.3 } : { fillOpacity: 0.3, scale: 1.05 }
-        }
+        onBlur={() => setFocusedRegion((prev) => (prev === "tenares" ? null : prev))}
+        whileHover={shouldReduceMotion ? { fillOpacity: 0.3 } : { fillOpacity: 0.3, scale: 1.05 }}
         initial={animate ? { opacity: 0 } : {}}
         animate={isInView ? { opacity: 1 } : {}}
         transition={{ delay: animate ? 1.5 : 0, duration: shouldReduceMotion ? 0 : 0.5 }}

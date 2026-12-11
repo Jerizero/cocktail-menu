@@ -13,16 +13,14 @@ export const InspirationSection = () => {
         subtitle="Bars, creators, and philosophies that shaped this menu"
       />
 
-      <div className="relative -mx-4 sm:-mx-6 lg:-mx-8">
-        <div className="flex gap-4 overflow-x-auto px-4 sm:px-6 lg:px-8 pb-4 snap-x snap-mandatory scrollbar-hide">
-          {inspirations.map((inspiration, i) => (
-            <InspirationCard
-              key={inspiration.name}
-              inspiration={inspiration}
-              index={i}
-            />
-          ))}
-        </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
+        {inspirations.map((inspiration, i) => (
+          <InspirationCard
+            key={inspiration.name}
+            inspiration={inspiration}
+            index={i}
+          />
+        ))}
       </div>
     </SectionWrapper>
   );

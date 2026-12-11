@@ -7,23 +7,12 @@ interface Props {
   children: React.ReactNode;
 }
 
-const NATIVELY_FOCUSABLE_TAGS = new Set([
-  "button",
-  "input",
-  "select",
-  "textarea",
-]);
+const FOCUSABLE_TAGS = new Set(["button", "input", "select", "textarea"]);
 
-function isFocusableElement(
-  node: React.ReactNode
-): node is React.ReactElement<Record<string, unknown>> {
+function isFocusableElement(node: React.ReactNode): node is React.ReactElement<Record<string, unknown>> {
   if (!isValidElement<Record<string, unknown>>(node)) return false;
   if (typeof node.props.tabIndex === "number") return node.props.tabIndex >= 0;
-  if (typeof node.type === "string") {
-    if (NATIVELY_FOCUSABLE_TAGS.has(node.type)) return true;
-    if (node.type === "a" && node.props.href !== undefined) return true;
-  }
-  return false;
+  return typeof node.type === "string" && (FOCUSABLE_TAGS.has(node.type) || (node.type === "a" && node.props.href !== undefined));
 }
 
 export const Tooltip = ({ content, children }: Props) => {
@@ -32,60 +21,32 @@ export const Tooltip = ({ content, children }: Props) => {
 
   useEffect(() => {
     if (!show) return;
-
-    const handleDocumentKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setShow(false);
-      }
-    };
-
-    document.addEventListener("keydown", handleDocumentKeyDown);
-    return () => document.removeEventListener("keydown", handleDocumentKeyDown);
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === "Escape") setShow(false); };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
   }, [show]);
 
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLSpanElement>) => {
-    if (event.key === "Escape" && show) {
-      setShow(false);
-    }
-  };
-
-  const handleBlur = (event: React.FocusEvent<HTMLSpanElement>) => {
-    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-      setShow(false);
-    }
+  const handleBlur = (e: React.FocusEvent<HTMLSpanElement>) => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setShow(false);
   };
 
   const hasFocusableChild = isFocusableElement(children);
-
   let triggerContent: React.ReactNode = children;
   if (hasFocusableChild) {
-    const existingDescribedBy =
-      typeof children.props["aria-describedby"] === "string"
-        ? children.props["aria-describedby"]
-        : undefined;
-    const describedBy = show
-      ? existingDescribedBy
-        ? `${existingDescribedBy} ${tooltipId}`
-        : tooltipId
-      : existingDescribedBy;
-
-    triggerContent = cloneElement(children, {
-      "aria-describedby": describedBy,
-    });
+    const existing = typeof children.props["aria-describedby"] === "string" ? children.props["aria-describedby"] : undefined;
+    const describedBy = show ? [existing, tooltipId].filter(Boolean).join(" ") : existing;
+    triggerContent = cloneElement(children, { "aria-describedby": describedBy });
   }
 
   return (
     <span
       className="relative inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-2 rounded-sm"
       tabIndex={hasFocusableChild ? undefined : 0}
-      aria-describedby={
-        !hasFocusableChild && show ? tooltipId : undefined
-      }
+      aria-describedby={!hasFocusableChild && show ? tooltipId : undefined}
       onMouseEnter={() => setShow(true)}
       onMouseLeave={() => setShow(false)}
       onFocus={() => setShow(true)}
       onBlur={handleBlur}
-      onKeyDown={handleKeyDown}
       onTouchStart={() => setShow((v) => !v)}
     >
       {triggerContent}

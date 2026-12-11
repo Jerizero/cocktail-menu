@@ -5,25 +5,20 @@ import { DRINK_SHORT_NAMES, getDrinkShortName } from "@/lib/drinkLabels";
 describe("drinkLabels", () => {
   it("maps canonical Spanish-accented short names for drinks", () => {
     const byId = (id: number) => drinks.find((d) => d.id === id)!;
-
-    expect(getDrinkShortName(byId(1))).toBe("Sueño");
-    expect(getDrinkShortName(byId(4))).toBe("Mabí");
-    expect(getDrinkShortName(byId(6))).toBe("Fuego y Humo");
-    expect(getDrinkShortName(byId(8))).toBe("El Sazón");
-    expect(getDrinkShortName(byId(11))).toBe("Piña Fantasma");
-    expect(getDrinkShortName(byId(14))).toBe("Mabí NA");
+    const expected: [number, string][] = [
+      [1, "Sueño"], [4, "Mabí"], [6, "Fuego y Humo"],
+      [8, "El Sazón"], [11, "Piña Fantasma"], [14, "Mabí NA"],
+    ];
+    for (const [id, label] of expected) {
+      expect(getDrinkShortName(byId(id))).toBe(label);
+    }
   });
 
-  it("provides a canonical short name for every drink in the menu", () => {
+  it("provides a canonical short name for every drink and falls back to first word", () => {
     for (const drink of drinks) {
       expect(DRINK_SHORT_NAMES[drink.id]).toBeTruthy();
       expect(getDrinkShortName(drink)).toBe(DRINK_SHORT_NAMES[drink.id]);
     }
-  });
-
-  it("falls back to the first word of the drink name for unknown IDs", () => {
-    expect(getDrinkShortName({ id: 999, name: "Presidente Especial" })).toBe(
-      "Presidente"
-    );
+    expect(getDrinkShortName({ id: 999, name: "Presidente Especial" })).toBe("Presidente");
   });
 });

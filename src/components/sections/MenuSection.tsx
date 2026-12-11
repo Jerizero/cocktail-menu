@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { AnimatePresence } from "framer-motion";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { CategoryTabs } from "@/components/ui/CategoryTabs";
+import { CategoryTabs, getCategoryTabId } from "@/components/ui/CategoryTabs";
 import { DrinkCard } from "@/components/ui/DrinkCard";
 import { DrinkModal } from "@/components/ui/DrinkModal";
 import { drinks } from "@/data/drinks";
@@ -91,7 +91,11 @@ export const MenuSection = () => {
         <CategoryTabs active={activeCategory} onChange={setActiveCategory} />
       </div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      <div
+        role="tabpanel"
+        aria-labelledby={getCategoryTabId(activeCategory)}
+        className="mt-6 lg:mt-8 grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+      >
         {filtered.map((drink, i) => (
           <DrinkCard
             key={drink.id}

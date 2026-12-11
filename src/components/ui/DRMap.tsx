@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useCallback } from "react";
+import { useRef, useCallback, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import type { Region } from "@/data/types";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -59,6 +59,7 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
   const isInView = useInView(ref, { once: true, amount: 0.3 });
   const shouldReduceMotion = useReducedMotion();
   const animate = isInView && !shouldReduceMotion;
+  const [focusedRegion, setFocusedRegion] = useState<Region | null>(null);
 
   const handleClick = useCallback(
     (region: Region) => {
@@ -127,20 +128,37 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
         d={SAMANA_PATH}
         fill="#A94E0F"
         fillOpacity={activeRegion === "samana" ? 0.35 : 0.15}
-        stroke={activeRegion === "samana" ? "#A94E0F" : "#A89F91"}
-        strokeWidth={activeRegion === "samana" ? 2 : 1}
-        className="cursor-pointer outline-none"
+        stroke={
+          focusedRegion === "samana"
+            ? "#1C1917"
+            : activeRegion === "samana"
+              ? "#A94E0F"
+              : "#A89F91"
+        }
+        strokeWidth={
+          focusedRegion === "samana"
+            ? 3
+            : activeRegion === "samana"
+              ? 2
+              : 1
+        }
+        className="cursor-pointer"
         tabIndex={0}
         role="button"
         aria-label="Samaná region — Coco Concon Refrescante"
         aria-pressed={activeRegion === "samana"}
         onClick={() => handleClick("samana")}
         onKeyDown={(e) => handleKeyDown(e, "samana")}
-        whileHover={{ fillOpacity: 0.3, scale: 1.05 }}
-        whileFocus={{ stroke: "#A94E0F", strokeWidth: 2 }}
+        onFocus={() => setFocusedRegion("samana")}
+        onBlur={() =>
+          setFocusedRegion((prev) => (prev === "samana" ? null : prev))
+        }
+        whileHover={
+          shouldReduceMotion ? { fillOpacity: 0.3 } : { fillOpacity: 0.3, scale: 1.05 }
+        }
         initial={animate ? { opacity: 0 } : {}}
         animate={isInView ? { opacity: 1 } : {}}
-        transition={{ delay: animate ? 1.3 : 0, duration: 0.5 }}
+        transition={{ delay: animate ? 1.3 : 0, duration: shouldReduceMotion ? 0 : 0.5 }}
         style={{ transformOrigin: "392px 97px" }}
       />
 
@@ -149,20 +167,37 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
         d={TENARES_PATH}
         fill="#6E3A12"
         fillOpacity={activeRegion === "tenares" ? 0.35 : 0.15}
-        stroke={activeRegion === "tenares" ? "#6E3A12" : "#A89F91"}
-        strokeWidth={activeRegion === "tenares" ? 2 : 1}
-        className="cursor-pointer outline-none"
+        stroke={
+          focusedRegion === "tenares"
+            ? "#1C1917"
+            : activeRegion === "tenares"
+              ? "#6E3A12"
+              : "#A89F91"
+        }
+        strokeWidth={
+          focusedRegion === "tenares"
+            ? 3
+            : activeRegion === "tenares"
+              ? 2
+              : 1
+        }
+        className="cursor-pointer"
         tabIndex={0}
         role="button"
         aria-label="Tenares region — El Tabaquero Francés"
         aria-pressed={activeRegion === "tenares"}
         onClick={() => handleClick("tenares")}
         onKeyDown={(e) => handleKeyDown(e, "tenares")}
-        whileHover={{ fillOpacity: 0.3, scale: 1.05 }}
-        whileFocus={{ stroke: "#6E3A12", strokeWidth: 2 }}
+        onFocus={() => setFocusedRegion("tenares")}
+        onBlur={() =>
+          setFocusedRegion((prev) => (prev === "tenares" ? null : prev))
+        }
+        whileHover={
+          shouldReduceMotion ? { fillOpacity: 0.3 } : { fillOpacity: 0.3, scale: 1.05 }
+        }
         initial={animate ? { opacity: 0 } : {}}
         animate={isInView ? { opacity: 1 } : {}}
-        transition={{ delay: animate ? 1.5 : 0, duration: 0.5 }}
+        transition={{ delay: animate ? 1.5 : 0, duration: shouldReduceMotion ? 0 : 0.5 }}
         style={{ transformOrigin: "318px 71px" }}
       />
 
@@ -297,7 +332,7 @@ export const RegionSelector = ({
           onClick={() =>
             onSelectRegion(activeRegion === r.id ? null : r.id)
           }
-          className={`flex-1 p-4 rounded-xl border-2 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-amber/40 ${
+          className={`flex-1 p-4 rounded-xl border-2 text-left transition-all duration-200 ${
             activeRegion === r.id
               ? "border-amber bg-amber/5"
               : "border-border/50 bg-white/40 hover:border-amber/30"

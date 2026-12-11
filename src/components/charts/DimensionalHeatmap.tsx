@@ -59,6 +59,7 @@ const SVG_H = COL_HEADER_H + drinks.length * CELL_H + PADDING * 2;
 const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
   const shouldReduceMotion = useReducedMotion();
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
+  const [focusedRow, setFocusedRow] = useState<number | null>(null);
 
   const handleRowClick = useCallback(
     (drinkId: number) => {
@@ -118,12 +119,16 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
       {drinks.map((drink, rowIdx) => {
         const y = COL_HEADER_H + rowIdx * CELL_H + PADDING;
         const isHovered = hoveredRow === rowIdx;
+        const isFocused = focusedRow === rowIdx;
+        const isRowActive = isHovered || isFocused;
 
         return (
           <g
             key={drink.id}
             onMouseEnter={() => setHoveredRow(rowIdx)}
             onMouseLeave={() => setHoveredRow(null)}
+            onFocus={() => setFocusedRow(rowIdx)}
+            onBlur={() => setFocusedRow((prev) => (prev === rowIdx ? null : prev))}
             onClick={() => handleRowClick(drink.id)}
             style={{ cursor: onSelectDrink ? "pointer" : "default" }}
             role="button"
@@ -139,7 +144,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
             }}
           >
             {/* Row highlight background */}
-            {isHovered && (
+            {isRowActive && (
               <motion.rect
                 x={PADDING}
                 y={y}
@@ -149,7 +154,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
                 fill="#FBBF24"
                 initial={shouldReduceMotion ? { opacity: 0.12 } : { opacity: 0 }}
                 animate={{ opacity: 0.12 }}
-                transition={{ duration: 0.15 }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.15 }}
               />
             )}
 
@@ -159,7 +164,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
               y={y + CELL_H / 2}
               dominantBaseline="middle"
               className="text-[12px] font-medium"
-              fill={isHovered ? "#8C4310" : "#6E3A12"}
+              fill={isRowActive ? "#8C4310" : "#6E3A12"}
             >
               {getShortName(drink)}
             </text>
@@ -203,6 +208,21 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
                 </g>
               );
             })}
+
+            {/* Keyboard focus perimeter stroke */}
+            {isFocused && (
+              <rect
+                x={PADDING}
+                y={y}
+                width={SVG_W - PADDING * 2}
+                height={CELL_H}
+                rx={4}
+                fill="none"
+                stroke="#6E3A12"
+                strokeWidth={2}
+                className="pointer-events-none"
+              />
+            )}
           </g>
         );
       })}

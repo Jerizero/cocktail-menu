@@ -144,7 +144,7 @@ const TechniqueCard = ({
     >
       <button
         onClick={onToggle}
-        className="w-full flex items-start gap-3 px-5 py-4 text-left cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50 focus-visible:ring-offset-2 rounded-xl"
+        className="w-full flex items-start gap-3 px-5 py-4 text-left cursor-pointer group rounded-xl"
         aria-expanded={isOpen}
       >
         <div className="flex-1 min-w-0">
@@ -197,7 +197,7 @@ const TechniqueCard = ({
                         key={id}
                         type="button"
                         onClick={() => openDrinkModal(id)}
-                        className="px-3 py-1 bg-cream border border-border rounded-full text-sm text-text-primary hover:border-amber-300 hover:bg-amber-50/50 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50"
+                        className="px-3 py-1 bg-cream border border-border rounded-full text-sm text-text-primary hover:border-amber-300 hover:bg-amber-50/50 transition-colors cursor-pointer"
                       >
                         {name}
                       </button>

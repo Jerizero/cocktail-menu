@@ -82,7 +82,7 @@ export const RnDSection = () => {
                       <button
                         type="button"
                         onClick={() => openDrinkModal(drink.id)}
-                        className="font-serif text-text-primary text-sm hover:text-amber transition-colors text-left cursor-pointer"
+                        className="font-serif text-text-primary text-sm hover:text-amber transition-colors text-left cursor-pointer min-h-6 py-1 inline-flex items-center"
                       >
                         {drink.name} →
                       </button>

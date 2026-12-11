@@ -247,6 +247,13 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
                 }
               }}
             >
+              {/* Invisible hit area for minimum 24px target size */}
+              <circle
+                cx={pos.x}
+                cy={pos.y}
+                r={Math.max(pos.r, 13)}
+                fill="transparent"
+              />
               {/* Pulsing selection ring */}
               {isSelected && !shouldReduceMotion && (
                 <motion.circle
@@ -447,12 +454,13 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
       </svg>
 
       {/* Legend / key */}
-      <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 px-2">
+      <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 px-2">
         {drinks.map((drink, i) => (
           <button
             key={drink.id}
+            type="button"
             onClick={() => onSelectDrink?.(drink.id)}
-            className="flex items-center gap-1.5 text-left py-0.5 hover:bg-amber-50 rounded px-1 transition-colors"
+            className="flex items-center gap-1.5 text-left min-h-6 py-1 hover:bg-amber-50 rounded px-1 transition-colors"
           >
             <span
               className="w-4 h-4 rounded-full text-[9px] font-bold flex items-center justify-center shrink-0"

@@ -123,12 +123,7 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
       />
 
       {/* Samaná region */}
-      <motion.path
-        d={SAMANA_PATH}
-        fill="#A94E0F"
-        fillOpacity={activeRegion === "samana" ? 0.35 : 0.15}
-        stroke={activeRegion === "samana" ? "#A94E0F" : "#A89F91"}
-        strokeWidth={activeRegion === "samana" ? 2 : 1}
+      <motion.g
         className="cursor-pointer outline-none"
         tabIndex={0}
         role="button"
@@ -136,13 +131,33 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
         aria-pressed={activeRegion === "samana"}
         onClick={() => handleClick("samana")}
         onKeyDown={(e) => handleKeyDown(e, "samana")}
-        whileHover={{ fillOpacity: 0.3, scale: 1.05 }}
-        whileFocus={{ stroke: "#A94E0F", strokeWidth: 2 }}
+        whileHover="hover"
+        whileFocus="focus"
         initial={animate ? { opacity: 0 } : {}}
         animate={isInView ? { opacity: 1 } : {}}
         transition={{ delay: animate ? 1.3 : 0, duration: 0.5 }}
-        style={{ transformOrigin: "392px 97px" }}
-      />
+      >
+        {/* Invisible expanded hit area for WCAG 24px minimum target size */}
+        <path
+          d={SAMANA_PATH}
+          fill="transparent"
+          stroke="transparent"
+          strokeWidth={18}
+          strokeLinejoin="round"
+        />
+        <motion.path
+          d={SAMANA_PATH}
+          fill="#A94E0F"
+          fillOpacity={activeRegion === "samana" ? 0.35 : 0.15}
+          stroke={activeRegion === "samana" ? "#A94E0F" : "#A89F91"}
+          strokeWidth={activeRegion === "samana" ? 2 : 1}
+          variants={{
+            hover: { fillOpacity: 0.3, scale: 1.05 },
+            focus: { stroke: "#A94E0F", strokeWidth: 2 },
+          }}
+          style={{ transformOrigin: "392px 97px" }}
+        />
+      </motion.g>
 
       {/* Tenares region */}
       <motion.path

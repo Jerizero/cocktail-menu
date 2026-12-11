@@ -7,7 +7,7 @@ import { inspirations } from "@/data/inspirations";
 
 export const InspirationSection = () => {
   return (
-    <SectionWrapper id="inspiration" padding="md">
+    <SectionWrapper id="inspiration" padding="standard">
       <SectionHeading
         title="The Influences"
         subtitle="Bars, creators, and philosophies that shaped this menu"

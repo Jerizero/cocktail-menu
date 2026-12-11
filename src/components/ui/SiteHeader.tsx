@@ -71,7 +71,7 @@ export const SiteHeader = () => {
 
           {/* Mobile nav trigger */}
           <div className="flex lg:hidden items-center justify-between h-12">
-            <span className="font-serif text-lg text-text-primary">Menu</span>
+            <span className="font-serif text-card-title text-text-primary">Menu</span>
             <button
               ref={triggerRef}
               onClick={() => setMobileOpen(!mobileOpen)}
@@ -118,7 +118,7 @@ export const SiteHeader = () => {
                 <button
                   key={item.id}
                   onClick={() => scrollTo(item.id)}
-                  className={`text-xl transition-colors ${
+                  className={`text-subheading transition-colors ${
                     activeSection === item.id
                       ? "text-amber font-serif font-semibold"
                       : "text-text-secondary hover:text-text-primary"

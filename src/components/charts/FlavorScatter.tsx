@@ -455,7 +455,7 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
             className="flex items-center gap-1.5 text-left py-0.5 hover:bg-amber-50 rounded px-1 transition-colors"
           >
             <span
-              className="w-4 h-4 rounded-full text-[9px] font-bold flex items-center justify-center shrink-0"
+              className="w-5 h-5 rounded-full text-caption font-bold flex items-center justify-center shrink-0"
               style={{
                 backgroundColor: CATEGORY_COLORS[drink.category],
                 color: "#FFFBEB",
@@ -463,7 +463,7 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
             >
               {i + 1}
             </span>
-            <span className="text-[11px] text-amber-900 truncate">
+            <span className="text-caption text-amber-900 truncate">
               {getShortName(drink)}
             </span>
           </button>

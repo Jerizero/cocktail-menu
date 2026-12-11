@@ -297,7 +297,7 @@ export const RegionSelector = ({
           onClick={() =>
             onSelectRegion(activeRegion === r.id ? null : r.id)
           }
-          className={`flex-1 p-4 rounded-xl border-2 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-amber/40 ${
+          className={`flex-1 p-4 rounded-card border-2 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-amber/40 ${
             activeRegion === r.id
               ? "border-amber bg-amber/5"
               : "border-border/50 bg-white/40 hover:border-amber/30"
@@ -308,8 +308,8 @@ export const RegionSelector = ({
             className="w-2 h-2 rounded-full mb-2"
             style={{ backgroundColor: r.color }}
           />
-          <p className="font-serif text-lg text-text-primary">{r.name}</p>
-          <p className="text-xs text-text-muted mt-0.5">{r.drink}</p>
+          <p className="font-serif text-card-title text-text-primary">{r.name}</p>
+          <p className="text-caption text-text-muted mt-0.5">{r.drink}</p>
         </button>
       ))}
     </div>

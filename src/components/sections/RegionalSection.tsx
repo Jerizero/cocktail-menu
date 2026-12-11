@@ -4,6 +4,8 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Subheading } from "@/components/ui/Subheading";
+import { Eyebrow } from "@/components/ui/Eyebrow";
 import { DRMap, RegionSelector } from "@/components/ui/DRMap";
 import { DrinkIllustration } from "@/components/ui/DrinkIllustration";
 import { regions } from "@/data/regions";
@@ -30,9 +32,9 @@ const RegionDetail = ({ regionId }: { regionId: Region }) => {
       <div className="flex items-start gap-4">
         <DrinkIllustration visual={drink.visual} size="card" className="shrink-0" />
         <div>
-          <h3 className="font-serif text-2xl md:text-3xl text-text-primary mb-1">
+          <Subheading tier="section" className="mb-1">
             {region.name}
-          </h3>
+          </Subheading>
           <button
             type="button"
             onClick={() => openDrinkModal(drink.id)}
@@ -45,15 +47,15 @@ const RegionDetail = ({ regionId }: { regionId: Region }) => {
 
       <div className="space-y-4">
         <div>
-          <p className="text-text-muted text-xs uppercase tracking-wider mb-1">Connection</p>
+          <Eyebrow as="p" className="mb-1">Connection</Eyebrow>
           <p className="text-text-secondary leading-relaxed">{region.connection}</p>
         </div>
         <div>
-          <p className="text-text-muted text-xs uppercase tracking-wider mb-1">Key Ingredient</p>
+          <Eyebrow as="p" className="mb-1">Key Ingredient</Eyebrow>
           <p className="text-text-primary font-medium">{region.keyIngredient}</p>
         </div>
         <div className="pt-3 border-t border-border">
-          <p className="text-text-secondary text-sm leading-relaxed">{region.about}</p>
+          <p className="text-text-secondary text-body-sm leading-relaxed">{region.about}</p>
         </div>
       </div>
     </motion.div>
@@ -74,7 +76,7 @@ export const RegionalSection = () => {
   const [activeRegion, setActiveRegion] = useState<Region | null>(null);
 
   return (
-    <SectionWrapper id="roots" variant="full-bleed" padding="xl" entrance="none" bg="bg-gradient-to-b from-transparent via-cream-dark/30 to-transparent">
+    <SectionWrapper id="roots" variant="full-bleed" padding="feature" entrance="none" bg="bg-gradient-to-b from-transparent via-cream-dark/30 to-transparent">
       {/* Decorative topographic lines */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-[0.04]" aria-hidden="true">
         <svg className="w-full h-full" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" fill="none">

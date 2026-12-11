@@ -1,10 +1,10 @@
 export const Footer = () => (
   <footer className="border-t border-border/30 bg-cream-dark/30 py-10 px-4">
     <div className="max-w-7xl mx-auto text-center">
-      <p className="font-serif text-xl text-text-primary mb-2">
+      <p className="font-serif text-card-title text-text-primary mb-2">
         Dominican-Inspired Cocktail Menu
       </p>
-      <p className="text-sm text-text-muted mb-4">
+      <p className="text-body-sm text-text-muted mb-4">
         R&D collaboration &middot; Family roots: Samaná &amp; Tenares
       </p>
       <div className="flex items-center justify-center gap-1">

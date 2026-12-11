@@ -4,6 +4,8 @@ import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Eyebrow } from "@/components/ui/Eyebrow";
+import { SurfaceCard } from "@/components/ui/SurfaceCard";
 import { techniques } from "@/data/techniques";
 import { drinks } from "@/data/drinks";
 import { useDrinkNavigation } from "@/hooks/useDrinkNavigation";
@@ -135,30 +137,32 @@ const TechniqueCard = ({
   const meta = CATEGORY_META[technique.category];
 
   return (
-    <div
-      className={`bg-cream-dark/50 border rounded-xl transition-shadow duration-200 ${
+    <SurfaceCard
+      tone="subtle"
+      padding="none"
+      className={`transition-shadow duration-200 ${
         isOpen
           ? "border-amber-300/60 shadow-md"
-          : "border-border hover:shadow-sm"
+          : "hover:shadow-sm"
       }`}
     >
       <button
         onClick={onToggle}
-        className="w-full flex items-start gap-3 px-5 py-4 text-left cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50 focus-visible:ring-offset-2 rounded-xl"
+        className="w-full flex items-start gap-3 px-5 py-4 text-left cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50 focus-visible:ring-offset-2 rounded-card"
         aria-expanded={isOpen}
       >
         <div className="flex-1 min-w-0">
-          <span className="font-serif text-lg text-text-primary block leading-tight">
+          <span className="font-serif text-card-title text-text-primary block leading-tight">
             {technique.name}
           </span>
           <span className="flex items-center gap-1.5 mt-1.5 text-text-muted">
             <span className="flex-shrink-0">{meta.icon}</span>
-            <span className="text-xs uppercase tracking-wider">
+            <Eyebrow as="span" className="font-normal">
               {meta.label}
-            </span>
+            </Eyebrow>
           </span>
         </div>
-        <span className="flex-shrink-0 mt-1 px-2.5 py-0.5 bg-amber-50 text-amber-800 text-xs font-medium rounded-full tabular-nums">
+        <span className="flex-shrink-0 mt-1 px-2.5 py-0.5 bg-amber-50 text-amber-800 text-caption font-medium rounded-full tabular-nums">
           {technique.usedIn.length} drink{technique.usedIn.length !== 1 && "s"}
         </span>
       </button>
@@ -178,26 +182,26 @@ const TechniqueCard = ({
           >
             <div className="px-5 pb-4 space-y-3">
               <div>
-                <p className="text-text-muted text-xs uppercase tracking-wider mb-1">
+                <Eyebrow as="p" className="mb-1">
                   Key Notes
-                </p>
-                <p className="text-text-secondary leading-relaxed text-sm">
+                </Eyebrow>
+                <p className="text-text-secondary leading-relaxed text-body-sm">
                   {technique.keyNotes}
                 </p>
               </div>
 
               {drinkNames.length > 0 && (
                 <div>
-                  <p className="text-text-muted text-xs uppercase tracking-wider mb-2">
+                  <Eyebrow as="p" className="mb-2">
                     Used in
-                  </p>
+                  </Eyebrow>
                   <div className="flex flex-wrap gap-2">
                     {drinkNames.map(({ id, name }) => (
                       <button
                         key={id}
                         type="button"
                         onClick={() => openDrinkModal(id)}
-                        className="px-3 py-1 bg-cream border border-border rounded-full text-sm text-text-primary hover:border-amber-300 hover:bg-amber-50/50 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50"
+                        className="px-3 py-1 bg-cream border border-border rounded-full text-body-sm text-text-primary hover:border-amber-300 hover:bg-amber-50/50 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50"
                       >
                         {name}
                       </button>
@@ -209,7 +213,7 @@ const TechniqueCard = ({
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </SurfaceCard>
   );
 };
 
@@ -244,7 +248,7 @@ export const TechniqueSection = () => {
   }, []);
 
   return (
-    <SectionWrapper id="techniques" variant="contained" padding="md" drift="right">
+    <SectionWrapper id="techniques" variant="contained" padding="standard" drift="right">
       <SectionHeading
         title="Technique Library"
         subtitle="The methods behind the menu"
@@ -258,9 +262,9 @@ export const TechniqueSection = () => {
 
           return (
             <div key={category}>
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted mb-4">
+              <Eyebrow as="h3" className="mb-4">
                 {meta.label}
-              </h3>
+              </Eyebrow>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {items.map((technique) => (

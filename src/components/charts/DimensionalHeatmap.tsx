@@ -230,16 +230,16 @@ const MiniBar = ({
       className="flex items-center gap-1.5"
       style={{ opacity: dimmed ? 0.35 : 1 }}
     >
-      <span className="text-[10px] font-semibold text-amber-900 w-12 text-right shrink-0">
+      <span className="text-caption font-semibold text-amber-900 w-16 text-right shrink-0 truncate">
         {label}
       </span>
-      <div className="relative h-4 flex-1 rounded-sm bg-amber-50 overflow-hidden min-w-0">
+      <div className="relative h-5 flex-1 rounded-sm bg-amber-50 overflow-hidden min-w-0">
         <div
           className="absolute inset-y-0 left-0 rounded-sm transition-all duration-300"
           style={{ width: `${widthPct}%`, backgroundColor: bgColor }}
         />
         <span
-          className="absolute inset-0 flex items-center justify-center text-[10px] font-bold tabular-nums"
+          className="absolute inset-0 flex items-center justify-center text-caption font-bold tabular-nums"
           style={{ color: value >= 5 ? textColor : "#6E3A12" }}
         >
           {value}
@@ -260,10 +260,10 @@ const MobileHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
         <button
           key={drink.id}
           onClick={() => onSelectDrink?.(drink.id)}
-          className="w-full text-left p-3 rounded-lg bg-amber-50/50 border border-amber-100
+          className="w-full text-left p-3 rounded-card bg-amber-50/50 border border-amber-100
                      hover:bg-amber-100/60 active:bg-amber-100 transition-colors"
         >
-          <div className="text-[13px] font-semibold text-amber-900 mb-2">
+          <div className="text-body-sm font-semibold text-amber-900 mb-2">
             {getShortName(drink)}
           </div>
           <div className="grid grid-cols-2 gap-x-4 gap-y-1">

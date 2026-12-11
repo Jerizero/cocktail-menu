@@ -62,7 +62,7 @@ export const HeroSection = () => {
           initial={shouldReduceMotion ? {} : { opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="font-serif text-5xl sm:text-6xl md:text-7xl lg:text-8xl text-text-primary leading-tight"
+          className="font-serif text-display text-text-primary leading-tight"
         >
           <span className="text-amber">El Campo</span>
         </motion.h1>
@@ -75,7 +75,7 @@ export const HeroSection = () => {
             delay: 0.2,
             ease: [0.22, 1, 0.36, 1],
           }}
-          className="font-serif text-2xl sm:text-3xl text-text-secondary/80 tracking-tight"
+          className="font-serif text-subheading text-text-secondary/80 tracking-tight"
         >
           A Dominican Cocktail Bar Concept
         </motion.p>
@@ -88,7 +88,7 @@ export const HeroSection = () => {
             delay: 0.4,
             ease: [0.22, 1, 0.36, 1],
           }}
-          className="text-base sm:text-lg text-text-muted max-w-xl"
+          className="text-body sm:text-card-title text-text-muted max-w-xl"
         >
           15 drinks rooted in family heritage from{" "}
           <span className="text-amber font-medium">Samaná</span> &amp;{" "}
@@ -101,7 +101,7 @@ export const HeroSection = () => {
           initial={shouldReduceMotion ? {} : { opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.6, delay: 0.6 }}
-          className="flex items-center justify-center gap-8 text-sm text-text-muted"
+          className="flex items-center justify-center gap-8 text-body-sm text-text-muted"
         >
           <span>R&amp;D Collection</span>
           <span className="w-1 h-1 rounded-full bg-text-muted" />

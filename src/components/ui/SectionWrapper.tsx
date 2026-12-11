@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 type Variant = "contained" | "wide" | "full-bleed" | "narrow";
-type Padding = "sm" | "md" | "lg" | "xl";
+type Padding = "compact" | "standard" | "feature";
 type Entrance = "fade-up" | "fade-left" | "scale-up" | "none";
 type Drift = "none" | "left" | "right";
 
@@ -35,10 +35,9 @@ const DRIFT_CLASSES: Record<Drift, string> = {
 };
 
 const PADDING_CLASSES: Record<Padding, string> = {
-  sm: "py-8 md:py-12",
-  md: "py-10 md:py-16",
-  lg: "py-12 md:py-20",
-  xl: "py-16 md:py-28",
+  compact: "py-section-compact",
+  standard: "py-section-standard",
+  feature: "py-section-feature",
 };
 
 const ENTRANCE_INITIAL: Record<Entrance, Record<string, number>> = {
@@ -60,7 +59,7 @@ export const SectionWrapper = ({
   children,
   className,
   variant = "contained",
-  padding = "lg",
+  padding = "standard",
   entrance = "fade-up",
   drift = "none",
   bg,

@@ -4,6 +4,8 @@ import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Subheading } from "@/components/ui/Subheading";
+import { SurfaceCard } from "@/components/ui/SurfaceCard";
 import { FlavorScatter } from "@/components/charts/FlavorScatter";
 import { DrinkRadar } from "@/components/charts/DrinkRadar";
 import { drinks } from "@/data/drinks";
@@ -66,10 +68,10 @@ export const FlavorMapSection = () => {
   const detailContent = selectedDrink ? (
     <>
       {/* Drink name + subtitle */}
-      <h3 className="font-serif text-2xl text-amber-900 tracking-tight leading-tight">
+      <Subheading tier="section" className="text-amber-900">
         {selectedDrink.name}
-      </h3>
-      <p className="text-sm text-amber-700/70 mt-1 leading-relaxed">
+      </Subheading>
+      <p className="text-body-sm text-amber-700/70 mt-1 leading-relaxed">
         {selectedDrink.subtitle}
       </p>
 
@@ -115,7 +117,7 @@ export const FlavorMapSection = () => {
   );
 
   return (
-    <SectionWrapper id="flavor-map" padding="md" entrance="scale-up" drift="right">
+    <SectionWrapper id="flavor-map" padding="standard" entrance="scale-up" drift="right">
       <SectionHeading
         title="Flavor Map"
         subtitle="Where each drink lives on the sweet-dry and light-heavy spectrum"
@@ -146,9 +148,10 @@ export const FlavorMapSection = () => {
               animate={shouldReduceMotion ? {} : "animate"}
               exit={shouldReduceMotion ? {} : "exit"}
               transition={{ duration: 0.25, ease: [0, 0, 0.2, 1] }}
-              className="rounded-2xl border border-amber-200/40 bg-amber-50/30 p-6"
             >
-              {detailContent}
+              <SurfaceCard tone="tinted" padding="spacious">
+                {detailContent}
+              </SurfaceCard>
             </motion.div>
           </AnimatePresence>
         </div>
@@ -173,9 +176,10 @@ export const FlavorMapSection = () => {
                 animate={shouldReduceMotion ? {} : "animate"}
                 exit={shouldReduceMotion ? {} : "exit"}
                 transition={{ duration: 0.25, ease: [0, 0, 0.2, 1] }}
-                className="rounded-2xl border border-amber-200/40 bg-amber-50/30 p-5"
               >
-                {detailContent}
+                <SurfaceCard tone="tinted" padding="default">
+                  {detailContent}
+                </SurfaceCard>
               </motion.div>
             </AnimatePresence>
           </div>

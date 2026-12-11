@@ -314,7 +314,7 @@ export const SpiritBars = ({
             <button
               key={arc.spirit}
               type="button"
-              className="flex items-center gap-1.5 text-[11px] font-medium transition-opacity duration-200"
+              className="flex items-center gap-1.5 text-caption font-medium transition-opacity duration-200"
               style={{
                 color: isDimmed ? "#C4A882" : "#6E3A12",
                 opacity: isDimmed ? 0.5 : 1,
@@ -331,7 +331,7 @@ export const SpiritBars = ({
                 }}
               />
               {SPIRIT_LABELS[arc.spirit]}
-              <span className="tabular-nums text-[10px] opacity-70">
+              <span className="tabular-nums text-caption opacity-70">
                 {arc.count}
               </span>
             </button>

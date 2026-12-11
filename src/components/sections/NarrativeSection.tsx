@@ -2,6 +2,7 @@
 
 import { motion, useScroll } from "framer-motion";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { WatercolorIngredient } from "@/components/ui/WatercolorIngredient";
 
 export const NarrativeSection = () => {
@@ -12,9 +13,12 @@ export const NarrativeSection = () => {
   const { scrollY } = useScroll();
 
   return (
-    <section
+    <SectionWrapper
       id="narrative"
-      className="relative max-w-4xl mx-auto px-6 sm:px-8 lg:px-12 py-16 md:py-24"
+      variant="narrow"
+      padding="feature"
+      entrance="none"
+      className="relative"
     >
       {/* Watercolor ingredient illustrations — desktop only, atmospheric */}
       <WatercolorIngredient
@@ -68,7 +72,7 @@ export const NarrativeSection = () => {
         className="relative z-10 space-y-8"
       >
         {/* Pull quote */}
-        <p className="font-serif text-2xl sm:text-3xl md:text-4xl text-text-primary leading-snug tracking-tight">
+        <p className="font-serif text-section-title text-text-primary leading-snug tracking-tight">
           <span className="text-amber italic">El Campo</span> is Dominican
           heritage in a cold glass&mdash;tradition that keeps moving.
         </p>
@@ -81,7 +85,7 @@ export const NarrativeSection = () => {
           whileInView={{ opacity: 1 }}
           viewport={{ once: true, margin: "-60px" }}
           transition={{ duration: 0.6, delay: 0.15, ease }}
-          className="font-serif text-lg sm:text-xl md:text-2xl text-text-secondary leading-relaxed"
+          className="font-serif text-card-title md:text-subheading text-text-secondary leading-relaxed"
         >
           A caldero full of rice, left to stick and char&mdash;that concon
           becomes a toasted syrup in a swizzle. Mab&iacute; bark sits in a jar
@@ -98,7 +102,7 @@ export const NarrativeSection = () => {
           whileInView={{ opacity: 1 }}
           viewport={{ once: true, margin: "-60px" }}
           transition={{ duration: 0.6, delay: 0.3, ease }}
-          className="font-serif text-lg sm:text-xl md:text-2xl text-text-secondary leading-relaxed"
+          className="font-serif text-card-title md:text-subheading text-text-secondary leading-relaxed"
         >
           Two towns anchor the whole menu.{" "}
           <span className="text-amber font-medium">Saman&aacute;</span>&mdash;coconut
@@ -108,6 +112,6 @@ export const NarrativeSection = () => {
           earth, cacao, tobacco, coffee at altitude.
         </motion.p>
       </motion.div>
-    </section>
+    </SectionWrapper>
   );
 };

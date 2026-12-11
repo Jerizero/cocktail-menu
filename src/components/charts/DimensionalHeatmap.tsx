@@ -11,6 +11,7 @@ import { useIsMobile } from "@/hooks/useIsMobile";
 interface Props {
   activeDimension?: number | null;
   onSelectDrink?: (id: number) => void;
+  onSelectDimension?: (index: number | null) => void;
 }
 
 const DIMENSIONS: { key: keyof DimensionalScores; label: string; initial: string }[] = [
@@ -56,15 +57,27 @@ const PADDING = 8;
 const SVG_W = ROW_LABEL_W + DIMENSIONS.length * CELL_W + PADDING * 2;
 const SVG_H = COL_HEADER_H + drinks.length * CELL_H + PADDING * 2;
 
-const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
+const DesktopHeatmap = ({
+  activeDimension,
+  onSelectDrink,
+  onSelectDimension,
+}: Props) => {
   const shouldReduceMotion = useReducedMotion();
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
+  const [hoveredCol, setHoveredCol] = useState<number | null>(null);
 
   const handleRowClick = useCallback(
     (drinkId: number) => {
       onSelectDrink?.(drinkId);
     },
     [onSelectDrink]
+  );
+
+  const handleColClick = useCallback(
+    (colIdx: number) => {
+      onSelectDimension?.(activeDimension === colIdx ? null : colIdx);
+    },
+    [activeDimension, onSelectDimension]
   );
 
   const ariaLabel = `Heatmap of dimensional scores for ${drinks.length} cocktails across ${DIMENSIONS.length} flavor dimensions: ${DIMENSIONS.map((d) => d.label).join(", ")}. Scores range from 0 to 10.`;
@@ -78,18 +91,54 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
     >
       {/* Column headers */}
       {DIMENSIONS.map((dim, colIdx) => {
-        const x = ROW_LABEL_W + colIdx * CELL_W + CELL_W / 2 + PADDING;
+        const cellX = ROW_LABEL_W + colIdx * CELL_W + PADDING;
+        const x = cellX + CELL_W / 2;
         const isActive = activeDimension === colIdx;
+        const isColHovered = hoveredCol === colIdx;
         return (
-          <g key={dim.key}>
+          <g
+            key={dim.key}
+            role="button"
+            tabIndex={0}
+            aria-pressed={isActive}
+            aria-label={`Highlight ${dim.label} dimension`}
+            onClick={() => handleColClick(colIdx)}
+            onMouseEnter={() => setHoveredCol(colIdx)}
+            onMouseLeave={() => setHoveredCol(null)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                handleColClick(colIdx);
+              }
+            }}
+            style={{ cursor: onSelectDimension ? "pointer" : "default" }}
+            className="focus:outline-none focus-visible:outline-2 focus-visible:outline-amber"
+          >
+            <rect
+              x={cellX + 2}
+              y={PADDING + 6}
+              width={CELL_W - 4}
+              height={COL_HEADER_H - 12}
+              rx={6}
+              fill={
+                isActive
+                  ? "#FEF3C7"
+                  : isColHovered
+                    ? "#FFFBEB"
+                    : "transparent"
+              }
+              stroke={isActive ? "#A94E0F" : "transparent"}
+              strokeWidth={1}
+              strokeOpacity={isActive ? 0.45 : 0}
+            />
             <text
               x={x}
               y={PADDING + COL_HEADER_H / 2}
               textAnchor="middle"
               dominantBaseline="middle"
-              className="text-[12px] font-semibold"
-              fill={isActive ? "#8C4310" : "#6E3A12"}
-              opacity={activeDimension != null && !isActive ? 0.4 : 1}
+              className="text-[12px] font-semibold select-none"
+              fill={isActive || isColHovered ? "#8C4310" : "#6E3A12"}
+              opacity={activeDimension != null && !isActive && !isColHovered ? 0.4 : 1}
             >
               {dim.label}
             </text>
@@ -230,7 +279,7 @@ const MiniBar = ({
       className="flex items-center gap-1.5"
       style={{ opacity: dimmed ? 0.35 : 1 }}
     >
-      <span className="text-[10px] font-semibold text-amber-900 w-12 text-right shrink-0">
+      <span className="text-[10px] font-semibold text-amber-900 w-16 text-right shrink-0 truncate">
         {label}
       </span>
       <div className="relative h-4 flex-1 rounded-sm bg-amber-50 overflow-hidden min-w-0">
@@ -249,24 +298,90 @@ const MiniBar = ({
   );
 };
 
-const MobileHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
+const MobileHeatmap = ({
+  activeDimension,
+  onSelectDrink,
+  onSelectDimension,
+}: Props) => {
+  const isAllActive = activeDimension == null;
+
   return (
     <div
       className="space-y-3"
-      role="img"
+      role="region"
       aria-label={`Compact dimensional scores for ${drinks.length} cocktails`}
     >
+      {/* Dimension filter pills */}
+      <div
+        className="flex items-center gap-2 overflow-x-auto scrollbar-hide py-1"
+        role="group"
+        aria-label="Filter by dimension"
+      >
+        <button
+          type="button"
+          aria-pressed={isAllActive}
+          onClick={() => onSelectDimension?.(null)}
+          className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-1 cursor-pointer ${
+            isAllActive
+              ? "bg-amber border-amber text-cream font-semibold shadow-sm"
+              : "bg-amber-50/80 border-amber-200/80 text-warm-brown font-medium hover:bg-amber-100/70"
+          }`}
+        >
+          All
+        </button>
+        {DIMENSIONS.map((dim, colIdx) => {
+          const isActive = activeDimension === colIdx;
+          return (
+            <button
+              key={dim.key}
+              type="button"
+              aria-pressed={isActive}
+              onClick={() => onSelectDimension?.(isActive ? null : colIdx)}
+              className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-1 cursor-pointer ${
+                isActive
+                  ? "bg-amber border-amber text-cream font-semibold shadow-sm"
+                  : "bg-amber-50/80 border-amber-200/80 text-warm-brown font-medium hover:bg-amber-100/70"
+              }`}
+            >
+              {dim.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Stacked drink cards */}
       {drinks.map((drink) => (
         <button
           key={drink.id}
+          type="button"
           onClick={() => onSelectDrink?.(drink.id)}
+          aria-label={`${getShortName(drink)}: ${DIMENSIONS.map(
+            (d) => `${d.label} ${drink.dimensions[d.key]}`
+          ).join(", ")}`}
           className="w-full text-left p-3 rounded-lg bg-amber-50/50 border border-amber-100
-                     hover:bg-amber-100/60 active:bg-amber-100 transition-colors"
+                     hover:bg-amber-100/60 active:bg-amber-100 transition-colors cursor-pointer
+                     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-1"
         >
-          <div className="text-[13px] font-semibold text-amber-900 mb-2">
-            {getShortName(drink)}
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[13px] font-semibold text-amber-900">
+              {getShortName(drink)}
+            </span>
+            <svg
+              aria-hidden="true"
+              className="w-4 h-4 text-amber-800/50 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M9 5l7 7-7 7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </div>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-1">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-1">
             {DIMENSIONS.map((dim, colIdx) => (
               <MiniBar
                 key={dim.key}

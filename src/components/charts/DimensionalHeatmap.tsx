@@ -57,11 +57,7 @@ const PADDING = 8;
 const SVG_W = ROW_LABEL_W + DIMENSIONS.length * CELL_W + PADDING * 2;
 const SVG_H = COL_HEADER_H + drinks.length * CELL_H + PADDING * 2;
 
-const DesktopHeatmap = ({
-  activeDimension,
-  onSelectDrink,
-  onSelectDimension,
-}: Props) => {
+const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: Props) => {
   const shouldReduceMotion = useReducedMotion();
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
   const [hoveredCol, setHoveredCol] = useState<number | null>(null);
@@ -74,9 +70,7 @@ const DesktopHeatmap = ({
   );
 
   const handleColClick = useCallback(
-    (colIdx: number) => {
-      onSelectDimension?.(activeDimension === colIdx ? null : colIdx);
-    },
+    (colIdx: number) => onSelectDimension?.(activeDimension === colIdx ? null : colIdx),
     [activeDimension, onSelectDimension]
   );
 
@@ -120,13 +114,7 @@ const DesktopHeatmap = ({
               width={CELL_W - 4}
               height={COL_HEADER_H - 12}
               rx={6}
-              fill={
-                isActive
-                  ? "#FEF3C7"
-                  : isColHovered
-                    ? "#FFFBEB"
-                    : "transparent"
-              }
+              fill={isActive ? "#FEF3C7" : isColHovered ? "#FFFBEB" : "transparent"}
               stroke={isActive ? "#A94E0F" : "transparent"}
               strokeWidth={1}
               strokeOpacity={isActive ? 0.45 : 0}
@@ -298,13 +286,12 @@ const MiniBar = ({
   );
 };
 
-const MobileHeatmap = ({
-  activeDimension,
-  onSelectDrink,
-  onSelectDimension,
-}: Props) => {
-  const isAllActive = activeDimension == null;
+const MOBILE_PILLS: { key: string; label: string; idx: number | null }[] = [
+  { key: "all", label: "All", idx: null },
+  ...DIMENSIONS.map((d, idx) => ({ key: d.key, label: d.label, idx })),
+];
 
+const MobileHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: Props) => {
   return (
     <div
       className="space-y-3"
@@ -317,39 +304,26 @@ const MobileHeatmap = ({
         role="group"
         aria-label="Filter by dimension"
       >
-        <button
-          type="button"
-          aria-pressed={isAllActive}
-          onClick={() => onSelectDimension?.(null)}
-          className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-1 cursor-pointer ${
-            isAllActive
-              ? "bg-amber border-amber text-cream font-semibold shadow-sm"
-              : "bg-amber-50/80 border-amber-200/80 text-warm-brown font-medium hover:bg-amber-100/70"
-          }`}
-        >
-          All
-        </button>
-        {DIMENSIONS.map((dim, colIdx) => {
-          const isActive = activeDimension === colIdx;
+        {MOBILE_PILLS.map(({ key, label, idx }) => {
+          const isActive = idx === null ? activeDimension == null : activeDimension === idx;
           return (
             <button
-              key={dim.key}
+              key={key}
               type="button"
               aria-pressed={isActive}
-              onClick={() => onSelectDimension?.(isActive ? null : colIdx)}
+              onClick={() => onSelectDimension?.(idx === null || isActive ? null : idx)}
               className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-1 cursor-pointer ${
                 isActive
                   ? "bg-amber border-amber text-cream font-semibold shadow-sm"
                   : "bg-amber-50/80 border-amber-200/80 text-warm-brown font-medium hover:bg-amber-100/70"
               }`}
             >
-              {dim.label}
+              {label}
             </button>
           );
         })}
       </div>
 
-      {/* Stacked drink cards */}
       {drinks.map((drink) => (
         <button
           key={drink.id}
@@ -366,19 +340,8 @@ const MobileHeatmap = ({
             <span className="text-[13px] font-semibold text-amber-900">
               {getShortName(drink)}
             </span>
-            <svg
-              aria-hidden="true"
-              className="w-4 h-4 text-amber-800/50 shrink-0"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              viewBox="0 0 24 24"
-            >
-              <path
-                d="M9 5l7 7-7 7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
+            <svg aria-hidden="true" className="w-4 h-4 text-amber-800/50 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </div>
           <div className="grid grid-cols-2 gap-x-3 gap-y-1">

@@ -21,9 +21,9 @@ const AXES: { key: keyof DimensionalScores; label: string }[] = [
   { key: "complexity", label: "Complexity" },
 ];
 
-const SIZE = 280;
+const SIZE = 340;
 const CENTER = SIZE / 2;
-const RADIUS = 110;
+const RADIUS = 96;
 const RINGS = [2, 4, 6, 8, 10];
 
 const polarToCartesian = (
@@ -110,13 +110,14 @@ export const DrinkRadar = ({ dimensions, color, animate = true }: Props) => {
 
       {/* Axis labels + values */}
       {AXES.map((axis, i) => {
-        const labelR = RADIUS + 24;
+        const labelR = RADIUS + 32;
         const pos = polarToCartesian(i * angleStep, labelR);
         const value = dimensions[axis.key];
-        const valuePos = polarToCartesian(
-          i * angleStep,
-          (value / 10) * RADIUS + 12
-        );
+        const valueR =
+          value >= 8
+            ? (value / 10) * RADIUS - 14
+            : (value / 10) * RADIUS + 12;
+        const valuePos = polarToCartesian(i * angleStep, valueR);
 
         return (
           <g key={axis.key}>

@@ -89,14 +89,14 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
       aria-label="Interactive map of Dominican Republic showing Samaná and Tenares regions"
     >
       {/* Haiti — context shape */}
-      <path d={HAITI} fill="#D6D3D1" fillOpacity={0.3} stroke="none" />
+      <path d={HAITI} fill="var(--map-context)" fillOpacity={0.35} stroke="none" />
 
       {/* DR outline — draw-on animation */}
       <motion.path
         d={DR_OUTLINE}
-        fill="#F5F0E8"
-        fillOpacity={0.5}
-        stroke="#A89F91"
+        fill="var(--map-land)"
+        fillOpacity={0.7}
+        stroke="var(--map-stroke)"
         strokeWidth={1.5}
         strokeLinejoin="round"
         initial={animate ? { pathLength: 0 } : {}}
@@ -108,9 +108,9 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
       <motion.path
         d={CORDILLERA_PATH}
         fill="none"
-        stroke="#A89F91"
+        stroke="var(--map-stroke)"
         strokeWidth={0.8}
-        strokeOpacity={0.25}
+        strokeOpacity={0.35}
         strokeDasharray="4 3"
         strokeLinecap="round"
         initial={animate ? { pathLength: 0 } : {}}
@@ -125,9 +125,9 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
       {/* Samaná region */}
       <motion.path
         d={SAMANA_PATH}
-        fill="#A94E0F"
-        fillOpacity={activeRegion === "samana" ? 0.35 : 0.15}
-        stroke={activeRegion === "samana" ? "#A94E0F" : "#A89F91"}
+        fill="var(--amber)"
+        fillOpacity={activeRegion === "samana" ? 0.35 : 0.18}
+        stroke={activeRegion === "samana" ? "var(--amber)" : "var(--map-stroke)"}
         strokeWidth={activeRegion === "samana" ? 2 : 1}
         className="cursor-pointer outline-none"
         tabIndex={0}
@@ -137,7 +137,7 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
         onClick={() => handleClick("samana")}
         onKeyDown={(e) => handleKeyDown(e, "samana")}
         whileHover={{ fillOpacity: 0.3, scale: 1.05 }}
-        whileFocus={{ stroke: "#A94E0F", strokeWidth: 2 }}
+        whileFocus={{ stroke: "var(--amber)", strokeWidth: 2 }}
         initial={animate ? { opacity: 0 } : {}}
         animate={isInView ? { opacity: 1 } : {}}
         transition={{ delay: animate ? 1.3 : 0, duration: 0.5 }}
@@ -147,9 +147,9 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
       {/* Tenares region */}
       <motion.path
         d={TENARES_PATH}
-        fill="#6E3A12"
-        fillOpacity={activeRegion === "tenares" ? 0.35 : 0.15}
-        stroke={activeRegion === "tenares" ? "#6E3A12" : "#A89F91"}
+        fill="var(--warm-brown)"
+        fillOpacity={activeRegion === "tenares" ? 0.35 : 0.18}
+        stroke={activeRegion === "tenares" ? "var(--warm-brown)" : "var(--map-stroke)"}
         strokeWidth={activeRegion === "tenares" ? 2 : 1}
         className="cursor-pointer outline-none"
         tabIndex={0}
@@ -159,7 +159,7 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
         onClick={() => handleClick("tenares")}
         onKeyDown={(e) => handleKeyDown(e, "tenares")}
         whileHover={{ fillOpacity: 0.3, scale: 1.05 }}
-        whileFocus={{ stroke: "#6E3A12", strokeWidth: 2 }}
+        whileFocus={{ stroke: "var(--warm-brown)", strokeWidth: 2 }}
         initial={animate ? { opacity: 0 } : {}}
         animate={isInView ? { opacity: 1 } : {}}
         transition={{ delay: animate ? 1.5 : 0, duration: 0.5 }}
@@ -176,8 +176,8 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
         <text
           x="340"
           y="155"
-          fill="#6E3A12"
-          fillOpacity={0.5}
+          fill="var(--map-label)"
+          fillOpacity={0.65}
           fontSize="11"
           fontFamily="var(--font-sans)"
           fontWeight="500"
@@ -191,8 +191,8 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
         <text
           x="399"
           y="80"
-          fill="#A94E0F"
-          fillOpacity={activeRegion === "samana" ? 0.9 : 0.6}
+          fill="var(--amber)"
+          fillOpacity={activeRegion === "samana" ? 1 : 0.75}
           fontSize="9"
           fontFamily="var(--font-sans)"
           fontWeight="600"
@@ -205,8 +205,8 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
         <text
           x="318"
           y="96"
-          fill="#6E3A12"
-          fillOpacity={activeRegion === "tenares" ? 0.9 : 0.6}
+          fill="var(--warm-brown)"
+          fillOpacity={activeRegion === "tenares" ? 1 : 0.75}
           fontSize="9"
           fontFamily="var(--font-sans)"
           fontWeight="600"
@@ -220,21 +220,21 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
           cx={SANTO_DOMINGO.x}
           cy={SANTO_DOMINGO.y}
           r={3}
-          fill="#6E3A12"
-          fillOpacity={0.4}
+          fill="var(--map-label)"
+          fillOpacity={0.45}
         />
         <circle
           cx={SANTO_DOMINGO.x}
           cy={SANTO_DOMINGO.y}
           r={1.5}
-          fill="#6E3A12"
-          fillOpacity={0.7}
+          fill="var(--map-label)"
+          fillOpacity={0.8}
         />
         <text
           x={SANTO_DOMINGO.x + 8}
           y={SANTO_DOMINGO.y + 4}
-          fill="#6E3A12"
-          fillOpacity={0.45}
+          fill="var(--map-label)"
+          fillOpacity={0.7}
           fontSize="7.5"
           fontFamily="var(--font-sans)"
           fontWeight="500"
@@ -246,8 +246,8 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
         <text
           x="310"
           y="130"
-          fill="#A89F91"
-          fillOpacity={0.35}
+          fill="var(--map-label)"
+          fillOpacity={0.5}
           fontSize="6"
           fontFamily="var(--font-sans)"
           fontWeight="400"
@@ -279,13 +279,13 @@ export const RegionSelector = ({
       id: "samana",
       name: "Samaná",
       drink: "Coco Concon Refrescante",
-      color: "#A94E0F",
+      color: "var(--amber)",
     },
     {
       id: "tenares",
       name: "Tenares",
       drink: "El Tabaquero Francés",
-      color: "#6E3A12",
+      color: "var(--warm-brown)",
     },
   ];
 
@@ -300,7 +300,7 @@ export const RegionSelector = ({
           className={`flex-1 p-4 rounded-xl border-2 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-amber/40 ${
             activeRegion === r.id
               ? "border-amber bg-amber/5"
-              : "border-border/50 bg-white/40 hover:border-amber/30"
+              : "border-border/70 bg-surface hover:border-amber/30"
           }`}
           aria-pressed={activeRegion === r.id}
         >

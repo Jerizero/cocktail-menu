@@ -1,35 +1,35 @@
 export const SPIRIT_COLORS: Record<string, string> = {
-  rum: "#A94E0F",
-  gin: "#1E5F32",
-  cognac: "#6E3A12",
-  whiskey: "#6E3A12",
-  vodka: "#4A5A63",
-  aquavit: "#4A5A63",
-  scotch: "#9A6A10",
-  rye: "#8C4310",
-  bourbon: "#854D0E",
-  mezcal: "#A94E0F",
-  clairin: "#D97706",
+  rum: "var(--spirit-rum)",
+  gin: "var(--spirit-gin)",
+  cognac: "var(--spirit-cognac)",
+  whiskey: "var(--spirit-whiskey)",
+  vodka: "var(--spirit-vodka)",
+  aquavit: "var(--spirit-aquavit)",
+  scotch: "var(--spirit-scotch)",
+  rye: "var(--spirit-rye)",
+  bourbon: "var(--spirit-bourbon)",
+  mezcal: "var(--spirit-mezcal)",
+  clairin: "var(--spirit-clairin)",
 };
 
 export const CATEGORY_COLORS = {
-  aperitivos: "#A94E0F",
-  caracter: "#1E5F32",
-  fuertes: "#6E3A12",
-  refrescantes: "#0E7490",
+  aperitivos: "var(--category-aperitivos)",
+  caracter: "var(--category-caracter)",
+  fuertes: "var(--category-fuertes)",
+  refrescantes: "var(--category-refrescantes)",
 } as const;
 
-export const HIGHLIGHT_COLOR = "#C93038";
+export const HIGHLIGHT_COLOR = "var(--highlight)";
 
 export const HEATMAP_SCALE = [
-  "#FEF3C7",
-  "#FDE68A",
-  "#FCD34D",
-  "#FBBF24",
-  "#F59E0B",
-  "#D97706",
-  "#A94E0F",
-  "#8C4310",
+  "var(--heatmap-0)",
+  "var(--heatmap-1)",
+  "var(--heatmap-2)",
+  "var(--heatmap-3)",
+  "var(--heatmap-4)",
+  "var(--heatmap-5)",
+  "var(--heatmap-6)",
+  "var(--heatmap-7)",
 ] as const;
 
 export const getHeatmapColor = (value: number): string => {
@@ -44,4 +44,4 @@ export const getHeatmapColor = (value: number): string => {
 };
 
 export const getHeatmapTextColor = (value: number): string =>
-  value >= 7 ? "#FFFBEB" : "#6E3A12";
+  value >= 7 ? "var(--heatmap-text-high)" : "var(--heatmap-text-low)";

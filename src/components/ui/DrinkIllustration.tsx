@@ -117,8 +117,8 @@ const IceCubes = ({ x, y, type, rimY }: { x: number; y: number; type: "large-cub
   if (type === "large-cube") {
     return (
       <g>
-        <rect x={x - 11} y={y - 11} width={22} height={22} rx={3} fill="white" fillOpacity={0.35} transform={`rotate(-8 ${x} ${y})`} />
-        <rect x={x - 9} y={y - 9} width={18} height={18} rx={2} fill="white" fillOpacity={0.15} transform={`rotate(-8 ${x} ${y})`} />
+        <rect x={x - 11} y={y - 11} width={22} height={22} rx={3} fill="var(--ice-fill)" fillOpacity={0.35} transform={`rotate(-8 ${x} ${y})`} />
+        <rect x={x - 9} y={y - 9} width={18} height={18} rx={2} fill="var(--ice-fill)" fillOpacity={0.15} transform={`rotate(-8 ${x} ${y})`} />
       </g>
     );
   }
@@ -126,7 +126,7 @@ const IceCubes = ({ x, y, type, rimY }: { x: number; y: number; type: "large-cub
     return (
       <g>
         {[{ dx: -7, dy: -4, s: 8, r: 12 }, { dx: 5, dy: -2, s: 7, r: -6 }, { dx: -1, dy: 5, s: 6, r: 18 }].map((c, i) => (
-          <rect key={i} x={x + c.dx - c.s / 2} y={y + c.dy - c.s / 2} width={c.s} height={c.s} rx={2} fill="white" fillOpacity={0.3} transform={`rotate(${c.r} ${x + c.dx} ${y + c.dy})`} />
+          <rect key={i} x={x + c.dx - c.s / 2} y={y + c.dy - c.s / 2} width={c.s} height={c.s} rx={2} fill="var(--ice-fill)" fillOpacity={0.3} transform={`rotate(${c.r} ${x + c.dx} ${y + c.dy})`} />
         ))}
       </g>
     );
@@ -194,7 +194,7 @@ const IceCubes = ({ x, y, type, rimY }: { x: number; y: number; type: "large-cub
     return (
       <g>
         {pebbles.map((p, i) => (
-          <circle key={i} cx={p.cx} cy={p.cy} r={p.r} fill="white" fillOpacity={p.op} />
+          <circle key={i} cx={p.cx} cy={p.cy} r={p.r} fill="var(--ice-fill)" fillOpacity={p.op} />
         ))}
       </g>
     );
@@ -203,7 +203,7 @@ const IceCubes = ({ x, y, type, rimY }: { x: number; y: number; type: "large-cub
   return (
     <g>
       {Array.from({ length: 7 }, (_, i) => (
-        <rect key={i} x={x + Math.sin(i * 1.8) * 12 - 2} y={y + Math.cos(i * 2.1) * 8 - 6} width={4} height={4} rx={1} fill="white" fillOpacity={0.25} transform={`rotate(${i * 22} ${x + Math.sin(i * 1.8) * 12} ${y + Math.cos(i * 2.1) * 8 - 4})`} />
+        <rect key={i} x={x + Math.sin(i * 1.8) * 12 - 2} y={y + Math.cos(i * 2.1) * 8 - 6} width={4} height={4} rx={1} fill="var(--ice-fill)" fillOpacity={0.25} transform={`rotate(${i * 22} ${x + Math.sin(i * 1.8) * 12} ${y + Math.cos(i * 2.1) * 8 - 4})`} />
       ))}
     </g>
   );
@@ -217,7 +217,7 @@ const FoamLayer = ({
 }) => {
   const cx = 60;
   const hw = width / 2;
-  const color = type === "salt-topped" ? "#FFFFFF" : "#FFF8EE";
+  const color = type === "salt-topped" ? "var(--foam-salt)" : "var(--foam-light)";
   const op = type === "salt-topped" ? 0.92 : 0.7;
 
   const d1 = `M${cx - hw},${y + 2} Q${cx - hw * 0.6},${y - 5} ${cx - hw * 0.2},${y - 3} Q${cx},${y - 7} ${cx + hw * 0.2},${y - 3} Q${cx + hw * 0.6},${y - 6} ${cx + hw},${y + 2} Z`;
@@ -231,7 +231,7 @@ const FoamLayer = ({
       />
       <path d={`M${cx - hw},${y + 2} Q${cx},${y + 6} ${cx + hw},${y + 2} L${cx + hw},${y + 5} Q${cx},${y + 8} ${cx - hw},${y + 5} Z`} fill={liquidColor} fillOpacity={0.15} />
       {type === "salt-topped" && [0, 1, 2, 3, 4].map(i => (
-        <circle key={i} cx={cx - hw * 0.5 + i * hw * 0.25} cy={y - 3 + (i % 2 === 0 ? -1 : 1)} r={0.8} fill="#E8E0D0" fillOpacity={0.6} />
+        <circle key={i} cx={cx - hw * 0.5 + i * hw * 0.25} cy={y - 3 + (i % 2 === 0 ? -1 : 1)} r={0.8} fill="var(--foam-speck)" fillOpacity={0.6} />
       ))}
     </g>
   );
@@ -243,8 +243,8 @@ const Straw = ({ glassY, iceType, rimY }: { glassY: number; iceType?: string; ri
   return (
     <g>
       {/* Thin diagonal straw from inside glass to above the ice mound */}
-      <line x1={68} y1={topY} x2={52} y2={glassY + 40} stroke="#A89F91" strokeWidth={1.8} strokeLinecap="round" />
-      <line x1={68} y1={topY} x2={52} y2={glassY + 40} stroke="#C4B8A8" strokeWidth={0.8} strokeLinecap="round" />
+      <line x1={68} y1={topY} x2={52} y2={glassY + 40} stroke="var(--glass-straw)" strokeWidth={1.8} strokeLinecap="round" />
+      <line x1={68} y1={topY} x2={52} y2={glassY + 40} stroke="var(--glass-straw-inner)" strokeWidth={0.8} strokeLinecap="round" />
     </g>
   );
 };
@@ -272,7 +272,7 @@ const SmokeWisps = ({ y, animate }: { y: number; animate: boolean }) => {
           <motion.path
             key={i}
             d={d}
-            stroke="#B8AFA5"
+            stroke="var(--glass-smoke)"
             strokeWidth={w.sw}
             fill="none"
             strokeLinecap="round"
@@ -337,7 +337,7 @@ export const DrinkIllustration = ({ visual, size = "card", className }: Props) =
       {/* Meniscus highlight */}
       <path
         d={`M${g.meniscusL},${g.liquidY + 2} Q60,${g.liquidY - 2} ${g.meniscusR},${g.liquidY + 2} L${g.meniscusR},${g.liquidY + 6} Q60,${g.liquidY + 3} ${g.meniscusL},${g.liquidY + 6} Z`}
-        fill="#FFFFFF" fillOpacity={0.12}
+        fill="var(--glass-highlight)" fillOpacity={0.12}
       />
 
       {/* Viscosity bottom layer — clipped to glass interior */}
@@ -360,19 +360,19 @@ export const DrinkIllustration = ({ visual, size = "card", className }: Props) =
       )}
 
       {/* Glass outline — on top */}
-      <path d={g.outline} fill="none" stroke="#A89F91" strokeWidth={1.2} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={g.outline} fill="none" stroke="var(--glass-outline)" strokeWidth={1.2} strokeLinecap="round" strokeLinejoin="round" />
 
       {/* Rim thickness — subtle inner rim line for tumblers */}
       {showDetail && TUMBLER_TYPES.includes(glassType) && (
         <path
           d={`M${g.meniscusL + 1},${g.rimY + 2} L${g.meniscusR - 1},${g.rimY + 2}`}
-          fill="none" stroke="#A89F91" strokeWidth={0.6} strokeLinecap="round" strokeOpacity={0.5}
+          fill="none" stroke="var(--glass-outline)" strokeWidth={0.6} strokeLinecap="round" strokeOpacity={0.5}
         />
       )}
 
       {/* Glass reflection highlight */}
       {showDetail && (
-        <path d={g.reflection} fill="none" stroke="#FFFFFF" strokeWidth={1.5}
+        <path d={g.reflection} fill="none" stroke="var(--glass-highlight)" strokeWidth={1.5}
           strokeLinecap="round" strokeOpacity={0.10} />
       )}
 

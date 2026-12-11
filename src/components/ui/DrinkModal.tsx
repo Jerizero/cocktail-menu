@@ -144,13 +144,13 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
       }}
     >
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-text-primary/60 backdrop-blur-md" />
+      <div className="absolute inset-0 bg-overlay backdrop-blur-md" />
 
       {/* Navigation arrows — hidden on mobile, replaced by swipe */}
       {hasPrev && onPrev && (
         <button
           onClick={handlePrev}
-          className="hidden md:block absolute left-8 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-cream/80 backdrop-blur-sm border border-border/50 text-text-secondary hover:text-text-primary hover:bg-cream transition-all duration-200 shadow-lg"
+          className="hidden md:block absolute left-8 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-surface/90 backdrop-blur-sm border border-border/60 text-text-secondary hover:text-text-primary hover:bg-surface transition-all duration-200 shadow-lg cursor-pointer"
           aria-label="Previous drink"
         >
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -161,7 +161,7 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
       {hasNext && onNext && (
         <button
           onClick={handleNext}
-          className="hidden md:block absolute right-8 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-cream/80 backdrop-blur-sm border border-border/50 text-text-secondary hover:text-text-primary hover:bg-cream transition-all duration-200 shadow-lg"
+          className="hidden md:block absolute right-8 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-surface/90 backdrop-blur-sm border border-border/60 text-text-secondary hover:text-text-primary hover:bg-surface transition-all duration-200 shadow-lg cursor-pointer"
           aria-label="Next drink"
         >
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -184,7 +184,7 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
           animate="center"
           exit={shouldReduceMotion ? {} : "exit"}
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-20 bg-cream border border-border/30 rounded-2xl max-w-3xl w-full mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto shadow-2xl pb-[env(safe-area-inset-bottom)]"
+          className="relative z-20 bg-surface border border-border/60 rounded-2xl max-w-3xl w-full mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto shadow-2xl pb-[env(safe-area-inset-bottom)]"
           style={{ touchAction: "pan-y" }}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
@@ -192,7 +192,7 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
           {/* Close button */}
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 z-20 p-2.5 sm:p-2 text-text-muted hover:text-text-primary transition-colors duration-200 rounded-full hover:bg-cream-dark focus:outline-none focus:ring-2 focus:ring-amber/40"
+            className="absolute top-4 right-4 z-20 p-2.5 sm:p-2 text-text-muted hover:text-text-primary transition-colors duration-200 rounded-full hover:bg-surface-elevated focus:outline-none focus:ring-2 focus:ring-amber/40 cursor-pointer"
             aria-label="Close"
           >
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2">
@@ -312,7 +312,7 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
                 </div>
 
                 {drink.batchSpecs && (
-                  <div className="bg-cream-dark/60 rounded-lg p-4">
+                  <div className="bg-surface-elevated rounded-lg p-4">
                     <h4 className="text-xs font-semibold text-text-muted uppercase tracking-[0.15em] mb-2">
                       Batch Specs
                     </h4>
@@ -376,7 +376,7 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
             </div>
 
             {drink.regionNote && (
-              <div className="bg-cream-dark rounded-xl p-5 border border-border/30">
+              <div className="bg-surface-elevated rounded-xl p-5 border border-border/50">
                 <h4 className="text-xs font-semibold text-text-muted uppercase tracking-[0.15em] mb-2">
                   Regional Connection
                 </h4>
@@ -388,7 +388,7 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
             {(hasPrev || hasNext) && (
               <>
                 <p className="hidden md:block text-center text-text-muted text-xs pt-2">
-                  Use <kbd className="px-1.5 py-0.5 bg-cream-dark rounded text-[10px] font-mono">←</kbd> <kbd className="px-1.5 py-0.5 bg-cream-dark rounded text-[10px] font-mono">→</kbd> to browse drinks
+                  Use <kbd className="px-1.5 py-0.5 bg-surface-elevated border border-border/50 rounded text-[10px] font-mono">←</kbd> <kbd className="px-1.5 py-0.5 bg-surface-elevated border border-border/50 rounded text-[10px] font-mono">→</kbd> to browse drinks
                 </p>
                 <p className="block md:hidden text-center text-text-muted text-xs pt-2">
                   Swipe to browse

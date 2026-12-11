@@ -66,10 +66,10 @@ export const FlavorMapSection = () => {
   const detailContent = selectedDrink ? (
     <>
       {/* Drink name + subtitle */}
-      <h3 className="font-serif text-2xl text-amber-900 tracking-tight leading-tight">
+      <h3 className="font-serif text-2xl text-foreground tracking-tight leading-tight">
         {selectedDrink.name}
       </h3>
-      <p className="text-sm text-amber-700/70 mt-1 leading-relaxed">
+      <p className="text-sm text-text-secondary mt-1 leading-relaxed">
         {selectedDrink.subtitle}
       </p>
 
@@ -87,7 +87,7 @@ export const FlavorMapSection = () => {
         {getTopScores(selectedDrink.dimensions).map(([key, value]) => (
           <span
             key={key}
-            className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200/60 px-3 py-1 text-xs font-medium text-amber-800 tabular-nums"
+            className="inline-flex items-center gap-1.5 rounded-full bg-accent-subtle border border-accent-border px-3 py-1 text-xs font-medium text-accent-foreground tabular-nums"
           >
             {DIMENSION_LABELS[key]}
             <span className="font-semibold">{value}/10</span>
@@ -99,7 +99,7 @@ export const FlavorMapSection = () => {
       <button
         type="button"
         onClick={() => openDrinkModal(selectedDrink.id)}
-        className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-amber-800 hover:text-amber-950 transition-colors duration-150"
+        className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-amber hover:text-accent-hover transition-colors duration-150 cursor-pointer"
         style={{ transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)" }}
       >
         View full recipe
@@ -108,7 +108,7 @@ export const FlavorMapSection = () => {
     </>
   ) : (
     <div className="flex items-center justify-center h-full min-h-[200px]">
-      <p className="text-sm text-amber-700/50 italic text-center">
+      <p className="text-sm text-text-muted italic text-center">
         Click a dot to explore its flavor profile
       </p>
     </div>
@@ -146,7 +146,7 @@ export const FlavorMapSection = () => {
               animate={shouldReduceMotion ? {} : "animate"}
               exit={shouldReduceMotion ? {} : "exit"}
               transition={{ duration: 0.25, ease: [0, 0, 0.2, 1] }}
-              className="rounded-2xl border border-amber-200/40 bg-amber-50/30 p-6"
+              className="rounded-2xl border border-border bg-surface p-6"
             >
               {detailContent}
             </motion.div>
@@ -173,7 +173,7 @@ export const FlavorMapSection = () => {
                 animate={shouldReduceMotion ? {} : "animate"}
                 exit={shouldReduceMotion ? {} : "exit"}
                 transition={{ duration: 0.25, ease: [0, 0, 0.2, 1] }}
-                className="rounded-2xl border border-amber-200/40 bg-amber-50/30 p-5"
+                className="rounded-2xl border border-border bg-surface p-5"
               >
                 {detailContent}
               </motion.div>

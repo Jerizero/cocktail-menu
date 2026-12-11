@@ -1,29 +1,273 @@
 @import "tailwindcss";
 
 :root {
-  --background: #FDFCFA;
-  --foreground: #1C1917;
-  --cream: #FDFCFA;
-  --cream-dark: #F5F0E8;
+  color-scheme: light dark;
+
+  /* Core neutral light surfaces */
+  --background: #FAFAFA;
+  --surface: #FFFFFF;
+  --surface-elevated: #F4F4F5;
+  --foreground: #18181B;
+  --text-primary: #18181B;
+  --text-secondary: #52525B;
+  --text-muted: #71717A;
+  --border: #E4E4E7;
+  --border-strong: #D4D4D8;
+  --overlay: rgba(0, 0, 0, 0.65);
+
+  /* Legacy surface aliases mapped to neutral tokens */
+  --cream: var(--background);
+  --cream-dark: var(--surface-elevated);
+
+  /* Semantic accents */
   --amber: #A94E0F;
+  --accent-hover: #8C3F0B;
+  --accent-subtle: #FDF2E9;
+  --accent-border: #F3D1B0;
+  --accent-foreground: #8A3D0A;
+  --on-accent: #FFFFFF;
   --forest: #1E5F32;
   --warm-brown: #6E3A12;
-  --slate-spirit: #4A5A63;
-  --gold: #9A6A10;
+  --slate-spirit: #475569;
+  --gold: #8A5C0A;
   --coral: #C93038;
-  --text-primary: #1C1917;
-  --text-secondary: #57534E;
-  --text-muted: #A8A29E;
-  --border: #E7E5E4;
-  color-scheme: only light;
+
+  /* Spirit palette */
+  --spirit-rum: #A94E0F;
+  --spirit-gin: #1E5F32;
+  --spirit-cognac: #6E3A12;
+  --spirit-whiskey: #6E3A12;
+  --spirit-vodka: #475569;
+  --spirit-aquavit: #475569;
+  --spirit-scotch: #8A5C0A;
+  --spirit-rye: #8C4310;
+  --spirit-bourbon: #854D0E;
+  --spirit-mezcal: #A94E0F;
+  --spirit-clairin: #B45309;
+
+  /* Category palette */
+  --category-aperitivos: #A94E0F;
+  --category-caracter: #1E5F32;
+  --category-fuertes: #6E3A12;
+  --category-refrescantes: #0E7490;
+  --highlight: #C93038;
+
+  /* Chart tokens */
+  --chart-grid: #E4E4E7;
+  --chart-axis: #52525B;
+  --chart-label: #3F3F46;
+  --chart-label-active: #18181B;
+  --chart-label-muted: #71717A;
+  --chart-quadrant: #71717A;
+  --chart-annotation: #6E3A12;
+  --chart-hover: #D97706;
+  --chart-stroke-active: #18181B;
+
+  /* Heatmap scale (0..7) */
+  --heatmap-0: #FEF3C7;
+  --heatmap-1: #FDE68A;
+  --heatmap-2: #FCD34D;
+  --heatmap-3: #FBBF24;
+  --heatmap-4: #F59E0B;
+  --heatmap-5: #D97706;
+  --heatmap-6: #A94E0F;
+  --heatmap-7: #7C360C;
+  --heatmap-text-low: #451A03;
+  --heatmap-text-high: #FFFBEB;
+
+  /* Map & illustration tokens */
+  --map-context: #D4D4D8;
+  --map-land: #F4F4F5;
+  --map-stroke: #A1A1AA;
+  --map-label: #52525B;
+  --glass-outline: #71717A;
+  --glass-highlight: #FFFFFF;
+  --glass-straw: #71717A;
+  --glass-straw-inner: #A1A1AA;
+  --glass-smoke: #A1A1AA;
+  --foam-light: #FFF8EE;
+  --foam-salt: #FFFFFF;
+  --foam-speck: #D6CFC2;
+  --ice-fill: #FFFFFF;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --background: #111113;
+    --surface: #1A1A1E;
+    --surface-elevated: #242429;
+    --foreground: #F4F4F5;
+    --text-primary: #F4F4F5;
+    --text-secondary: #B4B4BC;
+    --text-muted: #8E8E98;
+    --border: #2E2E35;
+    --border-strong: #3F3F48;
+    --overlay: rgba(0, 0, 0, 0.78);
+
+    --amber: #F59E42;
+    --accent-hover: #FBBF68;
+    --accent-subtle: #2A1F16;
+    --accent-border: #5C3A1E;
+    --accent-foreground: #FDBA74;
+    --on-accent: #111113;
+    --forest: #4ADE80;
+    --warm-brown: #D99B66;
+    --slate-spirit: #94A3B8;
+    --gold: #EAB308;
+    --coral: #F87171;
+
+    --spirit-rum: #F59E42;
+    --spirit-gin: #4ADE80;
+    --spirit-cognac: #D99B66;
+    --spirit-whiskey: #D99B66;
+    --spirit-vodka: #94A3B8;
+    --spirit-aquavit: #94A3B8;
+    --spirit-scotch: #EAB308;
+    --spirit-rye: #EA7B3C;
+    --spirit-bourbon: #D9A036;
+    --spirit-mezcal: #F59E42;
+    --spirit-clairin: #FBBF24;
+
+    --category-aperitivos: #F59E42;
+    --category-caracter: #4ADE80;
+    --category-fuertes: #D99B66;
+    --category-refrescantes: #38BDF8;
+    --highlight: #F87171;
+
+    --chart-grid: #2E2E35;
+    --chart-axis: #A1A1AA;
+    --chart-label: #D4D4D8;
+    --chart-label-active: #FAFAFA;
+    --chart-label-muted: #8E8E98;
+    --chart-quadrant: #8E8E98;
+    --chart-annotation: #D99B66;
+    --chart-hover: #F59E42;
+    --chart-stroke-active: #FAFAFA;
+
+    --heatmap-0: #26201A;
+    --heatmap-1: #382A1A;
+    --heatmap-2: #4D3519;
+    --heatmap-3: #6B4518;
+    --heatmap-4: #8F5714;
+    --heatmap-5: #D98520;
+    --heatmap-6: #EA962E;
+    --heatmap-7: #F5AB48;
+    --heatmap-text-low: #FDE68A;
+    --heatmap-text-high: #18110A;
+
+    --map-context: #2E2E35;
+    --map-land: #1F1F24;
+    --map-stroke: #52525B;
+    --map-label: #A1A1AA;
+    --glass-outline: #A1A1AA;
+    --glass-highlight: #FFFFFF;
+    --glass-straw: #A1A1AA;
+    --glass-straw-inner: #D4D4D8;
+    --glass-smoke: #A1A1AA;
+    --foam-light: #FFF8EE;
+    --foam-salt: #FFFFFF;
+    --foam-speck: #D6CFC2;
+    --ice-fill: #FFFFFF;
+  }
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --background: #111113;
+  --surface: #1A1A1E;
+  --surface-elevated: #242429;
+  --foreground: #F4F4F5;
+  --text-primary: #F4F4F5;
+  --text-secondary: #B4B4BC;
+  --text-muted: #8E8E98;
+  --border: #2E2E35;
+  --border-strong: #3F3F48;
+  --overlay: rgba(0, 0, 0, 0.78);
+
+  --amber: #F59E42;
+  --accent-hover: #FBBF68;
+  --accent-subtle: #2A1F16;
+  --accent-border: #5C3A1E;
+  --accent-foreground: #FDBA74;
+  --on-accent: #111113;
+  --forest: #4ADE80;
+  --warm-brown: #D99B66;
+  --slate-spirit: #94A3B8;
+  --gold: #EAB308;
+  --coral: #F87171;
+
+  --spirit-rum: #F59E42;
+  --spirit-gin: #4ADE80;
+  --spirit-cognac: #D99B66;
+  --spirit-whiskey: #D99B66;
+  --spirit-vodka: #94A3B8;
+  --spirit-aquavit: #94A3B8;
+  --spirit-scotch: #EAB308;
+  --spirit-rye: #EA7B3C;
+  --spirit-bourbon: #D9A036;
+  --spirit-mezcal: #F59E42;
+  --spirit-clairin: #FBBF24;
+
+  --category-aperitivos: #F59E42;
+  --category-caracter: #4ADE80;
+  --category-fuertes: #D99B66;
+  --category-refrescantes: #38BDF8;
+  --highlight: #F87171;
+
+  --chart-grid: #2E2E35;
+  --chart-axis: #A1A1AA;
+  --chart-label: #D4D4D8;
+  --chart-label-active: #FAFAFA;
+  --chart-label-muted: #8E8E98;
+  --chart-quadrant: #8E8E98;
+  --chart-annotation: #D99B66;
+  --chart-hover: #F59E42;
+  --chart-stroke-active: #FAFAFA;
+
+  --heatmap-0: #26201A;
+  --heatmap-1: #382A1A;
+  --heatmap-2: #4D3519;
+  --heatmap-3: #6B4518;
+  --heatmap-4: #8F5714;
+  --heatmap-5: #D98520;
+  --heatmap-6: #EA962E;
+  --heatmap-7: #F5AB48;
+  --heatmap-text-low: #FDE68A;
+  --heatmap-text-high: #18110A;
+
+  --map-context: #2E2E35;
+  --map-land: #1F1F24;
+  --map-stroke: #52525B;
+  --map-label: #A1A1AA;
+  --glass-outline: #A1A1AA;
+  --glass-highlight: #FFFFFF;
+  --glass-straw: #A1A1AA;
+  --glass-straw-inner: #D4D4D8;
+  --glass-smoke: #A1A1AA;
+  --foam-light: #FFF8EE;
+  --foam-salt: #FFFFFF;
+  --foam-speck: #D6CFC2;
+  --ice-fill: #FFFFFF;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
   --color-foreground: var(--foreground);
   --color-cream: var(--cream);
   --color-cream-dark: var(--cream-dark);
   --color-amber: var(--amber);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-accent-border: var(--accent-border);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-on-accent: var(--on-accent);
   --color-forest: var(--forest);
   --color-warm-brown: var(--warm-brown);
   --color-slate-spirit: var(--slate-spirit);
@@ -33,6 +277,8 @@
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-overlay: var(--overlay);
   --font-serif: var(--font-playfair);
   --font-sans: var(--font-inter);
 }
@@ -41,19 +287,6 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
-}
-
-/* Paper grain texture — static PNG tile overlay */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 10;
-  opacity: 0.04;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 150 150' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 150px 150px;
 }
 
 html {
@@ -71,7 +304,7 @@ html {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--cream-dark);
+  background: var(--surface-elevated);
 }
 
 ::-webkit-scrollbar-thumb {

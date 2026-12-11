@@ -88,7 +88,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
               textAnchor="middle"
               dominantBaseline="middle"
               className="text-[12px] font-semibold"
-              fill={isActive ? "#8C4310" : "#6E3A12"}
+              fill={isActive ? "var(--chart-label-active)" : "var(--chart-label)"}
               opacity={activeDimension != null && !isActive ? 0.4 : 1}
             >
               {dim.label}
@@ -106,7 +106,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
           height={drinks.length * CELL_H + 2}
           rx={4}
           fill="none"
-          stroke="#A94E0F"
+          stroke="var(--amber)"
           strokeWidth={2}
           initial={shouldReduceMotion ? {} : { opacity: 0 }}
           animate={{ opacity: 0.7 }}
@@ -146,7 +146,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
                 width={SVG_W - PADDING * 2}
                 height={CELL_H}
                 rx={4}
-                fill="#FBBF24"
+                fill="var(--chart-hover)"
                 initial={shouldReduceMotion ? { opacity: 0.12 } : { opacity: 0 }}
                 animate={{ opacity: 0.12 }}
                 transition={{ duration: 0.15 }}
@@ -159,7 +159,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
               y={y + CELL_H / 2}
               dominantBaseline="middle"
               className="text-[12px] font-medium"
-              fill={isHovered ? "#8C4310" : "#6E3A12"}
+              fill={isHovered ? "var(--chart-label-active)" : "var(--chart-label)"}
             >
               {getShortName(drink)}
             </text>
@@ -230,17 +230,17 @@ const MiniBar = ({
       className="flex items-center gap-1.5"
       style={{ opacity: dimmed ? 0.35 : 1 }}
     >
-      <span className="text-[10px] font-semibold text-amber-900 w-12 text-right shrink-0">
+      <span className="text-[10px] font-semibold text-foreground w-12 text-right shrink-0">
         {label}
       </span>
-      <div className="relative h-4 flex-1 rounded-sm bg-amber-50 overflow-hidden min-w-0">
+      <div className="relative h-4 flex-1 rounded-sm bg-surface-elevated overflow-hidden min-w-0">
         <div
           className="absolute inset-y-0 left-0 rounded-sm transition-all duration-300"
           style={{ width: `${widthPct}%`, backgroundColor: bgColor }}
         />
         <span
           className="absolute inset-0 flex items-center justify-center text-[10px] font-bold tabular-nums"
-          style={{ color: value >= 5 ? textColor : "#6E3A12" }}
+          style={{ color: value >= 5 ? textColor : "var(--chart-label)" }}
         >
           {value}
         </span>
@@ -260,10 +260,10 @@ const MobileHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
         <button
           key={drink.id}
           onClick={() => onSelectDrink?.(drink.id)}
-          className="w-full text-left p-3 rounded-lg bg-amber-50/50 border border-amber-100
-                     hover:bg-amber-100/60 active:bg-amber-100 transition-colors"
+          className="w-full text-left p-3 rounded-lg bg-surface border border-border
+                     hover:bg-surface-elevated active:bg-surface-elevated transition-colors"
         >
-          <div className="text-[13px] font-semibold text-amber-900 mb-2">
+          <div className="text-[13px] font-semibold text-foreground mb-2">
             {getShortName(drink)}
           </div>
           <div className="grid grid-cols-2 gap-x-4 gap-y-1">

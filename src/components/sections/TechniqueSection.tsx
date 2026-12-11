@@ -136,15 +136,15 @@ const TechniqueCard = ({
 
   return (
     <div
-      className={`bg-cream-dark/50 border rounded-xl transition-shadow duration-200 ${
+      className={`bg-surface border rounded-xl transition-shadow duration-200 ${
         isOpen
-          ? "border-amber-300/60 shadow-md"
+          ? "border-amber/50 shadow-md"
           : "border-border hover:shadow-sm"
       }`}
     >
       <button
         onClick={onToggle}
-        className="w-full flex items-start gap-3 px-5 py-4 text-left cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50 focus-visible:ring-offset-2 rounded-xl"
+        className="w-full flex items-start gap-3 px-5 py-4 text-left cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-xl"
         aria-expanded={isOpen}
       >
         <div className="flex-1 min-w-0">
@@ -158,7 +158,7 @@ const TechniqueCard = ({
             </span>
           </span>
         </div>
-        <span className="flex-shrink-0 mt-1 px-2.5 py-0.5 bg-amber-50 text-amber-800 text-xs font-medium rounded-full tabular-nums">
+        <span className="flex-shrink-0 mt-1 px-2.5 py-0.5 bg-accent-subtle text-accent-foreground text-xs font-medium rounded-full tabular-nums">
           {technique.usedIn.length} drink{technique.usedIn.length !== 1 && "s"}
         </span>
       </button>
@@ -197,7 +197,7 @@ const TechniqueCard = ({
                         key={id}
                         type="button"
                         onClick={() => openDrinkModal(id)}
-                        className="px-3 py-1 bg-cream border border-border rounded-full text-sm text-text-primary hover:border-amber-300 hover:bg-amber-50/50 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50"
+                        className="px-3 py-1 bg-surface-elevated border border-border rounded-full text-sm text-text-primary hover:border-amber/50 hover:bg-accent-subtle transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber/50"
                       >
                         {name}
                       </button>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 import { motion } from "framer-motion";
 import type { Drink } from "@/data/types";
 import { StatusBadge } from "./StatusBadge";
@@ -25,6 +25,7 @@ const DIMENSION_LABELS: Record<string, string> = {
 };
 
 export const DrinkCard = ({ drink, index, onClick }: Props) => {
+  const subtitleId = useId();
   const spiritColor = SPIRIT_COLORS[drink.spirits[0]] || CATEGORY_COLORS[drink.category];
 
   // Top 2 dimensions by score
@@ -40,8 +41,7 @@ export const DrinkCard = ({ drink, index, onClick }: Props) => {
     .join(" + ");
 
   return (
-    <motion.button
-      onClick={onClick}
+    <motion.article
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-50px" }}
@@ -52,8 +52,7 @@ export const DrinkCard = ({ drink, index, onClick }: Props) => {
       }}
       whileHover={{ y: -4 }}
       whileTap={{ scale: 0.98 }}
-      className="group text-left w-full bg-white/60 border border-border/50 rounded-lg overflow-hidden transition-shadow duration-300 hover:shadow-lg hover:shadow-amber/5 hover:border-amber/30 focus:outline-none focus:ring-2 focus:ring-amber/40 focus:ring-offset-2 focus:ring-offset-cream"
-      aria-label={`${drink.name} — ${drink.subtitle}. ${drink.visual.garnish}`}
+      className="group relative text-left w-full bg-white/60 border border-border/50 rounded-lg overflow-hidden transition-shadow duration-300 hover:shadow-lg hover:shadow-amber/5 hover:border-amber/30 focus-within:ring-2 focus-within:ring-amber/40 focus-within:ring-offset-2 focus-within:ring-offset-cream"
     >
       {/* Illustration area with drink-color wash */}
       <div
@@ -81,9 +80,16 @@ export const DrinkCard = ({ drink, index, onClick }: Props) => {
         </div>
 
         <h3 className="font-serif text-lg text-text-primary mb-0.5 group-hover:text-amber transition-colors duration-200">
-          {drink.name}
+          <button
+            type="button"
+            onClick={onClick}
+            aria-describedby={subtitleId}
+            className="text-left cursor-pointer focus:outline-none after:content-[''] after:absolute after:inset-0"
+          >
+            {drink.name}
+          </button>
         </h3>
-        <p className="text-sm text-text-muted mb-1.5">{drink.subtitle}</p>
+        <p id={subtitleId} className="text-sm text-text-muted mb-1.5">{drink.subtitle}</p>
 
         {/* Ingredients */}
         <div className="mb-3 space-y-0.5">
@@ -117,6 +123,6 @@ export const DrinkCard = ({ drink, index, onClick }: Props) => {
           ))}
         </div>
       </div>
-    </motion.button>
+    </motion.article>
   );
 };

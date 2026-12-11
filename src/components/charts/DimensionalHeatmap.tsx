@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useId, useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import { drinks } from "@/data/drinks";
 import type { DimensionalScores } from "@/data/types";
@@ -57,6 +57,7 @@ const SVG_W = ROW_LABEL_W + DIMENSIONS.length * CELL_W + PADDING * 2;
 const SVG_H = COL_HEADER_H + drinks.length * CELL_H + PADDING * 2;
 
 const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
+  const idPrefix = useId();
   const shouldReduceMotion = useReducedMotion();
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
 
@@ -118,6 +119,11 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
       {drinks.map((drink, rowIdx) => {
         const y = COL_HEADER_H + rowIdx * CELL_H + PADDING;
         const isHovered = hoveredRow === rowIdx;
+        const labelId = `${idPrefix}-row-${drink.id}-label`;
+        const descId = `${idPrefix}-row-${drink.id}-desc`;
+        const rowDescription = DIMENSIONS.map(
+          (d) => `${d.label} ${drink.dimensions[d.key]}`
+        ).join(", ");
 
         return (
           <g
@@ -128,9 +134,8 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
             style={{ cursor: onSelectDrink ? "pointer" : "default" }}
             role="button"
             tabIndex={0}
-            aria-label={`${getShortName(drink)}: ${DIMENSIONS.map(
-              (d) => `${d.label} ${drink.dimensions[d.key]}`
-            ).join(", ")}`}
+            aria-labelledby={labelId}
+            aria-describedby={descId}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
@@ -138,6 +143,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
               }
             }}
           >
+            <desc id={descId}>{rowDescription}</desc>
             {/* Row highlight background */}
             {isHovered && (
               <motion.rect
@@ -155,6 +161,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
 
             {/* Row label */}
             <text
+              id={labelId}
               x={PADDING + 4}
               y={y + CELL_H / 2}
               dominantBaseline="middle"
@@ -197,6 +204,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
                     className="text-[11px] font-semibold tabular-nums"
                     fill={textColor}
                     opacity={isDimmed ? 0.4 : 1}
+                    aria-hidden="true"
                   >
                     {value}
                   </text>

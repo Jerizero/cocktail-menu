@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useScrollSpy } from "@/hooks/useScrollSpy";
+import { useFocusTrap } from "@/hooks/useFocusTrap";
+import { useScrollLock } from "@/hooks/useScrollLock";
 
 const NAV_ITEMS = [
   { id: "hero", label: "Home" },
@@ -20,38 +22,52 @@ export const SiteHeader = () => {
   const activeSection = useScrollSpy(NAV_ITEMS.map((item) => item.id));
   const [mobileOpen, setMobileOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
 
-  useEffect(() => {
-    if (!mobileOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setMobileOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [mobileOpen]);
+  const closeMobileMenu = useCallback(() => {
+    setMobileOpen(false);
+  }, []);
+
+  useScrollLock(mobileOpen);
+  useFocusTrap({
+    active: mobileOpen,
+    containerRef: dialogRef,
+    triggerRef,
+    initialFocusRef: closeButtonRef,
+    onEscape: closeMobileMenu,
+  });
 
   const scrollTo = (id: string) => {
     const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
+    if (!el) return;
+
+    if (mobileOpen) {
       setMobileOpen(false);
+      requestAnimationFrame(() => {
+        el.scrollIntoView({ behavior: "smooth" });
+      });
+    } else {
+      el.scrollIntoView({ behavior: "smooth" });
     }
   };
 
   return (
     <>
       <header className="fixed top-0 left-0 right-0 z-50 bg-cream/90 backdrop-blur-sm border-b border-border/50 pt-[env(safe-area-inset-top)]">
-        <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <nav
+          aria-label="Primary navigation"
+          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+        >
           {/* Desktop nav */}
           <div className="hidden lg:flex items-center h-14 gap-1">
             {NAV_ITEMS.map((item) => (
               <button
                 key={item.id}
+                type="button"
                 onClick={() => scrollTo(item.id)}
-                className={`relative px-3 py-2 text-sm transition-colors duration-200 rounded-md ${
+                aria-current={activeSection === item.id ? "location" : undefined}
+                className={`relative px-3 py-2 text-sm transition-colors duration-200 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-2 focus-visible:ring-offset-cream ${
                   activeSection === item.id
                     ? "text-amber font-medium"
                     : "text-text-secondary hover:text-text-primary"
@@ -74,13 +90,15 @@ export const SiteHeader = () => {
             <span className="font-serif text-lg text-text-primary">Menu</span>
             <button
               ref={triggerRef}
+              type="button"
               onClick={() => setMobileOpen(!mobileOpen)}
-              className="p-2.5 text-text-secondary"
+              className="p-2.5 text-text-secondary rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav-dialog"
             >
               <svg
+                aria-hidden="true"
                 width="24"
                 height="24"
                 viewBox="0 0 24 24"
@@ -103,6 +121,7 @@ export const SiteHeader = () => {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
+            ref={dialogRef}
             id="mobile-nav-dialog"
             role="dialog"
             aria-modal="true"
@@ -111,20 +130,58 @@ export const SiteHeader = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-40 bg-cream/95 backdrop-blur-md lg:hidden pb-[env(safe-area-inset-bottom)]"
+            className="fixed inset-0 z-[60] flex flex-col bg-cream/95 backdrop-blur-md lg:hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
           >
-            <nav className="flex flex-col items-center justify-center h-full gap-6">
+            <div className="flex items-center justify-between h-12 px-4 sm:px-6 border-b border-border/50">
+              <span className="font-serif text-lg text-text-primary">Menu</span>
+              <button
+                ref={closeButtonRef}
+                type="button"
+                onClick={closeMobileMenu}
+                aria-label="Close menu"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-cream/80 text-text-primary hover:bg-cream-dark transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
+              >
+                <svg
+                  aria-hidden="true"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M18 6 6 18" />
+                  <path d="m6 6 12 12" />
+                </svg>
+              </button>
+            </div>
+            <nav
+              aria-label="Mobile navigation"
+              className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-8 overflow-y-auto"
+            >
               {NAV_ITEMS.map((item) => (
                 <button
                   key={item.id}
+                  type="button"
                   onClick={() => scrollTo(item.id)}
-                  className={`text-xl transition-colors ${
+                  aria-current={activeSection === item.id ? "location" : undefined}
+                  className={`transition-colors rounded-md px-2 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-2 focus-visible:ring-offset-cream ${
                     activeSection === item.id
-                      ? "text-amber font-serif font-semibold"
-                      : "text-text-secondary hover:text-text-primary"
+                      ? "text-2xl text-amber font-serif font-semibold"
+                      : "text-lg text-text-secondary hover:text-text-primary"
                   }`}
                 >
-                  {item.label}
+                  <span
+                    className={
+                      activeSection === item.id
+                        ? "border-b border-amber/60 pb-0.5"
+                        : undefined
+                    }
+                  >
+                    {item.label}
+                  </span>
                 </button>
               ))}
             </nav>

@@ -22,7 +22,7 @@ export default function Home() {
     <ClientProviders>
       <SiteHeader />
       <PageBackgroundWrapper />
-      <main className="relative pt-14 lg:pt-14">
+      <main id="main-content" tabIndex={-1} className="relative pt-14 lg:pt-14 focus:outline-none">
         {/* Act I: The Hook */}
         <HeroSection />
         <NarrativeSection />

@@ -129,7 +129,7 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
         fillOpacity={activeRegion === "samana" ? 0.35 : 0.15}
         stroke={activeRegion === "samana" ? "#A94E0F" : "#A89F91"}
         strokeWidth={activeRegion === "samana" ? 2 : 1}
-        className="cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-[3px]"
+        className="cursor-pointer focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-[3px]"
         tabIndex={0}
         role="button"
         aria-label="Samaná region — Coco Concon Refrescante"
@@ -158,7 +158,7 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
         fillOpacity={activeRegion === "tenares" ? 0.35 : 0.15}
         stroke={activeRegion === "tenares" ? "#6E3A12" : "#A89F91"}
         strokeWidth={activeRegion === "tenares" ? 2 : 1}
-        className="cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-[3px]"
+        className="cursor-pointer focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-[3px]"
         tabIndex={0}
         role="button"
         aria-label="Tenares region — El Tabaquero Francés"

@@ -170,20 +170,11 @@ const Annotation = ({
   </g>
 );
 
-const isElementFocusVisible = (el: Element): boolean => {
-  try {
-    return el.matches(":focus-visible");
-  } catch {
-    return true;
-  }
-};
-
 // --- Desktop Scatter ---
 
 const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
   const shouldReduceMotion = useReducedMotion();
   const [hoveredId, setHoveredId] = useState<number | null>(null);
-  const [focusedId, setFocusedId] = useState<number | null>(null);
   const labelPlacements = useMemo(() => computeLabelPlacements(), []);
 
   const centerX = PLOT_W / 2;
@@ -234,7 +225,6 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
           const pos = getPosition(drink);
           const color = CATEGORY_COLORS[drink.category];
           const isHovered = hoveredId === drink.id;
-          const isFocused = focusedId === drink.id;
           const isSelected = selectedId === drink.id;
           const hasSelection = selectedId != null;
           // Dimming: if something is selected, unselected+unhovered dots dim to 0.3
@@ -245,15 +235,9 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
               key={drink.id}
               onMouseEnter={() => setHoveredId(drink.id)}
               onMouseLeave={() => setHoveredId(null)}
-              onFocus={(e) => {
-                if (isElementFocusVisible(e.currentTarget)) {
-                  setFocusedId(drink.id);
-                }
-              }}
-              onBlur={() => setFocusedId((prev) => (prev === drink.id ? null : prev))}
               onClick={() => onSelectDrink?.(drink.id)}
               style={{ cursor: onSelectDrink ? "pointer" : "default" }}
-              className="focus:outline-none focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2"
+              className="focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2"
               role="button"
               tabIndex={0}
               aria-pressed={isSelected}
@@ -265,18 +249,6 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
                 }
               }}
             >
-              {/* Keyboard focus ring */}
-              {isFocused && (
-                <circle
-                  cx={pos.x}
-                  cy={pos.y}
-                  r={pos.r + 5}
-                  fill="none"
-                  stroke="#1C1917"
-                  strokeWidth={2.5}
-                  pointerEvents="none"
-                />
-              )}
               {/* Pulsing selection ring */}
               {isSelected && !shouldReduceMotion && (
                 <motion.circle
@@ -387,7 +359,6 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
 
 const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
   const shouldReduceMotion = useReducedMotion();
-  const [focusedId, setFocusedId] = useState<number | null>(null);
   const isInteractive = Boolean(onSelectDrink);
   const MOBILE_W = 360;
   const MOBILE_H = 320;
@@ -430,7 +401,6 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
             const pos = getMobilePos(drink);
             const color = CATEGORY_COLORS[drink.category];
             const isSelected = selectedId === drink.id;
-            const isFocused = focusedId === drink.id;
             const hasSelection = selectedId != null;
             const dotOpacity = hasSelection && !isSelected ? 0.3 : isSelected ? 0.9 : 0.65;
 
@@ -438,44 +408,18 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
               <g
                 key={drink.id}
                 onClick={isInteractive ? () => onSelectDrink?.(drink.id) : undefined}
-                onFocus={
-                  isInteractive
-                    ? (e) => {
-                        if (isElementFocusVisible(e.currentTarget)) {
-                          setFocusedId(drink.id);
-                        }
-                      }
-                    : undefined
-                }
-                onBlur={
-                  isInteractive
-                    ? () => setFocusedId((prev) => (prev === drink.id ? null : prev))
-                    : undefined
-                }
                 style={{ cursor: isInteractive ? "pointer" : "default" }}
-                className={
-                  isInteractive
-                    ? "focus:outline-none focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2"
-                    : undefined
-                }
+                className={isInteractive ? "focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2" : undefined}
                 role={isInteractive ? "button" : undefined}
                 tabIndex={isInteractive ? 0 : undefined}
                 aria-pressed={isInteractive ? isSelected : undefined}
-                aria-label={
-                  isInteractive
-                    ? `${getShortName(drink)}: Sweet ${drink.dimensions.sweet}, Dry ${drink.dimensions.dry}, Bitter ${drink.dimensions.bitter}, Weight ${drink.dimensions.weight}, Complexity ${drink.dimensions.complexity}`
-                    : undefined
-                }
-                onKeyDown={
-                  isInteractive
-                    ? (e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          onSelectDrink?.(drink.id);
-                        }
-                      }
-                    : undefined
-                }
+                aria-label={isInteractive ? `${getShortName(drink)}: Sweet ${drink.dimensions.sweet}, Dry ${drink.dimensions.dry}, Bitter ${drink.dimensions.bitter}, Weight ${drink.dimensions.weight}, Complexity ${drink.dimensions.complexity}` : undefined}
+                onKeyDown={isInteractive ? (e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onSelectDrink?.(drink.id);
+                  }
+                } : undefined}
               >
                 {/* Invisible hit area for touch targets */}
                 <circle
@@ -484,17 +428,6 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
                   r={pos.r + 8}
                   fill="transparent"
                 />
-                {isFocused && (
-                  <circle
-                    cx={pos.x}
-                    cy={pos.y}
-                    r={pos.r + 4}
-                    fill="none"
-                    stroke="#1C1917"
-                    strokeWidth={2}
-                    pointerEvents="none"
-                  />
-                )}
                 <motion.circle
                   cx={pos.x}
                   cy={pos.y}

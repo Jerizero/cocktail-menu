@@ -105,7 +105,7 @@ export const RegionalSection = () => {
         </div>
 
         {/* Detail panel */}
-        <div className="min-h-[320px]">
+        <div className="min-h-[320px]" aria-live="polite" aria-atomic="true">
           <AnimatePresence mode="wait">
             {activeRegion ? (
               <RegionDetail key={activeRegion} regionId={activeRegion} />
@@ -117,7 +117,7 @@ export const RegionalSection = () => {
       </div>
 
       {/* Mobile: detail panel */}
-      <div className="md:hidden mt-4">
+      <div className="md:hidden mt-4" aria-live="polite" aria-atomic="true">
         <AnimatePresence mode="wait">
           {activeRegion && (
             <RegionDetail key={activeRegion} regionId={activeRegion} />

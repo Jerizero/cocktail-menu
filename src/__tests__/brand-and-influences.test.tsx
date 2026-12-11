@@ -15,15 +15,13 @@ import { InspirationSection } from "@/components/sections/InspirationSection";
 import { InspirationCard } from "@/components/ui/InspirationCard";
 
 class MockIntersectionObserver implements IntersectionObserver {
-  readonly root: Element | Document | null = null;
-  readonly rootMargin: string = "";
+  readonly root = null;
+  readonly rootMargin = "";
   readonly thresholds: ReadonlyArray<number> = [];
   observe() {}
   unobserve() {}
   disconnect() {}
-  takeRecords(): IntersectionObserverEntry[] {
-    return [];
-  }
+  takeRecords(): IntersectionObserverEntry[] { return []; }
 }
 
 beforeEach(() => {
@@ -32,15 +30,10 @@ beforeEach(() => {
   Object.defineProperty(window, "matchMedia", {
     writable: true,
     configurable: true,
-    value: vi.fn().mockImplementation((query: string) => ({
-      matches: false,
-      media: query,
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
+    value: vi.fn((query: string) => ({
+      matches: false, media: query, onchange: null,
+      addListener: vi.fn(), removeListener: vi.fn(),
+      addEventListener: vi.fn(), removeEventListener: vi.fn(), dispatchEvent: vi.fn(),
     })),
   });
 });
@@ -60,22 +53,13 @@ describe("SiteHeader desktop brand lockup", () => {
     const scrollIntoView = vi.fn();
     heroEl.scrollIntoView = scrollIntoView;
     document.body.appendChild(heroEl);
-
     try {
       render(<SiteHeader />);
-      const brandButton = screen.getByRole("button", {
-        name: /el campo/i,
-      });
-      expect(brandButton).toBeInTheDocument();
+      const brandButton = screen.getByRole("button", { name: /el campo/i });
       expect(brandButton).toHaveTextContent("El Campo");
       expect(brandButton.querySelector("svg")).not.toBeNull();
-
       const homeButton = screen.getByRole("button", { name: "Home" });
-      expect(
-        brandButton.compareDocumentPosition(homeButton) &
-          Node.DOCUMENT_POSITION_FOLLOWING
-      ).toBeTruthy();
-
+      expect(brandButton.compareDocumentPosition(homeButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       fireEvent.click(brandButton);
       expect(scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth" });
     } finally {
@@ -88,25 +72,14 @@ describe("Footer branding and section links", () => {
   it("renders El Campo heading, dynamic drink count, and five working section anchor links", () => {
     render(<Footer />);
     expect(screen.getByText("El Campo")).toBeInTheDocument();
-    expect(
-      screen.getByText(new RegExp(`${drinks.length}-Drink R&D Collection`))
-    ).toBeInTheDocument();
-
+    expect(screen.getByText(new RegExp(`${drinks.length}-Drink R&D Collection`))).toBeInTheDocument();
     const nav = screen.getByRole("navigation", { name: /footer navigation/i });
-    const links = within(nav).getAllByRole("link");
-    expect(links).toHaveLength(5);
-
-    const expected = [
-      ["The Menu", "#menu"],
-      ["Philosophy", "#philosophy"],
-      ["Our Roots", "#roots"],
-      ["R&D Lab", "#rnd"],
-      ["The Influences", "#inspiration"],
-    ];
-
-    for (const [label, href] of expected) {
-      const link = within(nav).getByRole("link", { name: label });
-      expect(link).toHaveAttribute("href", href);
+    expect(within(nav).getAllByRole("link")).toHaveLength(5);
+    for (const [label, href] of [
+      ["The Menu", "#menu"], ["Philosophy", "#philosophy"], ["Our Roots", "#roots"],
+      ["R&D Lab", "#rnd"], ["The Influences", "#inspiration"],
+    ]) {
+      expect(within(nav).getByRole("link", { name: label })).toHaveAttribute("href", href);
     }
   });
 });
@@ -114,11 +87,8 @@ describe("Footer branding and section links", () => {
 describe("InspirationSection and InspirationCard", () => {
   it("renders all nine influences in a responsive grid without horizontal scroll track", () => {
     const { container } = render(<InspirationSection />);
-    const articles = container.querySelectorAll("article");
-    expect(articles).toHaveLength(9);
-
+    expect(container.querySelectorAll("article")).toHaveLength(9);
     const grid = container.querySelector(".grid");
-    expect(grid).not.toBeNull();
     expect(grid?.className).toContain("grid-cols-1");
     expect(grid?.className).toContain("md:grid-cols-2");
     expect(grid?.className).toContain("lg:grid-cols-3");
@@ -128,23 +98,17 @@ describe("InspirationSection and InspirationCard", () => {
 
   it("renders a brand mark on every card, accessible external links for URLs, and no outbound link on Ethos", () => {
     const { container } = render(<InspirationSection />);
-    const brandMarks = container.querySelectorAll("[data-brand-mark]");
-    expect(brandMarks).toHaveLength(inspirations.length);
-
+    expect(container.querySelectorAll("[data-brand-mark]")).toHaveLength(inspirations.length);
     const expectedUrlCount = inspirations.filter((i) => Boolean(i.url)).length;
     expect(expectedUrlCount).toBe(8);
-
     const links = screen.getAllByRole("link");
     expect(links).toHaveLength(expectedUrlCount);
     for (const link of links) {
       expect(link).toHaveAttribute("target", "_blank");
       expect(link).toHaveAttribute("rel", "noopener noreferrer");
     }
-
     const ethos = inspirations.find((i) => i.name === "Ethos")!;
-    const { container: ethosContainer } = render(
-      <InspirationCard inspiration={ethos} index={3} />
-    );
+    const { container: ethosContainer } = render(<InspirationCard inspiration={ethos} index={3} />);
     expect(within(ethosContainer).queryByRole("link")).toBeNull();
     expect(within(ethosContainer).getByText("Menu Philosophy")).toBeInTheDocument();
   });
@@ -152,23 +116,19 @@ describe("InspirationSection and InspirationCard", () => {
   it("toggles aria-expanded and reveals full unclamped copy on Read more / Show less", () => {
     const casarre = inspirations[0];
     render(<InspirationCard inspiration={casarre} index={0} />);
-
     const toggle = screen.getByRole("button", { name: /read more/i });
+    const description = screen.getByText(casarre.description);
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByText(casarre.keyInsight!)).not.toBeInTheDocument();
-
-    const description = screen.getByText(casarre.description);
     expect(description.className).toContain("line-clamp-4");
 
     fireEvent.click(toggle);
-
     expect(toggle).toHaveAttribute("aria-expanded", "true");
     expect(toggle).toHaveTextContent("Show less");
     expect(screen.getByText(casarre.keyInsight!)).toBeInTheDocument();
     expect(description.className).not.toContain("line-clamp-4");
 
     fireEvent.click(toggle);
-
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(toggle).toHaveTextContent("Read more");
     expect(screen.queryByText(casarre.keyInsight!)).not.toBeInTheDocument();

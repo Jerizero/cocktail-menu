@@ -46,58 +46,40 @@ export const SiteHeader = () => {
       <header className="fixed top-0 left-0 right-0 z-50 bg-cream/90 backdrop-blur-sm border-b border-border/50 pt-[env(safe-area-inset-top)]">
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Desktop nav */}
-          <div className="hidden lg:flex items-center justify-between h-14 gap-6">
+          <div className="hidden lg:flex items-center h-14 gap-1">
             <button
               type="button"
               onClick={() => scrollTo("hero")}
               aria-label="El Campo — Back to top"
-              className="flex items-center gap-2.5 group shrink-0 py-1 pr-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+              className="mr-auto flex items-center gap-2.5 group shrink-0 py-1 pr-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
             >
-              <span
-                aria-hidden="true"
-                className="w-7 h-7 rounded-full bg-amber/10 border border-amber/25 flex items-center justify-center text-amber transition-colors group-hover:bg-amber/15"
-              >
-                <svg
-                  className="w-4 h-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-                  <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+              <span aria-hidden="true" className="w-7 h-7 rounded-full bg-amber/10 border border-amber/25 flex items-center justify-center text-amber transition-colors group-hover:bg-amber/15">
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10ZM2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
                 </svg>
               </span>
-              <span className="font-serif text-xl font-medium tracking-tight text-text-primary">
-                El Campo
-              </span>
+              <span className="font-serif text-xl font-medium tracking-tight text-text-primary">El Campo</span>
             </button>
-
-            <div className="flex items-center gap-1">
-              {NAV_ITEMS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => scrollTo(item.id)}
-                  className={`relative px-3 py-2 text-sm transition-colors duration-200 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber ${
-                    activeSection === item.id
-                      ? "text-amber font-medium"
-                      : "text-text-secondary hover:text-text-primary"
-                  }`}
-                >
-                  {item.label}
-                  {activeSection === item.id && (
-                    <motion.div
-                      layoutId="activeSection"
-                      className="absolute bottom-0 left-3 right-3 h-0.5 bg-amber rounded-full"
-                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                    />
-                  )}
-                </button>
-              ))}
-            </div>
+            {NAV_ITEMS.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => scrollTo(item.id)}
+                className={`relative px-3 py-2 text-sm transition-colors duration-200 rounded-md ${
+                  activeSection === item.id
+                    ? "text-amber font-medium"
+                    : "text-text-secondary hover:text-text-primary"
+                }`}
+              >
+                {item.label}
+                {activeSection === item.id && (
+                  <motion.div
+                    layoutId="activeSection"
+                    className="absolute bottom-0 left-3 right-3 h-0.5 bg-amber rounded-full"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  />
+                )}
+              </button>
+            ))}
           </div>
 
           {/* Mobile nav trigger */}

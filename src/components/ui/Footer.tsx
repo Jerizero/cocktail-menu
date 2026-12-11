@@ -16,21 +16,11 @@ export const Footer = () => (
       <p className="text-sm text-text-secondary mb-4">
         {drinks.length}-Drink R&amp;D Collection &middot; Family roots: Samaná &amp; Tenares
       </p>
-      <nav
-        aria-label="Footer navigation"
-        className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-text-secondary mb-5"
-      >
+      <nav aria-label="Footer navigation" className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-text-secondary mb-5">
         {FOOTER_LINKS.map((link, index) => (
           <Fragment key={link.href}>
-            {index > 0 && (
-              <span aria-hidden="true" className="text-text-muted">
-                &middot;
-              </span>
-            )}
-            <a
-              href={link.href}
-              className="inline-flex items-center px-1.5 py-1 rounded hover:text-amber transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
-            >
+            {index > 0 && <span aria-hidden="true" className="text-text-muted">&middot;</span>}
+            <a href={link.href} className="inline-flex items-center px-1.5 py-1 rounded hover:text-amber transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber">
               {link.label}
             </a>
           </Fragment>

@@ -5,7 +5,6 @@ export const inspirations: Inspiration[] = [
     name: "Casarré",
     handle: "@casarre.sdq",
     url: "https://instagram.com/casarre.sdq",
-    platform: "instagram",
     category: "bar",
     brandMark: "botanical-crest",
     description:
@@ -18,7 +17,6 @@ export const inspirations: Inspiration[] = [
     name: "Coctelería Perla Negra",
     handle: "perlanegranyc.com",
     url: "https://perlanegranyc.com",
-    platform: "web",
     category: "bar",
     brandMark: "pearl",
     description:
@@ -32,7 +30,6 @@ export const inspirations: Inspiration[] = [
     name: "Attaboy",
     handle: "attaboy.us",
     url: "https://attaboy.us",
-    platform: "web",
     category: "bar",
     brandMark: "monogram-a",
     description:
@@ -43,7 +40,6 @@ export const inspirations: Inspiration[] = [
   },
   {
     name: "Ethos",
-    platform: "philosophy",
     category: "philosophy",
     brandMark: "compass",
     description:
@@ -56,7 +52,6 @@ export const inspirations: Inspiration[] = [
     name: "Evie Negri-Albert",
     handle: "@drinksbyevie",
     url: "https://www.tiktok.com/@drinksbyevie",
-    platform: "tiktok",
     category: "creator",
     brandMark: "coupe",
     description: "736K TikTok. Romantic vintage aesthetic with serious technique underneath — fat-washing, compound infusions, and layered syrups presented as approachable home cocktails.",
@@ -67,7 +62,6 @@ export const inspirations: Inspiration[] = [
     name: "Lance",
     handle: "@moresavorygoods",
     url: "https://instagram.com/moresavorygoods",
-    platform: "instagram",
     category: "creator",
     brandMark: "flask",
     description:
@@ -79,7 +73,6 @@ export const inspirations: Inspiration[] = [
     name: "bottomshelfdav",
     handle: "@bottomshelfdav",
     url: "https://instagram.com/bottomshelfdav",
-    platform: "instagram",
     category: "creator",
     brandMark: "ferment",
     description: "Creative/savory cocktails pushing compound fat-washes and lacto-fermented mixers. Savory-forward builds that translate dishes into drinks through systematic ingredient decomposition.",
@@ -90,7 +83,6 @@ export const inspirations: Inspiration[] = [
     name: "Jazz & Demi",
     handle: "@verygooddrinks",
     url: "https://instagram.com/verygooddrinks",
-    platform: "instagram",
     category: "creator",
     brandMark: "steaming-cup",
     description: "Cocktail content creators exploring broth concentrates and hot cocktail formats. Their Hot Colada and brothtail concepts push cocktails toward savory/warm territory most bars ignore.",
@@ -101,7 +93,6 @@ export const inspirations: Inspiration[] = [
     name: "Jarbae",
     handle: "@jarbae",
     url: "https://instagram.com/jarbae",
-    platform: "instagram",
     category: "creator",
     brandMark: "brine-drop",
     description: "NYC-based cocktail creator. Systematic dish-to-cocktail translation: identify 3-4 dish components, assign cocktail analogs. Uses brine at 0.5oz+ as structural ingredient, not a dash.",

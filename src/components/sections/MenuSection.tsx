@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence } from "framer-motion";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
@@ -17,15 +17,22 @@ import {
   clearDrinkHash,
 } from "@/lib/drinkHash";
 import { useDrinkNavigation } from "@/hooks/useDrinkNavigation";
-import { useIsHydrated } from "@/hooks/useIsHydrated";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+
+const emptySubscribe = () => () => {};
+const getClientHydrated = () => true;
+const getServerHydrated = () => false;
 
 export const MenuSection = () => {
   const [activeCategory, setActiveCategory] = useState<Category>("aperitivos");
   const [selectedDrink, setSelectedDrink] = useState<Drink | null>(null);
   const [notFoundSlug, setNotFoundSlug] = useState<string | null>(null);
   const { pendingDrinkId, clearPendingDrink } = useDrinkNavigation();
-  const isHydrated = useIsHydrated();
+  const isHydrated = useSyncExternalStore(
+    emptySubscribe,
+    getClientHydrated,
+    getServerHydrated
+  );
   const shouldReduceMotion = useReducedMotion();
 
   const filtered = drinks.filter((d) => d.category === activeCategory);

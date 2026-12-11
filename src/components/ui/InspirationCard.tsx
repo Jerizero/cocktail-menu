@@ -39,7 +39,7 @@ export const InspirationCard = ({ inspiration, index }: Props) => {
         </p>
       )}
       {inspiration.keyInsight && (
-        <p className="text-xs text-amber/80 mt-3 leading-relaxed line-clamp-3">
+        <p className="text-xs text-amber mt-3 leading-relaxed line-clamp-3">
           {inspiration.keyInsight}
         </p>
       )}

@@ -1,13 +1,11 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { motion } from "framer-motion";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { DimensionalHeatmap } from "@/components/charts/DimensionalHeatmap";
 import { DrinkIllustration } from "@/components/ui/DrinkIllustration";
 import { drinks } from "@/data/drinks";
-import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 const drinkById = (id: number) => drinks.find((d) => d.id === id);
 
@@ -63,7 +61,6 @@ const DIMENSION_NARRATIVES = [
 ];
 
 export const DimensionalSection = () => {
-  const shouldReduceMotion = useReducedMotion();
   const [activeDimension, setActiveDimension] = useState<number | null>(null);
   const stepRefs = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -109,44 +106,44 @@ export const DimensionalSection = () => {
       <div className="hidden md:grid md:grid-cols-5 md:gap-12">
         {/* Narrative column (left, 40%) */}
         <div className="col-span-2 space-y-[30vh] pb-[30vh]">
-          {DIMENSION_NARRATIVES.map((step, i) => (
-            <motion.div
-              key={step.label}
-              ref={setStepRef(i)}
-              initial={shouldReduceMotion ? {} : { opacity: 0.3 }}
-              animate={
-                shouldReduceMotion
-                  ? {}
-                  : { opacity: activeDimension === i ? 1 : 0.3 }
-              }
-              transition={{ duration: 0.3 }}
-              className="pt-8"
-            >
-              <p className="font-serif text-xl text-amber font-semibold mb-1">
-                {step.label}
-                <span className="text-text-muted text-sm font-sans font-normal ml-2">
-                  ({step.range})
-                </span>
-              </p>
-              <p className="text-text-secondary leading-relaxed">{step.text}</p>
+          {DIMENSION_NARRATIVES.map((step, i) => {
+            const isActive = activeDimension === i;
+            return (
+              <div
+                key={step.label}
+                ref={setStepRef(i)}
+                className={`pt-8 pb-4 pl-4 pr-3 rounded-r-lg border-l-2 transition-colors duration-200 ${
+                  isActive
+                    ? "border-amber bg-cream-dark/50"
+                    : "border-transparent"
+                }`}
+              >
+                <p className="font-serif text-xl text-amber font-semibold mb-1">
+                  {step.label}
+                  <span className="text-text-muted text-sm font-sans font-normal ml-2">
+                    ({step.range})
+                  </span>
+                </p>
+                <p className="text-text-secondary leading-relaxed">{step.text}</p>
 
-              {/* Drink icon thumbnails */}
-              <div className="flex flex-wrap gap-3 mt-3">
-                {step.drinkIds.map((id) => {
-                  const drink = drinkById(id);
-                  if (!drink) return null;
-                  return (
-                    <div key={id} className="flex items-center gap-1.5">
-                      <DrinkIllustration visual={drink.visual} size="tiny" />
-                      <span className="text-text-muted text-xs leading-tight max-w-[5rem]">
-                        {drink.name.split(" ").slice(0, 2).join(" ")}
-                      </span>
-                    </div>
-                  );
-                })}
+                {/* Drink icon thumbnails */}
+                <div className="flex flex-wrap gap-3 mt-3">
+                  {step.drinkIds.map((id) => {
+                    const drink = drinkById(id);
+                    if (!drink) return null;
+                    return (
+                      <div key={id} className="flex items-center gap-1.5">
+                        <DrinkIllustration visual={drink.visual} size="tiny" />
+                        <span className="text-text-muted text-xs leading-tight max-w-[5rem]">
+                          {drink.name.split(" ").slice(0, 2).join(" ")}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
-            </motion.div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Sticky chart column (right, 60%) */}

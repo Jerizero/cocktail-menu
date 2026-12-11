@@ -13,7 +13,7 @@ const STATUS_CONFIG: Record<
   "partially-tested": {
     label: "Partially Tested",
     bg: "bg-amber/10",
-    text: "text-amber",
+    text: "text-amber-text",
     dot: "bg-amber",
   },
   specced: {

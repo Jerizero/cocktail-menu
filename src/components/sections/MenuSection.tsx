@@ -16,7 +16,7 @@ export const MenuSection = () => {
   const [activeCategory, setActiveCategory] = useState<Category>("aperitivos");
   const [selectedDrink, setSelectedDrink] = useState<Drink | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
-  const { pendingDrinkId, clearPendingDrink, consumeTriggerElement } = useDrinkNavigation();
+  const { pendingDrinkId, clearPendingDrink } = useDrinkNavigation();
 
   const filtered = drinks.filter((d) => d.category === activeCategory);
 
@@ -44,7 +44,8 @@ export const MenuSection = () => {
   useEffect(() => {
     if (pendingDrinkId === null) return;
     const drink = drinks.find((d) => d.id === pendingDrinkId);
-    const crossSectionTrigger = consumeTriggerElement();
+    const crossSectionTrigger =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (drink) {
       setActiveCategory(drink.category);
       // Small delay so category switch renders before modal opens
@@ -55,7 +56,7 @@ export const MenuSection = () => {
     } else {
       clearPendingDrink();
     }
-  }, [pendingDrinkId, clearPendingDrink, consumeTriggerElement, openDrink]);
+  }, [pendingDrinkId, clearPendingDrink, openDrink]);
 
   // Navigate between drinks within the same category
   const currentIndex = selectedDrink ? filtered.findIndex(d => d.id === selectedDrink.id) : -1;

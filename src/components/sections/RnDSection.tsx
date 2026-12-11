@@ -33,7 +33,7 @@ export const RnDSection = () => {
   }, []);
 
   return (
-    <SectionWrapper id="rnd" drift="left">
+    <SectionWrapper id="rnd">
       {/* Lab grid background */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-[0.03]" aria-hidden="true">
         <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">

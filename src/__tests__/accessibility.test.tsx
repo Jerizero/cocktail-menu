@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { useState, type ReactElement } from "react";
-import { CategoryTabs } from "@/components/ui/CategoryTabs";
+import { CategoryTabs, MENU_PANEL_ID, getCategoryTabId } from "@/components/ui/CategoryTabs";
 import { MenuSection } from "@/components/sections/MenuSection";
 import { TechniqueSection } from "@/components/sections/TechniqueSection";
 import { FlavorMapSection } from "@/components/sections/FlavorMapSection";
@@ -49,22 +49,22 @@ describe("Accessibility semantics, keyboard navigation, and live regions", () =>
 
   it("CategoryTabs renders tablist/tab roles, roving tabIndex, lang='es', and non-color active indicator", () => {
     render(<ControlledCategoryTabs />);
-    expect(screen.getByRole("tablist", { name: "Cocktail categories" })).toBeInTheDocument();
+    expect(screen.getByRole("tablist", { name: "Drink categories" })).toBeInTheDocument();
 
     const tabs = screen.getAllByRole("tab");
-    const expected = [
-      ["tab-aperitivos", "Aperitivos"],
-      ["tab-caracter", "Carácter"],
-      ["tab-fuertes", "Fuertes"],
-      ["tab-refrescantes", "Refrescantes"],
+    const expected: [Category, string][] = [
+      ["aperitivos", "Aperitivos"],
+      ["caracter", "Carácter"],
+      ["fuertes", "Fuertes"],
+      ["refrescantes", "Refrescantes"],
     ];
     expect(tabs).toHaveLength(expected.length);
 
     tabs.forEach((tab, i) => {
       const active = i === 0;
       expect(tab).toHaveAttribute("type", "button");
-      expect(tab).toHaveAttribute("id", expected[i][0]);
-      expect(tab).toHaveAttribute("aria-controls", "menu-tabpanel");
+      expect(tab).toHaveAttribute("id", getCategoryTabId(expected[i][0]));
+      expect(tab).toHaveAttribute("aria-controls", MENU_PANEL_ID);
       expect(tab).toHaveAttribute("aria-selected", String(active));
       expect(tab).toHaveAttribute("tabIndex", active ? "0" : "-1");
 
@@ -100,13 +100,13 @@ describe("Accessibility semantics, keyboard navigation, and live regions", () =>
   it("MenuSection links the drink grid tabpanel to the active category tab", () => {
     renderWithNav(<MenuSection />);
     const tabpanel = screen.getByRole("tabpanel");
-    expect(tabpanel).toHaveAttribute("id", "menu-tabpanel");
+    expect(tabpanel).toHaveAttribute("id", MENU_PANEL_ID);
     expect(tabpanel).toHaveAttribute("tabIndex", "0");
-    expect(tabpanel).toHaveAttribute("aria-labelledby", "tab-aperitivos");
+    expect(tabpanel).toHaveAttribute("aria-labelledby", getCategoryTabId("aperitivos"));
 
     const fuertesTab = screen.getByRole("tab", { name: "Fuertes" });
     fireEvent.click(fuertesTab);
-    expect(tabpanel).toHaveAttribute("aria-labelledby", "tab-fuertes");
+    expect(tabpanel).toHaveAttribute("aria-labelledby", getCategoryTabId("fuertes"));
     expect(fuertesTab).toHaveAttribute("aria-selected", "true");
   });
 

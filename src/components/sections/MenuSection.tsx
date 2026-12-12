@@ -4,7 +4,11 @@ import { useState, useEffect, useCallback } from "react";
 import { AnimatePresence } from "framer-motion";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { CategoryTabs, getCategoryTabId } from "@/components/ui/CategoryTabs";
+import {
+  CategoryTabs,
+  MENU_PANEL_ID,
+  getCategoryTabId,
+} from "@/components/ui/CategoryTabs";
 import { DrinkCard } from "@/components/ui/DrinkCard";
 import { DrinkModal } from "@/components/ui/DrinkModal";
 import { drinks } from "@/data/drinks";
@@ -88,15 +92,19 @@ export const MenuSection = () => {
 
       {/* Sticky tabs — stays below fixed header on mobile so you don't have to scroll up to switch categories */}
       <div className="sticky top-[calc(3rem+env(safe-area-inset-top))] lg:static z-20 bg-cream -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 py-2 lg:py-0">
-        <CategoryTabs active={activeCategory} onChange={setActiveCategory} />
+        <CategoryTabs
+          active={activeCategory}
+          onChange={setActiveCategory}
+          panelId={MENU_PANEL_ID}
+        />
       </div>
 
       <div
-        id="menu-tabpanel"
+        id={MENU_PANEL_ID}
         role="tabpanel"
         aria-labelledby={getCategoryTabId(activeCategory)}
         tabIndex={0}
-        className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+        className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
       >
         {filtered.map((drink, i) => (
           <DrinkCard

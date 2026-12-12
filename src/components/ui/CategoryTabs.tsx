@@ -4,10 +4,18 @@ import { useRef, type KeyboardEvent } from "react";
 import { motion } from "framer-motion";
 import type { Category } from "@/data/types";
 import { CATEGORY_COLORS } from "@/lib/colors";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
+
+export const MENU_PANEL_ID = "menu-category-panel";
+
+export const getCategoryTabId = (category: Category): string =>
+  `category-tab-${category}`;
 
 interface Props {
   active: Category;
   onChange: (cat: Category) => void;
+  panelId?: string;
+  ariaLabel?: string;
 }
 
 const TABS: { id: Category; label: string }[] = [
@@ -17,30 +25,44 @@ const TABS: { id: Category; label: string }[] = [
   { id: "refrescantes", label: "Refrescantes" },
 ];
 
-export const getCategoryTabId = (cat: Category) => `tab-${cat}`;
+export const CategoryTabs = ({
+  active,
+  onChange,
+  panelId = MENU_PANEL_ID,
+  ariaLabel = "Drink categories",
+}: Props) => {
+  const shouldReduceMotion = useReducedMotion();
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-export const CategoryTabs = ({ active, onChange }: Props) => {
-  const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const handleKeyDown = (
+    e: KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) => {
+    let nextIndex: number | null = null;
 
-  const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    const nextIndex =
-      e.key === "ArrowRight" ? (index + 1) % TABS.length
-      : e.key === "ArrowLeft" ? (index - 1 + TABS.length) % TABS.length
-      : e.key === "Home" ? 0
-      : e.key === "End" ? TABS.length - 1
-      : null;
+    if (e.key === "ArrowRight") {
+      nextIndex = (index + 1) % TABS.length;
+    } else if (e.key === "ArrowLeft") {
+      nextIndex = (index - 1 + TABS.length) % TABS.length;
+    } else if (e.key === "Home") {
+      nextIndex = 0;
+    } else if (e.key === "End") {
+      nextIndex = TABS.length - 1;
+    }
 
     if (nextIndex === null) return;
+
     e.preventDefault();
-    onChange(TABS[nextIndex].id);
-    buttonRefs.current[nextIndex]?.focus();
+    const nextTab = TABS[nextIndex];
+    onChange(nextTab.id);
+    tabRefs.current[nextIndex]?.focus();
   };
 
   return (
     <div
       role="tablist"
-      aria-label="Cocktail categories"
-      className="flex gap-1 p-1 bg-cream-dark rounded-lg w-full md:w-fit mb-8 overflow-x-auto"
+      aria-label={ariaLabel}
+      className="flex gap-1 p-1 bg-cream-dark rounded-lg w-full md:w-fit overflow-x-auto"
       style={{ scrollbarWidth: "none", WebkitOverflowScrolling: "touch" }}
     >
       {TABS.map((tab, index) => {
@@ -48,17 +70,21 @@ export const CategoryTabs = ({ active, onChange }: Props) => {
         return (
           <button
             key={tab.id}
-            ref={(el) => { buttonRefs.current[index] = el; }}
+            ref={(el) => {
+              tabRefs.current[index] = el;
+            }}
+            id={getCategoryTabId(tab.id)}
             type="button"
             role="tab"
-            id={getCategoryTabId(tab.id)}
             aria-selected={isActive}
-            aria-controls="menu-tabpanel"
+            aria-controls={panelId}
             tabIndex={isActive ? 0 : -1}
             onClick={() => onChange(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, index)}
-            className={`relative shrink-0 px-4 py-2.5 text-sm rounded-md transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 ${
-              isActive ? "text-white font-semibold" : "text-text-secondary font-medium hover:text-text-primary"
+            className={`relative shrink-0 px-4 py-2.5 text-sm rounded-md cursor-pointer interactive-focus interactive-press ${
+              isActive
+                ? "text-white font-semibold"
+                : "text-text-secondary font-medium hover:text-text-primary"
             }`}
           >
             {isActive && (
@@ -66,10 +92,17 @@ export const CategoryTabs = ({ active, onChange }: Props) => {
                 layoutId="categoryTab"
                 className="absolute inset-0 rounded-md"
                 style={{ backgroundColor: CATEGORY_COLORS[tab.id] }}
-                transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                transition={
+                  shouldReduceMotion
+                    ? { duration: 0 }
+                    : { type: "spring", stiffness: 400, damping: 30 }
+                }
               />
             )}
-            <span lang="es" className={`relative z-10 ${isActive ? "underline decoration-2 underline-offset-4" : ""}`}>
+            <span
+              lang="es"
+              className={`relative z-10 ${isActive ? "underline decoration-2 underline-offset-4" : ""}`}
+            >
               {tab.label}
             </span>
           </button>

@@ -74,7 +74,7 @@ export const RegionalSection = () => {
   const [activeRegion, setActiveRegion] = useState<Region | null>(null);
 
   return (
-    <SectionWrapper id="roots" variant="full-bleed" padding="xl" entrance="none" bg="bg-gradient-to-b from-transparent via-cream-dark/30 to-transparent">
+    <SectionWrapper id="roots" variant="full-bleed" padding="xl" entrance="none" bg="border-b border-border">
       <SectionHeading
         title="Our Roots"
         subtitle="Two Dominican regions, two cocktails, two stories"

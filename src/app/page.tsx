@@ -11,29 +11,27 @@ import { RegionalSection } from "@/components/sections/RegionalSection";
 import { TechniqueSection } from "@/components/sections/TechniqueSection";
 import { RnDSection } from "@/components/sections/RnDSection";
 import { InspirationSection } from "@/components/sections/InspirationSection";
-import { PageBackgroundWrapper } from "./PageBackgroundWrapper";
 import { ClientProviders } from "./ClientProviders";
 
 export default function Home() {
   return (
     <ClientProviders>
       <SiteHeader />
-      <PageBackgroundWrapper />
-      <main className="relative pt-14 lg:pt-14">
+      <main className="relative pt-14 lg:pt-14 overflow-x-clip">
         {/* Act I: The Hook */}
         <HeroSection />
         <NarrativeSection />
         <PhilosophySection />
         <div className="px-6 sm:px-8 py-4 md:py-6">
-          <hr className="border-t border-border/50 max-w-5xl mx-auto" />
+          <hr className="border-t border-border/50 max-w-5xl mx-auto" aria-hidden="true" />
         </div>
 
-        <div className="relative">
+        <div className="relative overflow-x-clip">
           {/* Act II: The Menu */}
           <MenuSection />
 
           <div className="px-6 sm:px-8 py-4 md:py-6">
-            <hr className="border-t border-border/50 max-w-5xl mx-auto" />
+            <hr className="border-t border-border/50 max-w-5xl mx-auto" aria-hidden="true" />
           </div>
 
           {/* Act III: The Story — why these drinks exist */}
@@ -45,7 +43,7 @@ export default function Home() {
           </p>
 
           <div className="px-6 sm:px-8 py-4 md:py-6">
-            <hr className="border-t border-border/50 max-w-5xl mx-auto" />
+            <hr className="border-t border-border/50 max-w-5xl mx-auto" aria-hidden="true" />
           </div>
 
           {/* Act IV: The Craft — analysis and depth */}
@@ -76,7 +74,7 @@ export default function Home() {
         </div>
 
         <div className="px-6 sm:px-8 py-4 md:py-6">
-          <hr className="border-t border-border/50 max-w-5xl mx-auto" />
+          <hr className="border-t border-border/50 max-w-5xl mx-auto" aria-hidden="true" />
         </div>
 
         {/* Act VI: The Credits */}

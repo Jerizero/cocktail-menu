@@ -9,16 +9,18 @@ const NAV_ITEMS = [
   { id: "hero", label: "Home" },
   { id: "philosophy", label: "Philosophy" },
   { id: "menu", label: "The Menu" },
+  { id: "roots", label: "Our Roots" },
   { id: "dimensions", label: "Analysis" },
   { id: "flavor-map", label: "Flavor Map" },
   { id: "spirits", label: "Spirits" },
-  { id: "roots", label: "Our Roots" },
   { id: "techniques", label: "Techniques" },
   { id: "rnd", label: "R&D Lab" },
 ];
 
+const NAV_ITEM_IDS = NAV_ITEMS.map((item) => item.id);
+
 export const SiteHeader = () => {
-  const activeSection = useScrollSpy(NAV_ITEMS.map((item) => item.id));
+  const activeSection = useScrollSpy(NAV_ITEM_IDS);
   const [mobileOpen, setMobileOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
 

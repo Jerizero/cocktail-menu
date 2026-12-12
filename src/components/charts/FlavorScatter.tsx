@@ -249,6 +249,13 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
                 }
               }}
             >
+              {/* Invisible hit area for minimum 24px target size */}
+              <circle
+                cx={pos.x}
+                cy={pos.y}
+                r={Math.max(pos.r, 13)}
+                fill="transparent"
+              />
               {/* Pulsing selection ring */}
               {isSelected && !shouldReduceMotion && (
                 <motion.circle

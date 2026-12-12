@@ -123,12 +123,7 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
       />
 
       {/* Samaná region */}
-      <motion.path
-        d={SAMANA_PATH}
-        fill="#A94E0F"
-        fillOpacity={activeRegion === "samana" ? 0.35 : 0.15}
-        stroke={activeRegion === "samana" ? "#A94E0F" : "#A89F91"}
-        strokeWidth={activeRegion === "samana" ? 2 : 1}
+      <motion.g
         className="cursor-pointer focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-[3px]"
         tabIndex={0}
         role="button"
@@ -136,20 +131,38 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
         aria-pressed={activeRegion === "samana"}
         onClick={() => handleClick("samana")}
         onKeyDown={(e) => handleKeyDown(e, "samana")}
-        whileHover={
-          shouldReduceMotion ? { fillOpacity: 0.3 } : { fillOpacity: 0.3, scale: 1.05 }
-        }
-        whileFocus={{
-          stroke: "#1C1917",
-          strokeWidth: 3,
-          filter: "drop-shadow(0 0 3px rgba(28, 25, 23, 0.55))",
-          transition: { duration: shouldReduceMotion ? 0 : 0.15, delay: 0 },
-        }}
+        whileHover="hover"
+        whileFocus="focus"
         initial={animate ? { opacity: 0 } : {}}
         animate={isInView ? { opacity: 1 } : {}}
         transition={{ delay: animate ? 1.3 : 0, duration: shouldReduceMotion ? 0 : 0.5 }}
-        style={{ transformOrigin: "392px 97px" }}
-      />
+      >
+        {/* Invisible expanded hit area for WCAG 24px minimum target size */}
+        <path
+          d={SAMANA_PATH}
+          fill="transparent"
+          stroke="transparent"
+          strokeWidth={18}
+          strokeLinejoin="round"
+        />
+        <motion.path
+          d={SAMANA_PATH}
+          fill="#A94E0F"
+          fillOpacity={activeRegion === "samana" ? 0.35 : 0.15}
+          stroke={activeRegion === "samana" ? "#A94E0F" : "#A89F91"}
+          strokeWidth={activeRegion === "samana" ? 2 : 1}
+          variants={{
+            hover: shouldReduceMotion ? { fillOpacity: 0.3 } : { fillOpacity: 0.3, scale: 1.05 },
+            focus: {
+              stroke: "#1C1917",
+              strokeWidth: 3,
+              filter: "drop-shadow(0 0 3px rgba(28, 25, 23, 0.55))",
+              transition: { duration: shouldReduceMotion ? 0 : 0.15, delay: 0 },
+            },
+          }}
+          style={{ transformOrigin: "392px 97px" }}
+        />
+      </motion.g>
 
       {/* Tenares region */}
       <motion.path

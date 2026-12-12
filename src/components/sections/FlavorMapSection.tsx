@@ -99,7 +99,7 @@ export const FlavorMapSection = () => {
       <button
         type="button"
         onClick={() => openDrinkModal(selectedDrink.id)}
-        className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-amber-800 hover:text-amber-950 transition-colors duration-150"
+        className="mt-6 min-h-6 py-1 inline-flex items-center gap-1 text-sm font-semibold text-amber-800 hover:text-amber-950 transition-colors duration-150"
         style={{ transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)" }}
       >
         View full recipe

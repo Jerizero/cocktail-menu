@@ -1,24 +1,18 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, within, fireEvent } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, within, fireEvent, waitFor } from "@testing-library/react";
+import { useState } from "react";
 import { DrinkModal } from "@/components/ui/DrinkModal";
+import { MenuSection } from "@/components/sections/MenuSection";
+import { DrinkNavigationProvider } from "@/hooks/useDrinkNavigation";
 import { drinks } from "@/data/drinks";
 import type { Drink } from "@/data/types";
 
+// Mock matchMedia and IntersectionObserver for jsdom
 beforeEach(() => {
-  window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
-  class MockIntersectionObserver {
-    observe = vi.fn();
-    unobserve = vi.fn();
-    disconnect = vi.fn();
-  }
-  Object.defineProperty(globalThis, "IntersectionObserver", {
-    writable: true,
-    value: MockIntersectionObserver,
-  });
   Object.defineProperty(window, "matchMedia", {
     writable: true,
     value: vi.fn().mockImplementation((query: string) => ({
-      matches: true,
+      matches: false,
       media: query,
       onchange: null,
       addListener: vi.fn(),
@@ -27,6 +21,257 @@ beforeEach(() => {
       removeEventListener: vi.fn(),
       dispatchEvent: vi.fn(),
     })),
+  });
+
+  window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+
+  class MockIntersectionObserver {
+    observe = vi.fn();
+    unobserve = vi.fn();
+    disconnect = vi.fn();
+  }
+  vi.stubGlobal("IntersectionObserver", MockIntersectionObserver);
+});
+
+afterEach(() => {
+  window.history.replaceState(null, "", "/");
+  document.body.style.position = "";
+  document.body.style.top = "";
+  document.body.style.width = "";
+  vi.unstubAllGlobals();
+});
+
+const aperitivos = drinks.filter((d) => d.category === "aperitivos");
+const firstDrink = aperitivos[0];
+const middleDrink = aperitivos[1];
+const lastDrink = aperitivos[aperitivos.length - 1];
+
+describe("DrinkModal", () => {
+  it("dismisses when clicking the dimmed backdrop and not when clicking inside the card", () => {
+    const onClose = vi.fn();
+    render(<DrinkModal drink={middleDrink} onClose={onClose} />);
+
+    // Clicking inside the card content should NOT dismiss
+    fireEvent.click(screen.getByText(middleDrink.name));
+    expect(onClose).not.toHaveBeenCalled();
+
+    // Clicking the backdrop should dismiss
+    fireEvent.click(screen.getByTestId("drink-modal-backdrop"));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders Close, Previous drink, and Next drink inside a single persistent role=dialog container", () => {
+    render(
+      <DrinkModal
+        drink={middleDrink}
+        onClose={vi.fn()}
+        onPrev={vi.fn()}
+        onNext={vi.fn()}
+        hasPrev={true}
+        hasNext={true}
+      />
+    );
+
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveAttribute("aria-modal", "true");
+    expect(dialog).toHaveAttribute("aria-label", middleDrink.name);
+
+    const prevBtn = screen.getByRole("button", { name: "Previous drink" });
+    const nextBtn = screen.getByRole("button", { name: "Next drink" });
+    const closeBtn = screen.getByRole("button", { name: "Close" });
+
+    expect(dialog.contains(prevBtn)).toBe(true);
+    expect(dialog.contains(nextBtn)).toBe(true);
+    expect(dialog.contains(closeBtn)).toBe(true);
+  });
+
+  it("wraps Tab and Shift+Tab across Previous, Next, and Close on desktop viewports", () => {
+    render(
+      <DrinkModal
+        drink={middleDrink}
+        onClose={vi.fn()}
+        onPrev={vi.fn()}
+        onNext={vi.fn()}
+        hasPrev={true}
+        hasNext={true}
+      />
+    );
+
+    const prevBtn = screen.getByRole("button", { name: "Previous drink" });
+    const nextBtn = screen.getByRole("button", { name: "Next drink" });
+    const closeBtn = screen.getByRole("button", { name: "Close" });
+
+    // Initial focus starts on Close
+    expect(document.activeElement).toBe(closeBtn);
+
+    // Tab wraps from Close -> Previous -> Next -> Close
+    fireEvent.keyDown(document, { key: "Tab" });
+    expect(document.activeElement).toBe(prevBtn);
+
+    fireEvent.keyDown(document, { key: "Tab" });
+    expect(document.activeElement).toBe(nextBtn);
+
+    fireEvent.keyDown(document, { key: "Tab" });
+    expect(document.activeElement).toBe(closeBtn);
+
+    // Shift+Tab cycles backwards: Close -> Next -> Previous -> Close
+    fireEvent.keyDown(document, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(nextBtn);
+
+    fireEvent.keyDown(document, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(prevBtn);
+
+    fireEvent.keyDown(document, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(closeBtn);
+  });
+
+  it("skips hidden navigation arrows on mobile viewports and keeps Tab trapped on visible controls", () => {
+    render(
+      <DrinkModal
+        drink={middleDrink}
+        onClose={vi.fn()}
+        onPrev={vi.fn()}
+        onNext={vi.fn()}
+        hasPrev={true}
+        hasNext={true}
+      />
+    );
+
+    const prevBtn = screen.getByRole("button", { name: "Previous drink" });
+    const nextBtn = screen.getByRole("button", { name: "Next drink" });
+    const closeBtn = screen.getByRole("button", { name: "Close" });
+
+    // Simulate mobile breakpoint where `hidden md:block` computes to display: none
+    prevBtn.style.display = "none";
+    nextBtn.style.display = "none";
+
+    expect(document.activeElement).toBe(closeBtn);
+
+    fireEvent.keyDown(document, { key: "Tab" });
+    expect(document.activeElement).toBe(closeBtn);
+
+    fireEvent.keyDown(document, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(closeBtn);
+  });
+
+  it("retains focus inside dialog on ArrowRight/ArrowLeft and recovers when focused nav button unmounts", () => {
+    const Harness = () => {
+      const [index, setIndex] = useState(1);
+      const list = [firstDrink, middleDrink, lastDrink];
+      return (
+        <DrinkModal
+          drink={list[index]}
+          onClose={vi.fn()}
+          hasPrev={index > 0}
+          hasNext={index < list.length - 1}
+          onPrev={() => setIndex((i) => Math.max(0, i - 1))}
+          onNext={() => setIndex((i) => Math.min(list.length - 1, i + 1))}
+        />
+      );
+    };
+
+    render(<Harness />);
+    const dialog = screen.getByRole("dialog");
+
+    // Focus Next drink button, then activate it to move to lastDrink where Next unmounts
+    const nextBtn = screen.getByRole("button", { name: "Next drink" });
+    nextBtn.focus();
+    expect(document.activeElement).toBe(nextBtn);
+
+    fireEvent.click(nextBtn);
+
+    expect(screen.queryByRole("button", { name: "Next drink" })).toBeNull();
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).not.toBe(document.body);
+
+    // Announce newly displayed drink in polite live region
+    const liveRegion = screen.getByRole("status");
+    expect(liveRegion).toHaveAttribute("aria-live", "polite");
+    expect(liveRegion).toHaveTextContent(lastDrink.name);
+
+    // Navigate with ArrowLeft back to middleDrink, then focus Previous and press ArrowLeft to firstDrink
+    fireEvent.keyDown(document, { key: "ArrowLeft" });
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    expect(liveRegion).toHaveTextContent(middleDrink.name);
+
+    const prevBtn = screen.getByRole("button", { name: "Previous drink" });
+    prevBtn.focus();
+    fireEvent.keyDown(document, { key: "ArrowLeft" });
+
+    expect(screen.queryByRole("button", { name: "Previous drink" })).toBeNull();
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).not.toBe(document.body);
+    expect(liveRegion).toHaveTextContent(firstDrink.name);
+  });
+});
+
+describe("MenuSection modal focus restoration", () => {
+  it("restores focus to originating DrinkCard with preventScroll on Close, Escape, and backdrop click", async () => {
+    render(
+      <DrinkNavigationProvider>
+        <MenuSection />
+      </DrinkNavigationProvider>
+    );
+
+    const cardBtn = document.querySelector<HTMLButtonElement>(
+      `#menu [data-drink-id="${firstDrink.id}"]`
+    );
+    expect(cardBtn).not.toBeNull();
+    const focusSpy = vi.spyOn(cardBtn!, "focus");
+
+    // 1. Open and close via Close button
+    cardBtn!.focus();
+    fireEvent.click(cardBtn!);
+    expect(window.location.hash).toBe(`#drink-${firstDrink.slug}`);
+
+    const closeBtn = screen.getByRole("button", { name: "Close" });
+    fireEvent.click(closeBtn);
+
+    expect(window.location.hash).toBe("");
+    expect(document.activeElement).toBe(cardBtn);
+    expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true });
+
+    // 2. Open and close via Escape
+    focusSpy.mockClear();
+    fireEvent.click(cardBtn!);
+    fireEvent.keyDown(document, { key: "Escape" });
+
+    expect(window.location.hash).toBe("");
+    expect(document.activeElement).toBe(cardBtn);
+    expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true });
+
+    // 3. Open and close via backdrop click
+    focusSpy.mockClear();
+    fireEvent.click(cardBtn!);
+    const backdrop = screen.getByTestId("drink-modal-backdrop");
+    fireEvent.click(backdrop);
+
+    expect(window.location.hash).toBe("");
+    expect(document.activeElement).toBe(cardBtn);
+    expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true });
+  });
+
+  it("falls back to matching DrinkCard when opened from URL hash with no trigger button", async () => {
+    window.history.replaceState(null, "", `#drink-${firstDrink.slug}`);
+
+    render(
+      <DrinkNavigationProvider>
+        <MenuSection />
+      </DrinkNavigationProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+    });
+
+    fireEvent.keyDown(document, { key: "Escape" });
+
+    const cardBtn = document.querySelector<HTMLButtonElement>(
+      `#menu [data-drink-id="${firstDrink.id}"]`
+    );
+    expect(cardBtn).not.toBeNull();
+    expect(document.activeElement).toBe(cardBtn);
+    expect(window.location.hash).toBe("");
   });
 });
 

@@ -11,7 +11,7 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 interface Props {
   drink: Drink;
   index: number;
-  onClick: () => void;
+  onClick: (e: React.MouseEvent<HTMLButtonElement>) => void;
 }
 
 const DIMENSION_LABELS: Record<string, string> = {
@@ -50,6 +50,7 @@ export const DrinkCard = ({ drink, index, onClick }: Props) => {
   return (
     <motion.button
       type="button"
+      data-drink-id={drink.id}
       onClick={onClick}
       initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}

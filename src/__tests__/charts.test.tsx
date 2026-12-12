@@ -89,10 +89,10 @@ describe("DrinkRadar & DimensionalHeatmap", () => {
     expect(Math.hypot(lx - sx, ly - sy)).toBeGreaterThan(35);
   });
 
-  it("uses role=region on mobile heatmap and wires openDrinkModal and computed ranges in DimensionalSection", () => {
+  it("uses role=group on mobile heatmap and wires openDrinkModal and computed ranges in DimensionalSection", () => {
     mockIsMobile = true;
     const { unmount } = render(<DimensionalHeatmap onSelectDrink={mockOpenDrinkModal} />);
-    expect(screen.getByRole("region", { name: /Compact dimensional scores/i })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: /Compact dimensional scores/i })).toBeInTheDocument();
     const mobileBtns = screen.getAllByRole("button");
     expect(mobileBtns).toHaveLength(15);
     fireEvent.click(mobileBtns[0]);

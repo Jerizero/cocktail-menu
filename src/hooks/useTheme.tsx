@@ -22,7 +22,25 @@ interface ThemeContextValue {
   setTheme: (next: ThemeMode) => void;
 }
 
-const ThemeContext = createContext<ThemeContextValue | null>(null);
+const setStoredTheme = (next: ThemeMode) => {
+  applyThemeAttribute(next);
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, next);
+  } catch {
+    // Ignore storage write errors
+  }
+  window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+};
+
+const DEFAULT_THEME_CONTEXT: ThemeContextValue = {
+  theme: "system",
+  resolvedTheme: "light",
+  mounted: false,
+  setTheme: setStoredTheme,
+};
+
+const ThemeContext = createContext<ThemeContextValue>(DEFAULT_THEME_CONTEXT);
 
 const isValidTheme = (value: string | null): value is ThemeMode =>
   value === "system" || value === "light" || value === "dark";
@@ -106,13 +124,7 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   }, [theme]);
 
   const setTheme = useCallback((next: ThemeMode) => {
-    applyThemeAttribute(next);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // Ignore storage write errors
-    }
-    window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+    setStoredTheme(next);
   }, []);
 
   const resolvedTheme: ResolvedTheme =
@@ -125,10 +137,4 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   );
 };
 
-export const useTheme = (): ThemeContextValue => {
-  const ctx = useContext(ThemeContext);
-  if (!ctx) {
-    throw new Error("useTheme must be used within a ThemeProvider");
-  }
-  return ctx;
-};
+export const useTheme = (): ThemeContextValue => useContext(ThemeContext);

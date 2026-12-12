@@ -2,7 +2,6 @@
 
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { WatercolorBlob } from "@/components/ui/WatercolorBlob";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 export const HeroSection = () => {
@@ -35,19 +34,6 @@ export const HeroSection = () => {
       style={shouldReduceMotion ? {} : { marginBottom: heroMargin }}
       className="relative min-h-[75vh] flex items-center justify-center overflow-hidden px-4"
     >
-      {/* Watercolor blobs — stay fixed, content collapses independently */}
-      <WatercolorBlob
-        color="#A94E0F"
-        className="-top-10 -left-16 sm:top-6 sm:-left-20 md:top-10 md:-left-32 w-[140px] h-[140px] sm:w-[360px] sm:h-[360px] md:w-[460px] md:h-[460px] opacity-60 sm:opacity-100"
-        opacity={0.09}
-      />
-      <WatercolorBlob
-        color="#1E5F32"
-        className="-bottom-10 -right-14 sm:bottom-12 sm:-right-16 md:bottom-20 md:-right-24 w-[140px] h-[140px] sm:w-[280px] sm:h-[280px] md:w-[380px] md:h-[380px] opacity-60 sm:opacity-100"
-        variant={1}
-        opacity={0.09}
-      />
-
       <motion.div
         style={contentStyle}
         className="relative z-10 text-center max-w-3xl mx-auto flex flex-col items-center"

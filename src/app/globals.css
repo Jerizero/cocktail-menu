@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 :root {
-  --background: #FDFCFA;
+  --background: #FFFFFF;
   --foreground: #1C1917;
-  --cream: #FDFCFA;
-  --cream-dark: #F5F0E8;
+  --cream: #FFFFFF;
+  --cream-dark: #F5F5F4;
   --amber: #A94E0F;
   --forest: #1E5F32;
   --warm-brown: #6E3A12;
@@ -37,23 +37,45 @@
   --font-sans: var(--font-inter);
 }
 
+/* Shared interactive feedback utilities */
+@utility interactive-focus {
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--amber) 55%, transparent);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--cream);
+  }
+}
+
+@utility interactive-press {
+  transition-property: transform, background-color, border-color, color, opacity, box-shadow;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:active {
+      transform: none;
+      opacity: 0.85;
+    }
+  }
+}
+
+@utility touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
-}
-
-/* Paper grain texture — static PNG tile overlay */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 10;
-  opacity: 0.04;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 150 150' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 150px 150px;
 }
 
 html {
@@ -85,22 +107,6 @@ html {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
-}
-
-/* Section accent bands — decorative side bars for visual rhythm */
-.section-accent-left {
-  position: relative;
-}
-.section-accent-left::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 10%;
-  bottom: 10%;
-  width: 3px;
-  background: linear-gradient(to bottom, transparent, var(--amber), transparent);
-  opacity: 0.15;
-  border-radius: 2px;
 }
 
 /* Scrollbar-hide for inspiration horizontal scroll */

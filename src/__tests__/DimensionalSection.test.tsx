@@ -138,24 +138,24 @@ describe("DimensionalSection — desktop layout", () => {
 describe("DimensionalSection — mobile layout", () => {
   beforeEach(() => setMatchMedia(true));
 
-  const getMobileRegion = () =>
-    screen.getAllByRole("region", { name: /Compact dimensional scores for 15 cocktails/i })[0];
+  const getMobileGroup = () =>
+    screen.getAllByRole("group", { name: /Compact dimensional scores for 15 cocktails/i })[0];
 
-  it("renders MobileHeatmap with role='region' instead of role='img'", () => {
+  it("renders MobileHeatmap with role='group' instead of role='img'", () => {
     render(<DimensionalSection />);
-    expect(getMobileRegion()).toBeInTheDocument();
+    expect(getMobileGroup()).toBeInTheDocument();
     expect(screen.queryAllByRole("img", { name: /Compact dimensional scores/i })).toHaveLength(0);
   });
 
   it("opens drink modal when clicking a mobile drink card", () => {
     render(<DimensionalSection />);
-    fireEvent.click(within(getMobileRegion()).getByRole("button", { name: /^Sueno:/i }));
+    fireEvent.click(within(getMobileGroup()).getByRole("button", { name: /^Sueno:/i }));
     expect(mockOpenDrinkModal).toHaveBeenCalledWith(1);
   });
 
   it("toggles activeDimension and bar dimming via mobile dimension filter pills", () => {
     render(<DimensionalSection />);
-    const region = getMobileRegion();
+    const region = getMobileGroup();
     const filterGroup = within(region).getByRole("group", { name: /Filter by dimension/i });
     const allPill = within(filterGroup).getByRole("button", { name: "All" });
     const refreshingPill = within(filterGroup).getByRole("button", { name: "Refreshing" });

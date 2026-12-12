@@ -61,6 +61,8 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
   const shouldReduceMotion = useReducedMotion();
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
   const [hoveredCol, setHoveredCol] = useState<number | null>(null);
+  const isInteractive = Boolean(onSelectDrink);
+  const isDimensionInteractive = Boolean(onSelectDimension);
 
   const handleRowClick = useCallback(
     (drinkId: number) => {
@@ -79,8 +81,8 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
   return (
     <svg
       viewBox={`0 0 ${SVG_W} ${SVG_H}`}
-      className="w-full max-w-[700px]"
-      role="img"
+      className="w-full max-w-[700px] overflow-visible"
+      role="group"
       aria-label={ariaLabel}
     >
       {/* Column headers */}
@@ -92,21 +94,29 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
         return (
           <g
             key={dim.key}
-            role="button"
-            tabIndex={0}
-            aria-pressed={isActive}
-            aria-label={`Highlight ${dim.label} dimension`}
-            onClick={() => handleColClick(colIdx)}
-            onMouseEnter={() => setHoveredCol(colIdx)}
-            onMouseLeave={() => setHoveredCol(null)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                handleColClick(colIdx);
-              }
-            }}
-            style={{ cursor: onSelectDimension ? "pointer" : "default" }}
-            className="focus:outline-none focus-visible:outline-2 focus-visible:outline-amber"
+            role={isDimensionInteractive ? "button" : undefined}
+            tabIndex={isDimensionInteractive ? 0 : undefined}
+            aria-pressed={isDimensionInteractive ? isActive : undefined}
+            aria-label={isDimensionInteractive ? `Highlight ${dim.label} dimension` : undefined}
+            onClick={isDimensionInteractive ? () => handleColClick(colIdx) : undefined}
+            onMouseEnter={isDimensionInteractive ? () => setHoveredCol(colIdx) : undefined}
+            onMouseLeave={isDimensionInteractive ? () => setHoveredCol(null) : undefined}
+            onKeyDown={
+              isDimensionInteractive
+                ? (e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      handleColClick(colIdx);
+                    }
+                  }
+                : undefined
+            }
+            style={{ cursor: isDimensionInteractive ? "pointer" : "default" }}
+            className={
+              isDimensionInteractive
+                ? "focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2"
+                : undefined
+            }
           >
             <rect
               x={cellX + 2}
@@ -161,19 +171,18 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
             key={drink.id}
             onMouseEnter={() => setHoveredRow(rowIdx)}
             onMouseLeave={() => setHoveredRow(null)}
-            onClick={() => handleRowClick(drink.id)}
-            style={{ cursor: onSelectDrink ? "pointer" : "default" }}
-            role="button"
-            tabIndex={0}
-            aria-label={`${getShortName(drink)}: ${DIMENSIONS.map(
-              (d) => `${d.label} ${drink.dimensions[d.key]}`
-            ).join(", ")}`}
-            onKeyDown={(e) => {
+            onClick={isInteractive ? () => handleRowClick(drink.id) : undefined}
+            style={{ cursor: isInteractive ? "pointer" : "default" }}
+            className={isInteractive ? "focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2" : undefined}
+            role={isInteractive ? "button" : undefined}
+            tabIndex={isInteractive ? 0 : undefined}
+            aria-label={isInteractive ? `${getShortName(drink)}: ${DIMENSIONS.map((d) => `${d.label} ${drink.dimensions[d.key]}`).join(", ")}` : undefined}
+            onKeyDown={isInteractive ? (e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
                 handleRowClick(drink.id);
               }
-            }}
+            } : undefined}
           >
             {/* Row highlight background */}
             {isHovered && (
@@ -186,7 +195,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
                 fill="#FBBF24"
                 initial={shouldReduceMotion ? { opacity: 0.12 } : { opacity: 0 }}
                 animate={{ opacity: 0.12 }}
-                transition={{ duration: 0.15 }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.15 }}
               />
             )}
 
@@ -292,57 +301,70 @@ const MOBILE_PILLS: { key: string; label: string; idx: number | null }[] = [
 ];
 
 const MobileHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: Props) => {
+  const isInteractive = Boolean(onSelectDrink);
+  const Card = isInteractive ? "button" : "div";
+
   return (
     <div
       className="space-y-3"
-      role="region"
+      role="group"
       aria-label={`Compact dimensional scores for ${drinks.length} cocktails`}
     >
       {/* Dimension filter pills */}
-      <div
-        className="flex items-center gap-2 overflow-x-auto scrollbar-hide py-1"
-        role="group"
-        aria-label="Filter by dimension"
-      >
-        {MOBILE_PILLS.map(({ key, label, idx }) => {
-          const isActive = idx === null ? activeDimension == null : activeDimension === idx;
-          return (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={isActive}
-              onClick={() => onSelectDimension?.(idx === null || isActive ? null : idx)}
-              className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-1 cursor-pointer ${
-                isActive
-                  ? "bg-amber border-amber text-cream font-semibold shadow-sm"
-                  : "bg-amber-50/80 border-amber-200/80 text-warm-brown font-medium hover:bg-amber-100/70"
-              }`}
-            >
-              {label}
-            </button>
-          );
-        })}
-      </div>
+      {onSelectDimension && (
+        <div
+          className="flex items-center gap-2 overflow-x-auto scrollbar-hide py-1"
+          role="group"
+          aria-label="Filter by dimension"
+        >
+          {MOBILE_PILLS.map(({ key, label, idx }) => {
+            const isActive = idx === null ? activeDimension == null : activeDimension === idx;
+            return (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => onSelectDimension(idx === null || isActive ? null : idx)}
+                className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-1 cursor-pointer ${
+                  isActive
+                    ? "bg-amber border-amber text-cream font-semibold shadow-sm"
+                    : "bg-amber-50/80 border-amber-200/80 text-warm-brown font-medium hover:bg-amber-100/70"
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {drinks.map((drink) => (
-        <button
+        <Card
           key={drink.id}
-          type="button"
-          onClick={() => onSelectDrink?.(drink.id)}
-          aria-label={`${getShortName(drink)}: ${DIMENSIONS.map(
-            (d) => `${d.label} ${drink.dimensions[d.key]}`
-          ).join(", ")}`}
-          className="w-full text-left p-3 rounded-lg bg-amber-50/50 border border-amber-100
-                     hover:bg-amber-100/60 active:bg-amber-100 transition-colors cursor-pointer
-                     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-1"
+          {...(isInteractive
+            ? {
+                type: "button" as const,
+                onClick: () => onSelectDrink?.(drink.id),
+                "aria-label": `${getShortName(drink)}: ${DIMENSIONS.map(
+                  (d) => `${d.label} ${drink.dimensions[d.key]}`
+                ).join(", ")}`,
+              }
+            : {})}
+          className={`w-full text-left p-3 rounded-lg bg-amber-50/50 border border-amber-100${
+            isInteractive
+              ? " hover:bg-amber-100/60 active:bg-amber-100 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1917] focus-visible:ring-offset-2"
+              : ""
+          }`}
         >
           <div className="flex items-center justify-between mb-2">
             <span className="text-[13px] font-semibold text-amber-900">
               {getShortName(drink)}
             </span>
-            <svg aria-hidden="true" className="w-4 h-4 text-amber-800/50 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            {isInteractive && (
+              <svg aria-hidden="true" className="w-4 h-4 text-amber-800/50 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
           </div>
           <div className="grid grid-cols-2 gap-x-3 gap-y-1">
             {DIMENSIONS.map((dim, colIdx) => (
@@ -354,7 +376,7 @@ const MobileHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: Pr
               />
             ))}
           </div>
-        </button>
+        </Card>
       ))}
     </div>
   );

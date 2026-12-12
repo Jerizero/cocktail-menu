@@ -3,11 +3,9 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { useIsMobile } from "@/hooks/useIsMobile";
 
 export const HeroSection = () => {
   const shouldReduceMotion = useReducedMotion();
-  const isMobile = useIsMobile();
   const sectionRef = useRef<HTMLDivElement>(null);
 
   // Track scroll progress through the hero section

@@ -1,5 +1,11 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, within } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import {
+  render,
+  screen,
+  fireEvent,
+  within,
+  act,
+} from "@testing-library/react";
 import { SiteHeader } from "@/components/ui/SiteHeader";
 
 vi.mock("@/hooks/useScrollSpy", () => ({
@@ -31,11 +37,55 @@ vi.mock("framer-motion", async () => {
   };
 });
 
+interface MockMediaQueryList {
+  matches: boolean;
+  media: string;
+  addEventListener: ReturnType<typeof vi.fn>;
+  removeEventListener: ReturnType<typeof vi.fn>;
+  setMatches: (next: boolean) => void;
+}
+
+let desktopMediaQuery: MockMediaQueryList;
+
+function createMockMediaQuery(initialMatches = false): MockMediaQueryList {
+  const listeners = new Set<() => void>();
+  const mql: MockMediaQueryList = {
+    matches: initialMatches,
+    media: "(min-width: 1024px)",
+    addEventListener: vi.fn((event: string, listener: () => void) => {
+      if (event === "change") listeners.add(listener);
+    }),
+    removeEventListener: vi.fn((event: string, listener: () => void) => {
+      if (event === "change") listeners.delete(listener);
+    }),
+    setMatches(next: boolean) {
+      mql.matches = next;
+      listeners.forEach((listener) => listener());
+    },
+  };
+  return mql;
+}
+
 beforeEach(() => {
   window.scrollTo = vi.fn();
+  desktopMediaQuery = createMockMediaQuery(false);
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn((query: string) => ({
+      ...desktopMediaQuery,
+      media: query,
+      get matches() {
+        return desktopMediaQuery.matches;
+      },
+    }))
+  );
   document.body.style.position = "";
   document.body.style.top = "";
   document.body.style.width = "";
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
 });
 
 function renderPageWithHeader() {
@@ -137,5 +187,35 @@ describe("SiteHeader accessibility", () => {
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(document.activeElement).toBe(trigger);
+  });
+
+  it("closes #mobile-nav-dialog and releases inert and scroll lock when crossing the lg breakpoint", () => {
+    renderPageWithHeader();
+
+    const header = document.querySelector("header")!;
+    const main = document.querySelector("main")!;
+    const footer = document.querySelector("footer")!;
+    const trigger = screen.getByRole("button", { name: "Open menu" });
+
+    fireEvent.click(trigger);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(header).toHaveAttribute("inert");
+    expect(main).toHaveAttribute("inert");
+    expect(footer).toHaveAttribute("inert");
+    expect(document.body.style.position).toBe("fixed");
+
+    act(() => {
+      desktopMediaQuery.setMatches(true);
+    });
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(header).not.toHaveAttribute("inert");
+    expect(main).not.toHaveAttribute("inert");
+    expect(footer).not.toHaveAttribute("inert");
+    expect(document.body.style.position).toBe("");
+    expect(desktopMediaQuery.removeEventListener).toHaveBeenCalledWith(
+      "change",
+      expect.any(Function)
+    );
   });
 });

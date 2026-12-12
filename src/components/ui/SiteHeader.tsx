@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useScrollSpy } from "@/hooks/useScrollSpy";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
@@ -30,6 +30,17 @@ export const SiteHeader = () => {
   const closeMobileMenu = useCallback(() => {
     setMobileOpen(false);
   }, []);
+
+  useEffect(() => {
+    if (!mobileOpen || typeof window.matchMedia !== "function") return;
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const onChange = () => {
+      if (mq.matches) setMobileOpen(false);
+    };
+    onChange();
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, [mobileOpen]);
 
   useScrollLock(mobileOpen);
   useFocusTrap({

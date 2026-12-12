@@ -120,9 +120,13 @@ export const SpiritBars = ({
   const [hoveredSpirit, setHoveredSpirit] = useState<string | null>(null);
 
   const spiritCounts = useMemo(() => computeSpiritCounts(), []);
-  const totalDrinks = useMemo(
+  const totalSpiritUsages = useMemo(
     () => spiritCounts.reduce((sum, s) => sum + s.count, 0),
     [spiritCounts],
+  );
+  const alcoholicDrinkCount = useMemo(
+    () => drinks.filter((d) => d.spirits.length > 0).length,
+    [],
   );
   const uniqueSpirits = spiritCounts.length;
 
@@ -130,22 +134,31 @@ export const SpiritBars = ({
   const arcs = useMemo(() => {
     const totalGap = GAP_DEGREES * spiritCounts.length;
     const available = 360 - totalGap;
+    let cursor = 0;
+    const segments: (SpiritCount & {
+      startAngle: number;
+      endAngle: number;
+      midAngle: number;
+      path: string;
+    })[] = [];
 
-    return spiritCounts.map((item, idx) => {
-      const prevCount = spiritCounts.slice(0, idx).reduce((s, x) => s + x.count, 0);
-      const startAngle = (prevCount / totalDrinks) * available + idx * GAP_DEGREES;
-      const sweep = (item.count / totalDrinks) * available;
-      const endAngle = startAngle + sweep;
+    for (const item of spiritCounts) {
+      const sweep = (item.count / totalSpiritUsages) * available;
+      const startAngle = cursor;
+      const endAngle = cursor + sweep;
+      cursor = endAngle + GAP_DEGREES;
 
-      return {
+      segments.push({
         ...item,
         startAngle,
         endAngle,
         midAngle: startAngle + sweep / 2,
         path: describeArc(CX, CY, OUTER_RADIUS, startAngle, endAngle, THICKNESS),
-      };
-    });
-  }, [spiritCounts, totalDrinks]);
+      });
+    }
+
+    return segments;
+  }, [spiritCounts, totalSpiritUsages]);
 
   const handleArcClick = (spirit: string) => {
     if (!handleHighlight) return;
@@ -273,7 +286,7 @@ export const SpiritBars = ({
         {/* Center label */}
         <text
           x={CX}
-          y={CY - 8}
+          y={CY - 16}
           textAnchor="middle"
           dominantBaseline="central"
           className="text-[28px] font-bold"
@@ -283,7 +296,7 @@ export const SpiritBars = ({
         </text>
         <text
           x={CX}
-          y={CY + 10}
+          y={CY + 3}
           textAnchor="middle"
           dominantBaseline="central"
           className="text-[10px] font-medium uppercase tracking-wider"
@@ -293,13 +306,23 @@ export const SpiritBars = ({
         </text>
         <text
           x={CX}
-          y={CY + 24}
+          y={CY + 18}
           textAnchor="middle"
           dominantBaseline="central"
           className="text-[10px] font-medium"
           fill="#8C4310"
         >
-          {totalDrinks} Drinks
+          {alcoholicDrinkCount} Drinks
+        </text>
+        <text
+          x={CX}
+          y={CY + 31}
+          textAnchor="middle"
+          dominantBaseline="central"
+          className="text-[9px] font-normal"
+          fill="#78716C"
+        >
+          {totalSpiritUsages} spirit uses
         </text>
       </svg>
 

@@ -2,14 +2,14 @@ export const SPIRIT_COLORS: Record<string, string> = {
   rum: "#A94E0F",
   gin: "#1E5F32",
   cognac: "#6E3A12",
-  whiskey: "#6E3A12",
+  whiskey: "#5B4636",
   vodka: "#4A5A63",
-  aquavit: "#4A5A63",
+  aquavit: "#0E7490",
   scotch: "#9A6A10",
-  rye: "#8C4310",
+  rye: "#9E2A2B",
   bourbon: "#854D0E",
-  mezcal: "#A94E0F",
-  clairin: "#D97706",
+  mezcal: "#7B3468",
+  clairin: "#4F6D1A",
 };
 
 export const CATEGORY_COLORS = {

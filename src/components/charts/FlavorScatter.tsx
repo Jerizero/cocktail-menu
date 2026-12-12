@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { drinks } from "@/data/drinks";
 import { CATEGORY_COLORS } from "@/lib/colors";
+import { getDrinkShortName } from "@/lib/drinkLabels";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useIsMobile } from "@/hooks/useIsMobile";
 
@@ -11,27 +12,6 @@ interface Props {
   onSelectDrink?: (id: number) => void;
   selectedId?: number | null;
 }
-
-const SHORT_NAMES: Record<number, string> = {
-  1: "Sueno",
-  2: "Chinola",
-  3: "Coco Concon",
-  4: "Mabi",
-  5: "Negroni",
-  6: "Mango",
-  7: "Cafecito",
-  8: "El Sazón",
-  9: "Habichuela",
-  10: "Tabaquero",
-  11: "Pina Colada",
-  12: "Malta Flip",
-  13: "Mamajuana",
-  14: "Mabí NA",
-  15: "Guarapo",
-};
-
-const getShortName = (drink: (typeof drinks)[0]): string =>
-  SHORT_NAMES[drink.id] ?? drink.name.split(" ")[0];
 
 // Layout constants
 const MARGIN = { top: 50, right: 40, bottom: 50, left: 50 };
@@ -41,7 +21,6 @@ const PLOT_W = FULL_W - MARGIN.left - MARGIN.right;
 const PLOT_H = FULL_H - MARGIN.top - MARGIN.bottom;
 
 // Annotation targets
-const ANNOTATION_CAFECITO_ID = 7;
 const ANNOTATION_CHINOLA_ID = 2;
 
 // Map drink to plot coordinates
@@ -72,7 +51,7 @@ const computeLabelPlacements = (): LabelPlacement[] => {
 
   for (const drink of drinks) {
     const pos = getPosition(drink);
-    const name = getShortName(drink);
+    const name = getDrinkShortName(drink);
     const estWidth = name.length * 6.5;
     const estHeight = 14;
 
@@ -241,7 +220,7 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
               role="button"
               tabIndex={0}
               aria-pressed={isSelected}
-              aria-label={`${getShortName(drink)}: Sweet ${drink.dimensions.sweet}, Dry ${drink.dimensions.dry}, Bitter ${drink.dimensions.bitter}, Weight ${drink.dimensions.weight}, Complexity ${drink.dimensions.complexity}`}
+              aria-label={`${getDrinkShortName(drink)}: Sweet ${drink.dimensions.sweet}, Dry ${drink.dimensions.dry}, Bitter ${drink.dimensions.bitter}, Weight ${drink.dimensions.weight}, Complexity ${drink.dimensions.complexity}`}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
@@ -317,28 +296,40 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
               fill={hoveredId === drink.id ? "#6E3A12" : "#8C4310"}
               opacity={hoveredId === drink.id ? 1 : 0.85}
             >
-              {getShortName(drink)}
+              {getDrinkShortName(drink)}
             </text>
           );
         })}
 
         {/* Annotation callouts */}
         {(() => {
-          const cafecito = drinks.find((d) => d.id === ANNOTATION_CAFECITO_ID);
+          const highestComplexityDrink = drinks.reduce((best, drink) =>
+            drink.dimensions.complexity > best.dimensions.complexity ? drink : best
+          );
           const chinola = drinks.find((d) => d.id === ANNOTATION_CHINOLA_ID);
-          if (!cafecito || !chinola) return null;
+          if (!highestComplexityDrink || !chinola) return null;
 
-          const cafPos = getPosition(cafecito);
+          const compPos = getPosition(highestComplexityDrink);
           const chiPos = getPosition(chinola);
+          const placeLeft = compPos.x < PLOT_W / 2;
+          const compFromX = placeLeft
+            ? Math.max(76, compPos.x - 36)
+            : Math.min(PLOT_W - 76, compPos.x + 36);
+          const compFromY = Math.max(36, compPos.y - 38);
+          const compToX = placeLeft
+            ? compPos.x - compPos.r * 0.72
+            : compPos.x + compPos.r * 0.72;
+          const compToY = compPos.y - compPos.r * 0.72;
 
           return (
             <>
               <Annotation
-                fromX={cafPos.x + 40}
-                fromY={cafPos.y - 40}
-                toX={cafPos.x + cafPos.r + 2}
-                toY={cafPos.y - cafPos.r - 2}
-                text="Highest complexity: 9/10"
+                fromX={compFromX}
+                fromY={compFromY}
+                toX={compToX}
+                toY={compToY}
+                textAnchor="middle"
+                text={`Highest complexity: ${highestComplexityDrink.dimensions.complexity}/10`}
               />
               <Annotation
                 fromX={chiPos.x + 40}
@@ -413,7 +404,7 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
                 role={isInteractive ? "button" : undefined}
                 tabIndex={isInteractive ? 0 : undefined}
                 aria-pressed={isInteractive ? isSelected : undefined}
-                aria-label={isInteractive ? `${getShortName(drink)}: Sweet ${drink.dimensions.sweet}, Dry ${drink.dimensions.dry}, Bitter ${drink.dimensions.bitter}, Weight ${drink.dimensions.weight}, Complexity ${drink.dimensions.complexity}` : undefined}
+                aria-label={isInteractive ? `${getDrinkShortName(drink)}: Sweet ${drink.dimensions.sweet}, Dry ${drink.dimensions.dry}, Bitter ${drink.dimensions.bitter}, Weight ${drink.dimensions.weight}, Complexity ${drink.dimensions.complexity}` : undefined}
                 onKeyDown={isInteractive ? (e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
@@ -482,7 +473,7 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
               {i + 1}
             </span>
             <span className="text-[11px] text-amber-900 truncate">
-              {getShortName(drink)}
+              {getDrinkShortName(drink)}
             </span>
           </button>
         ))}

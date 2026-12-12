@@ -60,6 +60,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
   const shouldReduceMotion = useReducedMotion();
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
   const [focusedRow, setFocusedRow] = useState<number | null>(null);
+  const isInteractive = Boolean(onSelectDrink);
 
   const handleRowClick = useCallback(
     (drinkId: number) => {
@@ -73,8 +74,8 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
   return (
     <svg
       viewBox={`0 0 ${SVG_W} ${SVG_H}`}
-      className="w-full max-w-[700px]"
-      role="img"
+      className="w-full max-w-[700px] overflow-visible"
+      role="group"
       aria-label={ariaLabel}
     >
       {/* Column headers */}
@@ -127,21 +128,31 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
             key={drink.id}
             onMouseEnter={() => setHoveredRow(rowIdx)}
             onMouseLeave={() => setHoveredRow(null)}
-            onFocus={() => setFocusedRow(rowIdx)}
-            onBlur={() => setFocusedRow((prev) => (prev === rowIdx ? null : prev))}
-            onClick={() => handleRowClick(drink.id)}
-            style={{ cursor: onSelectDrink ? "pointer" : "default" }}
-            role="button"
-            tabIndex={0}
-            aria-label={`${getShortName(drink)}: ${DIMENSIONS.map(
-              (d) => `${d.label} ${drink.dimensions[d.key]}`
-            ).join(", ")}`}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                handleRowClick(drink.id);
-              }
-            }}
+            onFocus={isInteractive ? () => setFocusedRow(rowIdx) : undefined}
+            onBlur={
+              isInteractive
+                ? () => setFocusedRow((prev) => (prev === rowIdx ? null : prev))
+                : undefined
+            }
+            onClick={isInteractive ? () => handleRowClick(drink.id) : undefined}
+            style={{ cursor: isInteractive ? "pointer" : "default" }}
+            role={isInteractive ? "button" : undefined}
+            tabIndex={isInteractive ? 0 : undefined}
+            aria-label={
+              isInteractive
+                ? `${getShortName(drink)}: ${DIMENSIONS.map((d) => `${d.label} ${drink.dimensions[d.key]}`).join(", ")}`
+                : undefined
+            }
+            onKeyDown={
+              isInteractive
+                ? (e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      handleRowClick(drink.id);
+                    }
+                  }
+                : undefined
+            }
           >
             {/* Row highlight background */}
             {isRowActive && (
@@ -270,18 +281,24 @@ const MiniBar = ({
 };
 
 const MobileHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
+  const isInteractive = Boolean(onSelectDrink);
+  const Card = isInteractive ? "button" : "div";
+
   return (
     <div
       className="space-y-3"
-      role="img"
+      role="group"
       aria-label={`Compact dimensional scores for ${drinks.length} cocktails`}
     >
       {drinks.map((drink) => (
-        <button
+        <Card
           key={drink.id}
-          onClick={() => onSelectDrink?.(drink.id)}
-          className="w-full text-left p-3 rounded-lg bg-amber-50/50 border border-amber-100
-                     hover:bg-amber-100/60 active:bg-amber-100 transition-colors"
+          {...(isInteractive ? { type: "button" as const, onClick: () => onSelectDrink?.(drink.id) } : {})}
+          className={`w-full text-left p-3 rounded-lg bg-amber-50/50 border border-amber-100${
+            isInteractive
+              ? " hover:bg-amber-100/60 active:bg-amber-100 transition-colors"
+              : ""
+          }`}
         >
           <div className="text-[13px] font-semibold text-amber-900 mb-2">
             {getShortName(drink)}
@@ -296,7 +313,7 @@ const MobileHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
               />
             ))}
           </div>
-        </button>
+        </Card>
       ))}
     </div>
   );

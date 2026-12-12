@@ -134,7 +134,7 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
         fillOpacity={activeRegion === "samana" ? 0.35 : 0.15}
         stroke={strokeFor("samana", "#A94E0F")}
         strokeWidth={strokeWidthFor("samana")}
-        className="cursor-pointer"
+        className="cursor-pointer focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-[3px]"
         tabIndex={0}
         role="button"
         aria-label="Samaná region — Coco Concon Refrescante"
@@ -143,7 +143,9 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
         onKeyDown={(e) => handleKeyDown(e, "samana")}
         onFocus={() => setFocusedRegion("samana")}
         onBlur={() => setFocusedRegion((prev) => (prev === "samana" ? null : prev))}
-        whileHover={shouldReduceMotion ? { fillOpacity: 0.3 } : { fillOpacity: 0.3, scale: 1.05 }}
+        whileHover={
+          shouldReduceMotion ? { fillOpacity: 0.3 } : { fillOpacity: 0.3, scale: 1.05 }
+        }
         initial={animate ? { opacity: 0 } : {}}
         animate={isInView ? { opacity: 1 } : {}}
         transition={{ delay: animate ? 1.3 : 0, duration: shouldReduceMotion ? 0 : 0.5 }}
@@ -157,7 +159,7 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
         fillOpacity={activeRegion === "tenares" ? 0.35 : 0.15}
         stroke={strokeFor("tenares", "#6E3A12")}
         strokeWidth={strokeWidthFor("tenares")}
-        className="cursor-pointer"
+        className="cursor-pointer focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-[3px]"
         tabIndex={0}
         role="button"
         aria-label="Tenares region — El Tabaquero Francés"
@@ -166,7 +168,9 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
         onKeyDown={(e) => handleKeyDown(e, "tenares")}
         onFocus={() => setFocusedRegion("tenares")}
         onBlur={() => setFocusedRegion((prev) => (prev === "tenares" ? null : prev))}
-        whileHover={shouldReduceMotion ? { fillOpacity: 0.3 } : { fillOpacity: 0.3, scale: 1.05 }}
+        whileHover={
+          shouldReduceMotion ? { fillOpacity: 0.3 } : { fillOpacity: 0.3, scale: 1.05 }
+        }
         initial={animate ? { opacity: 0 } : {}}
         animate={isInView ? { opacity: 1 } : {}}
         transition={{ delay: animate ? 1.5 : 0, duration: shouldReduceMotion ? 0 : 0.5 }}

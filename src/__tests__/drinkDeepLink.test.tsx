@@ -1,0 +1,272 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
+import { parseDrinkHash } from "@/lib/drinkHash";
+import { drinks } from "@/data/drinks";
+import { slugify } from "@/lib/utils";
+import { MenuSection } from "@/components/sections/MenuSection";
+import { DrinkNavigationProvider, useDrinkNavigation } from "@/hooks/useDrinkNavigation";
+
+const mockScrollTo = vi.fn();
+const mockScrollIntoView = vi.fn();
+
+// Mock IntersectionObserver for Framer Motion whileInView in jsdom
+class MockIntersectionObserver {
+  observe = vi.fn();
+  unobserve = vi.fn();
+  disconnect = vi.fn();
+}
+
+beforeEach(() => {
+  mockScrollTo.mockClear();
+  mockScrollIntoView.mockClear();
+
+  document.body.style.position = "";
+  document.body.style.top = "";
+  document.body.style.width = "";
+
+  window.history.replaceState(null, "", "/");
+
+  Object.defineProperty(window, "scrollY", {
+    value: 0,
+    writable: true,
+    configurable: true,
+  });
+  window.scrollTo = mockScrollTo as unknown as typeof window.scrollTo;
+  Element.prototype.scrollIntoView = mockScrollIntoView;
+
+  Object.defineProperty(window, "matchMedia", {
+    writable: true,
+    configurable: true,
+    value: vi.fn().mockImplementation((query: string) => ({
+      matches: query === "(prefers-reduced-motion: reduce)",
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  });
+
+  vi.stubGlobal("IntersectionObserver", MockIntersectionObserver);
+});
+
+afterEach(() => {
+  document.body.style.position = "";
+  document.body.style.top = "";
+  document.body.style.width = "";
+  window.history.replaceState(null, "", "/");
+  vi.unstubAllGlobals();
+});
+
+describe("parseDrinkHash", () => {
+  it("resolves all 15 drinks by their slug", () => {
+    expect(drinks).toHaveLength(15);
+    for (const drink of drinks) {
+      const result = parseDrinkHash(`#drink-${drink.slug}`);
+      expect(result).toEqual({ status: "found", drink });
+    }
+  });
+
+  it("resolves drinks by slugified name as fallback", () => {
+    const elSazon = drinks.find((d) => d.slug === "el-sazon");
+    expect(elSazon).toBeDefined();
+    expect(parseDrinkHash(`#drink-${slugify(elSazon!.name)}`)).toEqual({
+      status: "found",
+      drink: elSazon,
+    });
+  });
+
+  it("returns not-found for unknown #drink- slugs and empty slugs", () => {
+    expect(parseDrinkHash("#drink-does-not-exist")).toEqual({
+      status: "not-found",
+      slug: "does-not-exist",
+    });
+    expect(parseDrinkHash("#drink-")).toEqual({
+      status: "not-found",
+      slug: "",
+    });
+  });
+
+  it("returns none for empty or non-drink section hashes", () => {
+    expect(parseDrinkHash("")).toEqual({ status: "none" });
+    expect(parseDrinkHash("#menu")).toEqual({ status: "none" });
+    expect(parseDrinkHash("#philosophy")).toEqual({ status: "none" });
+  });
+});
+
+describe("MenuSection portal, hash sync, history, and toast", () => {
+  it("renders DrinkModal in a document.body portal outside #menu on deep-link load", async () => {
+    window.history.replaceState(null, "", "/#drink-negroni-dorado");
+
+    render(
+      <DrinkNavigationProvider>
+        <MenuSection />
+      </DrinkNavigationProvider>
+    );
+
+    const dialog = await screen.findByRole("dialog", { name: "Negroni Dorado" });
+    const menuSection = document.getElementById("menu");
+
+    expect(dialog).toBeInTheDocument();
+    expect(menuSection).not.toBeNull();
+    // Dialog must be portaled into document.body, NOT nested inside #menu
+    expect(menuSection!.contains(dialog)).toBe(false);
+    expect(document.body.contains(dialog)).toBe(true);
+    // Scroll is locked while the valid modal is mounted
+    expect(document.body.style.position).toBe("fixed");
+  });
+
+  it("closes the modal, restores scroll lock, and clears #drink- hash", async () => {
+    Object.defineProperty(window, "scrollY", {
+      value: 420,
+      writable: true,
+      configurable: true,
+    });
+    window.history.replaceState(null, "", "/#drink-negroni-dorado");
+
+    render(
+      <DrinkNavigationProvider>
+        <MenuSection />
+      </DrinkNavigationProvider>
+    );
+
+    await screen.findByRole("dialog", { name: "Negroni Dorado" });
+    expect(document.body.style.position).toBe("fixed");
+
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    expect(window.location.hash).toBe("");
+    expect(document.body.style.position).toBe("");
+    expect(mockScrollTo).toHaveBeenCalledWith({
+      top: 420,
+      left: 0,
+      behavior: "instant",
+    });
+  });
+
+  it("syncs modal and active category when window.location.hash changes via hashchange", async () => {
+    render(
+      <DrinkNavigationProvider>
+        <MenuSection />
+      </DrinkNavigationProvider>
+    );
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    act(() => {
+      window.location.hash = "#drink-el-sazon";
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+
+    const dialog = await screen.findByRole("dialog", { name: "El Sazón" });
+    expect(dialog).toBeInTheDocument();
+
+    // Closing via hashchange to empty hash
+    act(() => {
+      window.history.replaceState(null, "", "/");
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+  });
+
+  it("uses pushState when opening from menu, replaceState on next/prev, and closes on popstate", async () => {
+    const pushStateSpy = vi.spyOn(window.history, "pushState");
+    const replaceStateSpy = vi.spyOn(window.history, "replaceState");
+
+    render(
+      <DrinkNavigationProvider>
+        <MenuSection />
+      </DrinkNavigationProvider>
+    );
+
+    // Click first drink in default "aperitivos" category (Sueño Clarificado)
+    fireEvent.click(screen.getByText("Sueño Clarificado"));
+
+    await screen.findByRole("dialog", { name: "Sueño Clarificado" });
+    expect(pushStateSpy).toHaveBeenCalledWith(null, "", "#drink-sueno-clarificado");
+
+    // Step to next drink inside modal -> replaceState
+    replaceStateSpy.mockClear();
+    fireEvent.keyDown(document, { key: "ArrowRight" });
+
+    await screen.findByRole("dialog", { name: "Chinola Eléctrica" });
+    expect(replaceStateSpy).toHaveBeenCalledWith(null, "", "#drink-chinola-electrica");
+
+    // Simulate browser Back button -> popstate with cleared hash closes modal
+    act(() => {
+      window.history.replaceState(null, "", "/");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    pushStateSpy.mockRestore();
+    replaceStateSpy.mockRestore();
+  });
+
+  it("handles invalid #drink-<slug> without locking scroll and renders an accessible toast", async () => {
+    window.history.replaceState(null, "", "/#drink-does-not-exist");
+
+    render(
+      <DrinkNavigationProvider>
+        <MenuSection />
+      </DrinkNavigationProvider>
+    );
+
+    const toast = await screen.findByRole("status");
+    expect(toast).toBeInTheDocument();
+    expect(toast).toHaveTextContent(/cocktail not found/i);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    // Scroll must remain unlocked
+    expect(document.body.style.position).toBe("");
+    // Invalid hash must be cleared
+    expect(window.location.hash).toBe("");
+
+    // Toast is portaled outside #menu
+    const menuSection = document.getElementById("menu");
+    expect(menuSection!.contains(toast)).toBe(false);
+
+    // Clicking "Browse the Menu" scrolls to #menu and dismisses the toast
+    fireEvent.click(screen.getByRole("button", { name: "Browse the Menu" }));
+    expect(mockScrollIntoView).toHaveBeenCalled();
+
+    await waitFor(() => {
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    });
+  });
+
+  it("opens the target drink modal visibly when triggered via openDrinkModal", async () => {
+    const ExternalTrigger = () => {
+      const { openDrinkModal } = useDrinkNavigation();
+      return (
+        <button type="button" onClick={() => openDrinkModal(5)}>
+          Open Negroni Dorado
+        </button>
+      );
+    };
+
+    render(
+      <DrinkNavigationProvider>
+        <ExternalTrigger />
+        <MenuSection />
+      </DrinkNavigationProvider>
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Open Negroni Dorado" }));
+
+    const dialog = await screen.findByRole("dialog", { name: "Negroni Dorado" });
+    expect(dialog).toBeInTheDocument();
+    expect(window.location.hash).toBe("#drink-negroni-dorado");
+  });
+});

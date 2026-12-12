@@ -94,7 +94,31 @@ export const SiteHeader = () => {
   }, [mobileOpen, closeMobileMenu]);
 
   useEffect(() => {
-    if (mobileOpen || !pendingScrollTargetRef.current) return;
+    if (!mobileOpen) return;
+    if (
+      typeof window === "undefined" ||
+      typeof window.matchMedia !== "function"
+    ) {
+      return;
+    }
+
+    const mediaQuery = window.matchMedia("(min-width: 1024px)");
+    const onMediaChange = (e: MediaQueryListEvent) => {
+      if (e.matches) {
+        closeMobileMenu(false);
+      }
+    };
+
+    mediaQuery.addEventListener("change", onMediaChange);
+    return () => mediaQuery.removeEventListener("change", onMediaChange);
+  }, [mobileOpen, closeMobileMenu]);
+
+  useEffect(() => {
+    if (mobileOpen) {
+      pendingScrollTargetRef.current = null;
+      return;
+    }
+    if (!pendingScrollTargetRef.current) return;
     const targetId = pendingScrollTargetRef.current;
     pendingScrollTargetRef.current = null;
 

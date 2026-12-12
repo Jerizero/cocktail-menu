@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useId } from "react";
 import { motion } from "framer-motion";
 import { drinks } from "@/data/drinks";
+import type { Category } from "@/data/types";
 import { CATEGORY_COLORS } from "@/lib/colors";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useIsMobile } from "@/hooks/useIsMobile";
@@ -11,6 +12,20 @@ interface Props {
   onSelectDrink?: (id: number) => void;
   selectedId?: number | null;
 }
+
+export const CATEGORY_LABELS: Record<Category, string> = {
+  aperitivos: "Aperitivos",
+  caracter: "Carácter",
+  fuertes: "Fuertes",
+  refrescantes: "Refrescantes",
+};
+
+const CATEGORY_ORDER: Category[] = [
+  "aperitivos",
+  "caracter",
+  "fuertes",
+  "refrescantes",
+];
 
 const SHORT_NAMES: Record<number, string> = {
   1: "Sueno",
@@ -32,6 +47,157 @@ const SHORT_NAMES: Record<number, string> = {
 
 const getShortName = (drink: (typeof drinks)[0]): string =>
   SHORT_NAMES[drink.id] ?? drink.name.split(" ")[0];
+
+// --- Distinct Category Marker Shapes (WCAG 1.4.1) ---
+
+interface MarkerShapeProps {
+  category: Category;
+  cx: number;
+  cy: number;
+  r: number;
+  fill?: string;
+  fillOpacity?: number;
+  stroke?: string;
+  strokeWidth?: number;
+  className?: string;
+}
+
+const CategoryShape = ({
+  category,
+  cx,
+  cy,
+  r,
+  fill,
+  fillOpacity,
+  stroke,
+  strokeWidth,
+  className,
+}: MarkerShapeProps) => {
+  switch (category) {
+    case "aperitivos":
+      return (
+        <circle
+          cx={cx}
+          cy={cy}
+          r={r}
+          fill={fill}
+          fillOpacity={fillOpacity}
+          stroke={stroke}
+          strokeWidth={strokeWidth}
+          className={className}
+          data-shape="circle"
+        />
+      );
+    case "caracter": {
+      const d = r * 1.18;
+      const points = `${cx},${cy - d} ${cx + d},${cy} ${cx},${cy + d} ${cx - d},${cy}`;
+      return (
+        <polygon
+          points={points}
+          fill={fill}
+          fillOpacity={fillOpacity}
+          stroke={stroke}
+          strokeWidth={strokeWidth}
+          className={className}
+          data-shape="diamond"
+        />
+      );
+    }
+    case "fuertes": {
+      const half = r * 0.88;
+      return (
+        <rect
+          x={cx - half}
+          y={cy - half}
+          width={half * 2}
+          height={half * 2}
+          rx={Math.max(2, half * 0.35)}
+          fill={fill}
+          fillOpacity={fillOpacity}
+          stroke={stroke}
+          strokeWidth={strokeWidth}
+          className={className}
+          data-shape="rounded-square"
+        />
+      );
+    }
+    case "refrescantes": {
+      const topY = cy - r * 1.15;
+      const botY = cy + r * 0.88;
+      const halfW = r * 1.1;
+      const points = `${cx},${topY} ${cx + halfW},${botY} ${cx - halfW},${botY}`;
+      return (
+        <polygon
+          points={points}
+          fill={fill}
+          fillOpacity={fillOpacity}
+          stroke={stroke}
+          strokeWidth={strokeWidth}
+          className={className}
+          data-shape="triangle"
+        />
+      );
+    }
+  }
+};
+
+const CategoryLegendSwatch = ({ category }: { category: Category }) => {
+  const color = CATEGORY_COLORS[category];
+  switch (category) {
+    case "aperitivos":
+      return (
+        <span
+          aria-hidden="true"
+          className="inline-block w-2.5 h-2.5 rounded-full shrink-0"
+          style={{ backgroundColor: color }}
+        />
+      );
+    case "caracter":
+      return (
+        <span
+          aria-hidden="true"
+          className="inline-block w-2.5 h-2.5 rotate-45 shrink-0"
+          style={{ backgroundColor: color }}
+        />
+      );
+    case "fuertes":
+      return (
+        <span
+          aria-hidden="true"
+          className="inline-block w-2.5 h-2.5 rounded-[2.5px] shrink-0"
+          style={{ backgroundColor: color }}
+        />
+      );
+    case "refrescantes":
+      return (
+        <span
+          aria-hidden="true"
+          className="inline-block w-3 h-2.5 shrink-0"
+          style={{
+            backgroundColor: color,
+            clipPath: "polygon(50% 0%, 100% 100%, 0% 100%)",
+          }}
+        />
+      );
+  }
+};
+
+const CategoryLegend = () => (
+  <div
+    className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 mb-4 px-4 py-2 rounded-full bg-[#FBF7F0]/80 border border-[#E6DCCB]"
+    aria-label="Drink category legend"
+  >
+    {CATEGORY_ORDER.map((category) => (
+      <div
+        key={category}
+        className="flex items-center gap-2 text-xs font-medium text-[#5C564E]"
+      >
+        <CategoryLegendSwatch category={category} />
+        <span>{CATEGORY_LABELS[category]}</span>
+      </div>
+    ))}
+  </div>
+);
 
 // Layout constants
 const MARGIN = { top: 50, right: 40, bottom: 50, left: 50 };
@@ -78,11 +244,11 @@ const computeLabelPlacements = (): LabelPlacement[] => {
 
     // Try right side first, then left
     const candidates: { anchor: "start" | "end"; ox: number; oy: number }[] = [
-      { anchor: "start", ox: pos.r + 4, oy: -4 },
-      { anchor: "end", ox: -(pos.r + 4), oy: -4 },
-      { anchor: "start", ox: pos.r + 4, oy: pos.r + 12 },
-      { anchor: "end", ox: -(pos.r + 4), oy: pos.r + 12 },
-      { anchor: "start", ox: pos.r + 4, oy: -(pos.r + 8) },
+      { anchor: "start", ox: pos.r + 6, oy: -4 },
+      { anchor: "end", ox: -(pos.r + 6), oy: -4 },
+      { anchor: "start", ox: pos.r + 6, oy: pos.r + 12 },
+      { anchor: "end", ox: -(pos.r + 6), oy: pos.r + 12 },
+      { anchor: "start", ox: pos.r + 6, oy: -(pos.r + 8) },
     ];
 
     let placed = false;
@@ -117,10 +283,10 @@ const computeLabelPlacements = (): LabelPlacement[] => {
     if (!placed) {
       placements.push({
         drinkId: drink.id,
-        x: pos.x + pos.r + 4,
+        x: pos.x + pos.r + 6,
         y: pos.y - 4,
         anchor: "start",
-        offsetX: pos.r + 4,
+        offsetX: pos.r + 6,
         offsetY: -4,
       });
     }
@@ -145,7 +311,7 @@ const Annotation = ({
   text: string;
   textAnchor?: "start" | "middle" | "end" | "inherit";
 }) => (
-  <g>
+  <g aria-hidden="true">
     <line
       x1={fromX}
       y1={fromY}
@@ -175,190 +341,209 @@ const Annotation = ({
 const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
   const shouldReduceMotion = useReducedMotion();
   const [hoveredId, setHoveredId] = useState<number | null>(null);
+  const [focusedId, setFocusedId] = useState<number | null>(null);
   const labelPlacements = useMemo(() => computeLabelPlacements(), []);
+  const captionId = useId();
 
   const centerX = PLOT_W / 2;
   const centerY = PLOT_H / 2;
 
   return (
-    <svg
-      viewBox={`0 0 ${FULL_W} ${FULL_H}`}
-      className="w-full max-w-[640px] overflow-visible"
-      role="group"
-      aria-label={`Scatter plot of ${drinks.length} cocktails. X axis: Sweet (left) to Dry (right). Y axis: Light (top) to Heavy (bottom). Dot size represents complexity.`}
-    >
-      <g transform={`translate(${MARGIN.left}, ${MARGIN.top})`}>
-        {/* Quadrant labels */}
-        <text x={PLOT_W * 0.15} y={24} textAnchor="middle" className="text-[11px]" fill="#D4A574" opacity={0.5}>
-          Sweet &amp; Light
-        </text>
-        <text x={PLOT_W * 0.85} y={24} textAnchor="middle" className="text-[11px]" fill="#D4A574" opacity={0.5}>
-          Dry &amp; Light
-        </text>
-        <text x={PLOT_W * 0.15} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="#D4A574" opacity={0.5}>
-          Sweet &amp; Heavy
-        </text>
-        <text x={PLOT_W * 0.85} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="#D4A574" opacity={0.5}>
-          Dry &amp; Heavy
-        </text>
+    <figure className="w-full max-w-[640px] flex flex-col items-center m-0">
+      <figcaption id={captionId} className="sr-only">
+        Scatter plot of {drinks.length} cocktails. X axis: Sweet (left) to Dry (right). Y axis: Light (top) to Heavy (bottom). Marker shape represents category and size represents complexity.
+      </figcaption>
 
-        {/* Axis lines through center */}
-        <line x1={0} y1={centerY} x2={PLOT_W} y2={centerY} stroke="#E7E5E4" strokeWidth={0.75} />
-        <line x1={centerX} y1={0} x2={centerX} y2={PLOT_H} stroke="#E7E5E4" strokeWidth={0.75} />
+      <CategoryLegend />
 
-        {/* Axis labels */}
-        <text x={0} y={centerY - 8} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310" opacity={0.7}>
-          Sweet
-        </text>
-        <text x={PLOT_W} y={centerY - 8} textAnchor="end" className="text-[10px] font-semibold" fill="#8C4310" opacity={0.7}>
-          Dry
-        </text>
-        <text x={centerX + 8} y={12} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310" opacity={0.7}>
-          Light
-        </text>
-        <text x={centerX + 8} y={PLOT_H - 4} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310" opacity={0.7}>
-          Heavy
-        </text>
+      <svg
+        viewBox={`0 0 ${FULL_W} ${FULL_H}`}
+        className="w-full max-w-[640px] overflow-visible"
+        role="group"
+        aria-labelledby={captionId}
+      >
+        <g transform={`translate(${MARGIN.left}, ${MARGIN.top})`}>
+          {/* Quadrant labels */}
+          <text aria-hidden="true" x={PLOT_W * 0.15} y={24} textAnchor="middle" className="text-[11px]" fill="#D4A574" opacity={0.5}>
+            Sweet &amp; Light
+          </text>
+          <text aria-hidden="true" x={PLOT_W * 0.85} y={24} textAnchor="middle" className="text-[11px]" fill="#D4A574" opacity={0.5}>
+            Dry &amp; Light
+          </text>
+          <text aria-hidden="true" x={PLOT_W * 0.15} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="#D4A574" opacity={0.5}>
+            Sweet &amp; Heavy
+          </text>
+          <text aria-hidden="true" x={PLOT_W * 0.85} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="#D4A574" opacity={0.5}>
+            Dry &amp; Heavy
+          </text>
 
-        {/* Dots */}
-        {drinks.map((drink, i) => {
-          const pos = getPosition(drink);
-          const color = CATEGORY_COLORS[drink.category];
-          const isHovered = hoveredId === drink.id;
-          const isSelected = selectedId === drink.id;
-          const hasSelection = selectedId != null;
-          // Dimming: if something is selected, unselected+unhovered dots dim to 0.3
-          const baseOpacity = hasSelection && !isSelected && !isHovered ? 0.3 : isHovered || isSelected ? 0.9 : 0.65;
+          {/* Axis lines through center */}
+          <line x1={0} y1={centerY} x2={PLOT_W} y2={centerY} stroke="#E7E5E4" strokeWidth={0.75} />
+          <line x1={centerX} y1={0} x2={centerX} y2={PLOT_H} stroke="#E7E5E4" strokeWidth={0.75} />
 
-          return (
-            <g
-              key={drink.id}
-              onMouseEnter={() => setHoveredId(drink.id)}
-              onMouseLeave={() => setHoveredId(null)}
-              onClick={() => onSelectDrink?.(drink.id)}
-              style={{ cursor: onSelectDrink ? "pointer" : "default" }}
-              className="focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2"
-              role="button"
-              tabIndex={0}
-              aria-pressed={isSelected}
-              aria-label={`${getShortName(drink)}: Sweet ${drink.dimensions.sweet}, Dry ${drink.dimensions.dry}, Bitter ${drink.dimensions.bitter}, Weight ${drink.dimensions.weight}, Complexity ${drink.dimensions.complexity}`}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onSelectDrink?.(drink.id);
-                }
-              }}
-            >
-              {/* Pulsing selection ring */}
-              {isSelected && !shouldReduceMotion && (
-                <motion.circle
-                  cx={pos.x}
-                  cy={pos.y}
-                  r={pos.r + 4}
-                  fill="none"
-                  stroke={color}
-                  strokeWidth={2}
-                  initial={{ opacity: 0.8, scale: 1 }}
-                  animate={{ opacity: [0.8, 0.3, 0.8], scale: [1, 1.15, 1] }}
-                  transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                />
-              )}
-              {isSelected && shouldReduceMotion && (
-                <circle
-                  cx={pos.x}
-                  cy={pos.y}
-                  r={pos.r + 4}
-                  fill="none"
-                  stroke={color}
-                  strokeWidth={2}
-                  opacity={0.8}
-                />
-              )}
-              <motion.circle
-                cx={pos.x}
-                cy={pos.y}
-                r={pos.r}
-                fill={color}
-                fillOpacity={baseOpacity}
-                stroke={isSelected ? "#6E3A12" : isHovered ? "#6E3A12" : color}
-                strokeWidth={isSelected || isHovered ? 2 : 1}
-                initial={
-                  shouldReduceMotion
-                    ? {}
-                    : { r: 0, fillOpacity: 0 }
-                }
-                animate={{
-                  r: pos.r,
-                  fillOpacity: baseOpacity,
+          {/* Axis labels */}
+          <text aria-hidden="true" x={0} y={centerY - 8} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310" opacity={0.7}>
+            Sweet
+          </text>
+          <text aria-hidden="true" x={PLOT_W} y={centerY - 8} textAnchor="end" className="text-[10px] font-semibold" fill="#8C4310" opacity={0.7}>
+            Dry
+          </text>
+          <text aria-hidden="true" x={centerX + 8} y={12} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310" opacity={0.7}>
+            Light
+          </text>
+          <text aria-hidden="true" x={centerX + 8} y={PLOT_H - 4} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310" opacity={0.7}>
+            Heavy
+          </text>
+
+          {/* Interactive category-shaped markers */}
+          {drinks.map((drink, i) => {
+            const pos = getPosition(drink);
+            const color = CATEGORY_COLORS[drink.category];
+            const categoryLabel = CATEGORY_LABELS[drink.category];
+            const isHovered = hoveredId === drink.id;
+            const isFocused = focusedId === drink.id;
+            const isSelected = selectedId === drink.id;
+            const hasSelection = selectedId != null;
+            // Dimming: if something is selected, unselected+unhovered dots dim to 0.3
+            const baseOpacity = hasSelection && !isSelected && !isHovered && !isFocused ? 0.3 : isHovered || isSelected || isFocused ? 0.92 : 0.72;
+
+            return (
+              <g
+                key={drink.id}
+                onMouseEnter={() => setHoveredId(drink.id)}
+                onMouseLeave={() => setHoveredId(null)}
+                onFocus={() => setFocusedId(drink.id)}
+                onBlur={() => setFocusedId((prev) => (prev === drink.id ? null : prev))}
+                onClick={() => onSelectDrink?.(drink.id)}
+                style={{ cursor: onSelectDrink ? "pointer" : "default" }}
+                className="focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#92400E] focus-visible:outline-offset-2"
+                role="button"
+                tabIndex={0}
+                aria-pressed={isSelected}
+                aria-label={`${getShortName(drink)}: ${categoryLabel}, Sweet ${drink.dimensions.sweet}, Dry ${drink.dimensions.dry}, Bitter ${drink.dimensions.bitter}, Weight ${drink.dimensions.weight}, Complexity ${drink.dimensions.complexity}`}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onSelectDrink?.(drink.id);
+                  }
                 }}
-                transition={{
-                  duration: shouldReduceMotion ? 0 : 0.5,
-                  delay: shouldReduceMotion ? 0 : i * 0.04,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-              />
-            </g>
-          );
-        })}
+              >
+                {/* Selection / keyboard focus ring matching marker shape */}
+                {(isSelected || isFocused) && (
+                  <motion.g
+                    style={{ transformOrigin: `${pos.x}px ${pos.y}px` }}
+                    initial={shouldReduceMotion || !isSelected ? { opacity: 0.9, scale: 1 } : { opacity: 0.85, scale: 1 }}
+                    animate={
+                      isSelected && !shouldReduceMotion
+                        ? { opacity: [0.9, 0.45, 0.9], scale: [1, 1.1, 1] }
+                        : { opacity: 0.95, scale: 1 }
+                    }
+                    transition={
+                      isSelected && !shouldReduceMotion
+                        ? { duration: 2, repeat: Infinity, ease: "easeInOut" }
+                        : { duration: 0 }
+                    }
+                  >
+                    <CategoryShape
+                      category={drink.category}
+                      cx={pos.x}
+                      cy={pos.y}
+                      r={pos.r + 4.5}
+                      fill="none"
+                      stroke={isFocused || isSelected ? "#92400E" : color}
+                      strokeWidth={2}
+                    />
+                  </motion.g>
+                )}
 
-        {/* Direct labels */}
-        {drinks.map((drink) => {
-          const placement = labelPlacements.find((p) => p.drinkId === drink.id);
-          if (!placement) return null;
+                <motion.g
+                  style={{ transformOrigin: `${pos.x}px ${pos.y}px` }}
+                  initial={shouldReduceMotion ? false : { scale: 0, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{
+                    duration: shouldReduceMotion ? 0 : 0.45,
+                    delay: shouldReduceMotion ? 0 : i * 0.035,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                >
+                  <CategoryShape
+                    category={drink.category}
+                    cx={pos.x}
+                    cy={pos.y}
+                    r={pos.r}
+                    fill={color}
+                    fillOpacity={baseOpacity}
+                    stroke={isSelected || isHovered || isFocused ? "#6E3A12" : color}
+                    strokeWidth={isSelected || isHovered || isFocused ? 2 : 1}
+                  />
+                </motion.g>
+              </g>
+            );
+          })}
 
-          return (
-            <text
-              key={`label-${drink.id}`}
-              x={placement.x}
-              y={placement.y}
-              textAnchor={placement.anchor}
-              dominantBaseline="middle"
-              className="text-[11px] font-medium pointer-events-none"
-              fill={hoveredId === drink.id ? "#6E3A12" : "#8C4310"}
-              opacity={hoveredId === drink.id ? 1 : 0.85}
-            >
-              {getShortName(drink)}
-            </text>
-          );
-        })}
+          {/* Direct labels */}
+          {drinks.map((drink) => {
+            const placement = labelPlacements.find((p) => p.drinkId === drink.id);
+            if (!placement) return null;
+            const isEmphasized = hoveredId === drink.id || selectedId === drink.id || focusedId === drink.id;
 
-        {/* Annotation callouts */}
-        {(() => {
-          const cafecito = drinks.find((d) => d.id === ANNOTATION_CAFECITO_ID);
-          const chinola = drinks.find((d) => d.id === ANNOTATION_CHINOLA_ID);
-          if (!cafecito || !chinola) return null;
+            return (
+              <text
+                key={`label-${drink.id}`}
+                aria-hidden="true"
+                x={placement.x}
+                y={placement.y}
+                textAnchor={placement.anchor}
+                dominantBaseline="middle"
+                className={`text-[11px] pointer-events-none ${isEmphasized ? "font-semibold" : "font-medium"}`}
+                fill={isEmphasized ? "#5C564E" : "#8C4310"}
+                opacity={isEmphasized ? 1 : 0.85}
+              >
+                {getShortName(drink)}
+              </text>
+            );
+          })}
 
-          const cafPos = getPosition(cafecito);
-          const chiPos = getPosition(chinola);
+          {/* Annotation callouts */}
+          {(() => {
+            const cafecito = drinks.find((d) => d.id === ANNOTATION_CAFECITO_ID);
+            const chinola = drinks.find((d) => d.id === ANNOTATION_CHINOLA_ID);
+            if (!cafecito || !chinola) return null;
 
-          return (
-            <>
-              <Annotation
-                fromX={cafPos.x + 40}
-                fromY={cafPos.y - 40}
-                toX={cafPos.x + cafPos.r + 2}
-                toY={cafPos.y - cafPos.r - 2}
-                text="Highest complexity: 9/10"
-              />
-              <Annotation
-                fromX={chiPos.x + 40}
-                fromY={chiPos.y - 35}
-                toX={chiPos.x + chiPos.r + 2}
-                toY={chiPos.y - chiPos.r - 2}
-                text="Lightest & most refreshing"
-              />
-            </>
-          );
-        })()}
-      </g>
-    </svg>
+            const cafPos = getPosition(cafecito);
+            const chiPos = getPosition(chinola);
+
+            return (
+              <>
+                <Annotation
+                  fromX={cafPos.x + 40}
+                  fromY={cafPos.y - 40}
+                  toX={cafPos.x + cafPos.r + 2}
+                  toY={cafPos.y - cafPos.r - 2}
+                  text="Highest complexity: 9/10"
+                />
+                <Annotation
+                  fromX={chiPos.x + 40}
+                  fromY={chiPos.y - 35}
+                  toX={chiPos.x + chiPos.r + 2}
+                  toY={chiPos.y - chiPos.r - 2}
+                  text="Lightest & most refreshing"
+                />
+              </>
+            );
+          })()}
+        </g>
+      </svg>
+    </figure>
   );
 };
 
-// --- Mobile Scatter (numbered dots + legend) ---
+// --- Mobile Scatter (numbered shaped markers + category legend + drink key) ---
 
 const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
   const shouldReduceMotion = useReducedMotion();
+  const [focusedId, setFocusedId] = useState<number | null>(null);
+  const captionId = useId();
   const isInteractive = Boolean(onSelectDrink);
   const MOBILE_W = 360;
   const MOBILE_H = 320;
@@ -370,7 +555,7 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
     const { sweet, dry, weight, complexity } = drink.dimensions;
     const x = ((dry - sweet + 10) / 20) * M_PLOT_W;
     const y = (weight / 10) * M_PLOT_H;
-    const r = 6 + (complexity / 10) * 8;
+    const r = 6.5 + (complexity / 10) * 7.5;
     return { x, y, r };
   };
 
@@ -378,12 +563,18 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
   const centerY = M_PLOT_H / 2;
 
   return (
-    <div>
+    <figure className="w-full m-0">
+      <figcaption id={captionId} className="sr-only">
+        Scatter plot of {drinks.length} cocktails. X axis: Sweet to Dry. Y axis: Light to Heavy. Marker shape represents category and size represents complexity.
+      </figcaption>
+
+      <CategoryLegend />
+
       <svg
         viewBox={`0 0 ${MOBILE_W} ${MOBILE_H}`}
         className="w-full max-w-[360px] mx-auto overflow-visible"
         role="group"
-        aria-label={`Scatter plot of ${drinks.length} cocktails. X: Sweet to Dry. Y: Light to Heavy.`}
+        aria-labelledby={captionId}
       >
         <g transform={`translate(${M_MARGIN.left}, ${M_MARGIN.top})`}>
           {/* Axis lines */}
@@ -391,29 +582,33 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
           <line x1={centerX} y1={0} x2={centerX} y2={M_PLOT_H} stroke="#E7E5E4" strokeWidth={0.75} />
 
           {/* Axis labels */}
-          <text x={0} y={-8} className="text-[9px] font-semibold" fill="#8C4310" opacity={0.6}>Sweet</text>
-          <text x={M_PLOT_W} y={-8} textAnchor="end" className="text-[9px] font-semibold" fill="#8C4310" opacity={0.6}>Dry</text>
-          <text x={centerX + 4} y={8} className="text-[9px] font-semibold" fill="#8C4310" opacity={0.6}>Light</text>
-          <text x={centerX + 4} y={M_PLOT_H - 2} className="text-[9px] font-semibold" fill="#8C4310" opacity={0.6}>Heavy</text>
+          <text aria-hidden="true" x={0} y={-8} className="text-[9px] font-semibold" fill="#8C4310" opacity={0.6}>Sweet</text>
+          <text aria-hidden="true" x={M_PLOT_W} y={-8} textAnchor="end" className="text-[9px] font-semibold" fill="#8C4310" opacity={0.6}>Dry</text>
+          <text aria-hidden="true" x={centerX + 4} y={8} className="text-[9px] font-semibold" fill="#8C4310" opacity={0.6}>Light</text>
+          <text aria-hidden="true" x={centerX + 4} y={M_PLOT_H - 2} className="text-[9px] font-semibold" fill="#8C4310" opacity={0.6}>Heavy</text>
 
-          {/* Numbered dots */}
+          {/* Numbered, keyboard-accessible shaped markers */}
           {drinks.map((drink, i) => {
             const pos = getMobilePos(drink);
             const color = CATEGORY_COLORS[drink.category];
+            const categoryLabel = CATEGORY_LABELS[drink.category];
             const isSelected = selectedId === drink.id;
+            const isFocused = focusedId === drink.id;
             const hasSelection = selectedId != null;
-            const dotOpacity = hasSelection && !isSelected ? 0.3 : isSelected ? 0.9 : 0.65;
+            const dotOpacity = hasSelection && !isSelected && !isFocused ? 0.3 : isSelected || isFocused ? 0.92 : 0.72;
 
             return (
               <g
                 key={drink.id}
                 onClick={isInteractive ? () => onSelectDrink?.(drink.id) : undefined}
+                onFocus={isInteractive ? () => setFocusedId(drink.id) : undefined}
+                onBlur={isInteractive ? () => setFocusedId((prev) => (prev === drink.id ? null : prev)) : undefined}
                 style={{ cursor: isInteractive ? "pointer" : "default" }}
-                className={isInteractive ? "focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2" : undefined}
+                className={isInteractive ? "focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#92400E] focus-visible:outline-offset-2" : undefined}
                 role={isInteractive ? "button" : undefined}
                 tabIndex={isInteractive ? 0 : undefined}
                 aria-pressed={isInteractive ? isSelected : undefined}
-                aria-label={isInteractive ? `${getShortName(drink)}: Sweet ${drink.dimensions.sweet}, Dry ${drink.dimensions.dry}, Bitter ${drink.dimensions.bitter}, Weight ${drink.dimensions.weight}, Complexity ${drink.dimensions.complexity}` : undefined}
+                aria-label={isInteractive ? `${getShortName(drink)}: ${categoryLabel}, Sweet ${drink.dimensions.sweet}, Dry ${drink.dimensions.dry}, Bitter ${drink.dimensions.bitter}, Weight ${drink.dimensions.weight}, Complexity ${drink.dimensions.complexity}` : undefined}
                 onKeyDown={isInteractive ? (e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
@@ -428,25 +623,45 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
                   r={pos.r + 8}
                   fill="transparent"
                 />
-                <motion.circle
-                  cx={pos.x}
-                  cy={pos.y}
-                  r={pos.r}
-                  fill={color}
-                  fillOpacity={dotOpacity}
-                  stroke={isSelected ? "#6E3A12" : color}
-                  strokeWidth={isSelected ? 2 : 1}
-                  initial={shouldReduceMotion ? {} : { r: 0 }}
-                  animate={{ r: pos.r, fillOpacity: dotOpacity }}
+
+                {(isSelected || isFocused) && (
+                  <CategoryShape
+                    category={drink.category}
+                    cx={pos.x}
+                    cy={pos.y}
+                    r={pos.r + 3.5}
+                    fill="none"
+                    stroke="#92400E"
+                    strokeWidth={2}
+                  />
+                )}
+
+                <motion.g
+                  style={{ transformOrigin: `${pos.x}px ${pos.y}px` }}
+                  initial={shouldReduceMotion ? false : { scale: 0 }}
+                  animate={{ scale: 1 }}
                   transition={{
                     duration: shouldReduceMotion ? 0 : 0.4,
                     delay: shouldReduceMotion ? 0 : i * 0.03,
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                />
+                >
+                  <CategoryShape
+                    category={drink.category}
+                    cx={pos.x}
+                    cy={pos.y}
+                    r={pos.r}
+                    fill={color}
+                    fillOpacity={dotOpacity}
+                    stroke={isSelected || isFocused ? "#6E3A12" : color}
+                    strokeWidth={isSelected || isFocused ? 2 : 1}
+                  />
+                </motion.g>
+
                 <text
+                  aria-hidden="true"
                   x={pos.x}
-                  y={pos.y}
+                  y={drink.category === "refrescantes" ? pos.y + 1.5 : pos.y}
                   textAnchor="middle"
                   dominantBaseline="central"
                   className="text-[9px] font-bold pointer-events-none"
@@ -460,34 +675,51 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
         </g>
       </svg>
 
-      {/* Legend / key */}
+      {/* Drink legend / key */}
       <div className="mt-3 grid grid-cols-2 gap-x-2 gap-y-1.5 px-2">
-        {drinks.map((drink, i) => (
-          <button
-            key={drink.id}
-            type="button"
-            aria-pressed={selectedId === drink.id}
-            onClick={() => onSelectDrink?.(drink.id)}
-            className={`touch-target flex items-center gap-1.5 min-w-0 w-full text-left py-2 px-2 rounded-md cursor-pointer interactive-focus interactive-press ${
-              selectedId === drink.id ? "bg-amber/10" : "hover:bg-amber-50"
-            }`}
-          >
-            <span
-              className="w-4 h-4 rounded-full text-[9px] font-bold flex items-center justify-center shrink-0"
-              style={{
-                backgroundColor: CATEGORY_COLORS[drink.category],
-                color: "#FFFBEB",
-              }}
+        {drinks.map((drink, i) => {
+          const isSelected = selectedId === drink.id;
+          const categoryLabel = CATEGORY_LABELS[drink.category];
+          const shortName = getShortName(drink);
+          return (
+            <button
+              key={drink.id}
+              type="button"
+              aria-pressed={isSelected}
+              aria-label={`${i + 1} ${shortName}, ${categoryLabel}`}
+              onClick={() => onSelectDrink?.(drink.id)}
+              className={`touch-target flex items-center gap-1.5 min-w-0 w-full text-left py-2 px-2 rounded-md cursor-pointer interactive-focus interactive-press ${
+                isSelected ? "bg-amber/10 font-semibold" : "hover:bg-amber-50"
+              }`}
             >
-              {i + 1}
-            </span>
-            <span className="text-[11px] text-amber-900 truncate">
-              {getShortName(drink)}
-            </span>
-          </button>
-        ))}
+              <span className="relative w-5 h-5 flex items-center justify-center shrink-0">
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" className="absolute inset-0 m-auto">
+                  <CategoryShape
+                    category={drink.category}
+                    cx={9}
+                    cy={9}
+                    r={7.5}
+                    fill={CATEGORY_COLORS[drink.category]}
+                  />
+                </svg>
+                <span
+                  className="relative z-10 text-[9px] font-bold tabular-nums leading-none"
+                  style={{
+                    color: "#FFFBEB",
+                    marginTop: drink.category === "refrescantes" ? "2px" : "0px",
+                  }}
+                >
+                  {i + 1}
+                </span>
+              </span>
+              <span className="text-[11px] text-amber-900 truncate">
+                {shortName}
+              </span>
+            </button>
+          );
+        })}
       </div>
-    </div>
+    </figure>
   );
 };
 

@@ -16,10 +16,10 @@ export const NAV_ITEMS = [
   { id: "rnd", label: "R&D Lab" },
 ] as const;
 
-const SECTION_IDS = NAV_ITEMS.map((item) => item.id);
+const NAV_ITEM_IDS = NAV_ITEMS.map((item) => item.id);
 
 export const SiteHeader = () => {
-  const activeSection = useScrollSpy(SECTION_IDS);
+  const activeSection = useScrollSpy(NAV_ITEM_IDS);
   const [mobileOpen, setMobileOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
 

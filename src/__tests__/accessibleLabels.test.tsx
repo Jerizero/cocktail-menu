@@ -157,8 +157,8 @@ describe("DesktopHeatmap accessible labels", () => {
   it("generates unique desc IDs when multiple heatmaps are mounted", () => {
     render(
       <>
-        <DimensionalHeatmap />
-        <DimensionalHeatmap />
+        <DimensionalHeatmap onSelectDrink={vi.fn()} />
+        <DimensionalHeatmap onSelectDrink={vi.fn()} />
       </>
     );
 

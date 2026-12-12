@@ -5,6 +5,8 @@ import { motion } from "framer-motion";
 import type { Drink } from "@/data/types";
 import { StatusBadge } from "./StatusBadge";
 import { DrinkIllustration } from "./DrinkIllustration";
+import { Subheading } from "./Subheading";
+import { surfaceCardClasses } from "./SurfaceCard";
 import { SPIRIT_COLORS, CATEGORY_COLORS } from "@/lib/colors";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
@@ -61,7 +63,7 @@ export const DrinkCard = ({ drink, index, onClick }: Props) => {
       }}
       whileHover={shouldReduceMotion ? undefined : { y: -4 }}
       whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
-      className="group text-left w-full bg-white/60 border border-border/50 rounded-lg overflow-hidden transition-shadow duration-300 hover:shadow-lg hover:shadow-amber/5 hover:border-amber/30 cursor-pointer interactive-focus"
+      className={surfaceCardClasses({ padding: "none", className: "group text-left w-full overflow-hidden transition-shadow duration-300 hover:shadow-lg hover:shadow-amber/5 hover:border-amber/30 cursor-pointer interactive-focus" })}
       aria-label={`${drink.name} — ${drink.subtitle}. ${drink.visual.garnish}`}
     >
       {/* Illustration area with drink-color wash */}
@@ -89,24 +91,22 @@ export const DrinkCard = ({ drink, index, onClick }: Props) => {
           )}
         </div>
 
-        <h3 className="font-serif text-lg text-text-primary mb-0.5 group-hover:text-amber transition-colors duration-200">
-          {drink.name}
-        </h3>
+        <Subheading tier="card" className="mb-0.5 group-hover:text-amber transition-colors duration-200">{drink.name}</Subheading>
         <p className="text-sm text-text-muted mb-1.5">{drink.subtitle}</p>
 
         {/* Ingredients */}
         <div className="mb-3 space-y-0.5">
           <p className="text-xs text-text-primary font-medium truncate">{stripParentheticals(drink.base)}</p>
           {drink.modifiers.slice(0, 3).map((mod) => (
-            <p key={mod} className="text-[11px] text-text-muted truncate">{stripParentheticals(mod)}</p>
+            <p key={mod} className="text-caption text-text-muted truncate">{stripParentheticals(mod)}</p>
           ))}
           {drink.modifiers.length > 3 && (
-            <p className="text-[10px] text-text-muted">+{drink.modifiers.length - 3} more</p>
+            <p className="text-caption text-text-muted">+{drink.modifiers.length - 3} more</p>
           )}
         </div>
 
         {/* Top 2 dimension bars */}
-        <div className="space-y-1.5">
+        <div className="border-t border-border/50 pt-3 space-y-1.5">
           {topDimensions.map(([key, value]) => (
             <div key={key} className="flex items-center gap-2">
               <div className="flex-1 h-1.5 rounded-full bg-cream-dark overflow-hidden">
@@ -119,7 +119,7 @@ export const DrinkCard = ({ drink, index, onClick }: Props) => {
                   }}
                 />
               </div>
-              <span className="text-[10px] text-text-muted w-[62px] text-right tabular-nums">
+              <span className="text-caption text-text-muted w-[80px] shrink-0 text-right tabular-nums">
                 {value} {DIMENSION_LABELS[key]}
               </span>
             </div>

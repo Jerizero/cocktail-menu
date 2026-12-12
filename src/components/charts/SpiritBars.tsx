@@ -316,7 +316,7 @@ export const SpiritBars = ({
               key={arc.spirit}
               type="button"
               aria-pressed={isHighlighted}
-              className={`touch-target flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-md text-[11px] font-medium cursor-pointer interactive-focus interactive-press ${
+              className={`touch-target flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-md text-caption font-medium cursor-pointer interactive-focus interactive-press ${
                 isHighlighted ? "bg-amber/10" : "hover:bg-cream-dark/80"
               }`}
               style={{
@@ -335,7 +335,7 @@ export const SpiritBars = ({
                 }}
               />
               {SPIRIT_LABELS[arc.spirit]}
-              <span className="tabular-nums text-[10px] opacity-70">
+              <span className="tabular-nums text-caption opacity-70">
                 {arc.count}
               </span>
             </button>

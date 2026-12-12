@@ -84,9 +84,10 @@ export const MenuSection = () => {
   }, []);
 
   return (
-    <SectionWrapper id="menu" variant="wide">
+    <SectionWrapper id="menu" variant="wide" padding="standard">
       <SectionHeading
-        title={`The ${drinks.length}-Drink Menu`}
+        eyebrow={`The ${drinks.length}-Drink Menu`}
+        title="Signature Cocktails"
         subtitle="Dominican food culture distilled into liquid form"
       />
 

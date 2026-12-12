@@ -1,11 +1,15 @@
+import { Eyebrow } from "./Eyebrow";
+
 interface SectionHeadingProps {
   title: string;
   subtitle?: string;
+  eyebrow?: string;
 }
 
-export const SectionHeading = ({ title, subtitle }: SectionHeadingProps) => (
+export const SectionHeading = ({ title, subtitle, eyebrow }: SectionHeadingProps) => (
   <div className="mb-10">
-    <h2 className="font-serif text-3xl md:text-4xl text-text-primary tracking-tight leading-tight">
+    {eyebrow && <Eyebrow as="p" className="text-amber mb-2">{eyebrow}</Eyebrow>}
+    <h2 className="font-serif text-section-title text-text-primary tracking-tight leading-tight">
       {title}
     </h2>
     {subtitle && (

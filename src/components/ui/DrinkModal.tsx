@@ -6,6 +6,8 @@ import type { Drink } from "@/data/types";
 import { DrinkRadar } from "@/components/charts/DrinkRadar";
 import { DrinkIllustration } from "./DrinkIllustration";
 import { StatusBadge } from "./StatusBadge";
+import { Eyebrow } from "./Eyebrow";
+import { SurfaceCard } from "./SurfaceCard";
 import { SPIRIT_COLORS, CATEGORY_COLORS } from "@/lib/colors";
 import { useScrollLock } from "@/hooks/useScrollLock";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -184,7 +186,7 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
           animate="center"
           exit={shouldReduceMotion ? {} : "exit"}
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-20 bg-cream border border-border/30 rounded-2xl max-w-3xl w-full mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto shadow-2xl pb-[env(safe-area-inset-bottom)]"
+          className="relative z-20 bg-cream border border-border/30 rounded-modal max-w-3xl w-full mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto shadow-2xl pb-[env(safe-area-inset-bottom)]"
           style={{ touchAction: "pan-y" }}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
@@ -232,7 +234,7 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
                   </span>
                 )}
               </div>
-              <h2 className="font-serif text-3xl md:text-4xl text-text-primary mb-2 leading-tight">
+              <h2 className="font-serif text-section-title text-text-primary mb-2 leading-tight">
                 {drink.name}
               </h2>
               <p className="text-text-muted text-lg">{drink.subtitle}</p>
@@ -265,18 +267,14 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
               <div className="space-y-6">
                 {/* Base */}
                 <div>
-                  <h4 className="text-xs font-semibold text-text-muted uppercase tracking-[0.15em] mb-2">
-                    Base
-                  </h4>
+                  <Eyebrow as="h3" className="mb-2">Base</Eyebrow>
                   <p className="text-text-primary font-medium">{drink.base}</p>
                 </div>
 
                 {/* Ingredients */}
                 {drink.ingredients && drink.ingredients.length > 0 && (
                   <div>
-                    <h4 className="text-xs font-semibold text-text-muted uppercase tracking-[0.15em] mb-2">
-                      Ingredients
-                    </h4>
+                    <Eyebrow as="h3" className="mb-2">Ingredients</Eyebrow>
                     <ul className="space-y-1">
                       {drink.ingredients.map((ing) => (
                         <li key={ing} className="text-sm text-text-secondary flex items-start gap-2">
@@ -290,9 +288,7 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
 
                 {/* Modifiers */}
                 <div>
-                  <h4 className="text-xs font-semibold text-text-muted uppercase tracking-[0.15em] mb-2">
-                    Modifiers
-                  </h4>
+                  <Eyebrow as="h3" className="mb-2">Modifiers</Eyebrow>
                   <ul className="space-y-1">
                     {drink.modifiers.map((m) => (
                       <li key={m} className="text-sm text-text-secondary flex items-start gap-2">
@@ -305,21 +301,17 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
 
                 {/* Technique */}
                 <div>
-                  <h4 className="text-xs font-semibold text-text-muted uppercase tracking-[0.15em] mb-2">
-                    Technique
-                  </h4>
+                  <Eyebrow as="h3" className="mb-2">Technique</Eyebrow>
                   <p className="text-sm text-text-primary leading-relaxed">{drink.technique}</p>
                 </div>
 
                 {drink.batchSpecs && (
-                  <div className="bg-cream-dark/60 rounded-lg p-4">
-                    <h4 className="text-xs font-semibold text-text-muted uppercase tracking-[0.15em] mb-2">
-                      Batch Specs
-                    </h4>
+                  <SurfaceCard tone="cream" padding="compact" className="bg-cream-dark/60 border-border/30 p-4">
+                    <Eyebrow as="h3" className="mb-2">Batch Specs</Eyebrow>
                     <p className="text-xs text-text-secondary leading-relaxed font-mono">
                       {drink.batchSpecs}
                     </p>
-                  </div>
+                  </SurfaceCard>
                 )}
               </div>
 
@@ -336,9 +328,7 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
             {/* Instructions */}
             {drink.instructions && drink.instructions.length > 0 && (
               <div className="border-t border-border/50 pt-6">
-                <h4 className="text-xs font-semibold text-text-muted uppercase tracking-[0.15em] mb-3">
-                  Instructions
-                </h4>
+                <Eyebrow as="h3" className="mb-3">Instructions</Eyebrow>
                 <ol className="space-y-2.5">
                   {drink.instructions.map((step, i) => (
                     <li
@@ -361,9 +351,7 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
             {/* Notes */}
             {drink.notes.length > 0 && (
               <div className="border-t border-border/50 pt-6">
-                <h4 className="text-xs font-semibold text-text-muted uppercase tracking-[0.15em] mb-3">
-                  Notes
-                </h4>
+                <Eyebrow as="h3" className="mb-3">Notes</Eyebrow>
                 <ul className="space-y-2">
                   {drink.notes.map((note, i) => (
                     <li
@@ -380,40 +368,34 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
             {/* Status cards */}
             <div className="flex flex-col sm:flex-row gap-4">
               {drink.testedNotes && (
-                <div className="flex-1 bg-forest/5 border border-forest/20 rounded-xl p-5">
-                  <h4 className="text-xs font-semibold text-forest uppercase tracking-[0.15em] mb-2">
-                    Tasting Notes
-                  </h4>
+                <SurfaceCard tone="forest" padding="default" className="flex-1">
+                  <Eyebrow as="h3" className="text-forest mb-2">Tasting Notes</Eyebrow>
                   <p className="text-sm text-text-secondary leading-relaxed">{drink.testedNotes}</p>
-                </div>
+                </SurfaceCard>
               )}
 
               {drink.openQuestions && (
-                <div className="flex-1 bg-amber/5 border border-amber/20 rounded-xl p-5">
-                  <h4 className="text-xs font-semibold text-amber uppercase tracking-[0.15em] mb-2">
-                    Open Questions
-                  </h4>
+                <SurfaceCard tone="amber" padding="default" className="flex-1">
+                  <Eyebrow as="h3" className="text-amber mb-2">Open Questions</Eyebrow>
                   <p className="text-sm text-text-secondary leading-relaxed">
                     {drink.openQuestions}
                   </p>
-                </div>
+                </SurfaceCard>
               )}
             </div>
 
             {drink.regionNote && (
-              <div className="bg-cream-dark rounded-xl p-5 border border-border/30">
-                <h4 className="text-xs font-semibold text-text-muted uppercase tracking-[0.15em] mb-2">
-                  Regional Connection
-                </h4>
+              <SurfaceCard tone="cream" padding="default" className="border-border/30">
+                <Eyebrow as="h3" className="mb-2">Regional Connection</Eyebrow>
                 <p className="text-sm text-text-secondary leading-relaxed">{drink.regionNote}</p>
-              </div>
+              </SurfaceCard>
             )}
 
             {/* Navigation hint */}
             {(hasPrev || hasNext) && (
               <>
                 <p className="hidden md:block text-center text-text-muted text-xs pt-2">
-                  Use <kbd className="px-1.5 py-0.5 bg-cream-dark rounded text-[10px] font-mono">←</kbd> <kbd className="px-1.5 py-0.5 bg-cream-dark rounded text-[10px] font-mono">→</kbd> to browse drinks
+                  Use <kbd className="px-1.5 py-0.5 bg-cream-dark rounded text-caption font-mono">←</kbd> <kbd className="px-1.5 py-0.5 bg-cream-dark rounded text-caption font-mono">→</kbd> to browse drinks
                 </p>
                 <p className="block md:hidden text-center text-text-muted text-xs pt-2">
                   Swipe to browse

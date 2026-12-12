@@ -44,7 +44,7 @@ export const HeroSection = () => {
           initial={shouldReduceMotion ? {} : { opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="font-serif text-5xl sm:text-6xl md:text-7xl lg:text-8xl text-text-primary leading-tight"
+          className="font-serif text-display text-text-primary leading-tight"
         >
           <span className="text-amber">El Campo</span>
         </motion.h1>
@@ -57,7 +57,7 @@ export const HeroSection = () => {
             delay: 0.2,
             ease: [0.22, 1, 0.36, 1],
           }}
-          className="font-serif text-2xl sm:text-3xl text-text-secondary/80 tracking-tight"
+          className="font-serif text-subheading text-text-secondary/80 tracking-tight"
         >
           A Dominican Cocktail Bar Concept
         </motion.p>

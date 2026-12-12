@@ -3,6 +3,9 @@
 import { motion } from "framer-motion";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Subheading } from "@/components/ui/Subheading";
+import { Eyebrow } from "@/components/ui/Eyebrow";
+import { surfaceCardClasses } from "@/components/ui/SurfaceCard";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { sideProjects } from "@/data/side-projects";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -23,13 +26,11 @@ export const SideProjectsSection = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-50px" }}
               transition={{ duration: 0.4, delay: i * 0.1 }}
-              className="bg-cream-dark border border-border rounded-2xl p-6 md:p-8 flex flex-col"
+              className={surfaceCardClasses({ tone: "cream", padding: "spacious", className: "md:p-8 flex flex-col" })}
             >
               <div className="flex items-start justify-between gap-3 mb-4">
                 <div>
-                  <h3 className="font-serif text-xl text-text-primary">
-                    {project.name}
-                  </h3>
+                  <Subheading tier="card">{project.name}</Subheading>
                   <p className="text-text-muted text-sm mt-0.5">
                     {project.subtitle}
                   </p>
@@ -45,9 +46,7 @@ export const SideProjectsSection = () => {
 
               {project.specs && project.specs.length > 0 && (
                 <div className="pt-4 border-t border-border">
-                  <p className="text-text-muted text-xs uppercase tracking-wider mb-2">
-                    Specs
-                  </p>
+                  <Eyebrow as="p" className="mb-2">Specs</Eyebrow>
                   <ul className="space-y-1.5">
                     {project.specs.map((spec, j) => (
                       <li

@@ -15,7 +15,30 @@
   --text-secondary: #57534E;
   --text-muted: #A8A29E;
   --border: #E7E5E4;
+  --type-display: 3rem;
+  --type-section-title: 1.875rem;
+  --type-subheading: 1.5rem;
+  --type-card-title: 1.125rem;
+  --type-body: 1rem;
+  --type-body-sm: 0.875rem;
+  --type-caption: 0.75rem;
+  --type-eyebrow: 0.75rem;
+  --section-py-compact: 2rem;
+  --section-py-standard: 2.5rem;
+  --section-py-feature: 3.5rem;
+  --surface-radius-card: 0.75rem;
+  --surface-radius-modal: 1rem;
   color-scheme: only light;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --type-display: 5rem;
+    --type-section-title: 2.25rem;
+    --section-py-compact: 3rem;
+    --section-py-standard: 4rem;
+    --section-py-feature: 6rem;
+  }
 }
 
 @theme inline {
@@ -35,6 +58,19 @@
   --color-border: var(--border);
   --font-serif: var(--font-playfair);
   --font-sans: var(--font-inter);
+  --text-display: var(--type-display);
+  --text-section-title: var(--type-section-title);
+  --text-subheading: var(--type-subheading);
+  --text-card-title: var(--type-card-title);
+  --text-body: var(--type-body);
+  --text-body-sm: var(--type-body-sm);
+  --text-caption: var(--type-caption);
+  --text-eyebrow: var(--type-eyebrow);
+  --spacing-section-compact: var(--section-py-compact);
+  --spacing-section-standard: var(--section-py-standard);
+  --spacing-section-feature: var(--section-py-feature);
+  --radius-card: var(--surface-radius-card);
+  --radius-modal: var(--surface-radius-modal);
 }
 
 /* Shared interactive feedback utilities */

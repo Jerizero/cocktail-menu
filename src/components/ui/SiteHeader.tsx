@@ -120,7 +120,7 @@ export const SiteHeader = () => {
                 <button
                   key={item.id}
                   onClick={() => scrollTo(item.id)}
-                  className={`text-xl transition-colors ${
+                  className={`text-subheading transition-colors ${
                     activeSection === item.id
                       ? "text-amber font-serif font-semibold"
                       : "text-text-secondary hover:text-text-primary"

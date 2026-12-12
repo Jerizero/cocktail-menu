@@ -4,6 +4,9 @@ export const inspirations: Inspiration[] = [
   {
     name: "Casarré",
     handle: "@casarre.sdq",
+    url: "https://instagram.com/casarre.sdq",
+    category: "bar",
+    brandMark: "botanical-crest",
     description:
       "Chef Olivier Bur, half Swiss/half Dominican, trained at Pujol and Noma México. 'No wine' constraint forces Dominican-origin beverages only — innovation through limitation. Provenance storytelling is core: 84-year-old sugar producers, border mushroom foragers, specific fincas.",
     highlight: "Mamajuana Negroni (mamajuana replacing gin in the classic format)",
@@ -12,6 +15,10 @@ export const inspirations: Inspiration[] = [
   },
   {
     name: "Coctelería Perla Negra",
+    handle: "perlanegranyc.com",
+    url: "https://perlanegranyc.com",
+    category: "bar",
+    brandMark: "pearl",
     description:
       "3454 Broadway, NYC. Dominican cocktail bar proving Dominican-technique cocktails are commercially viable at $17-18. Platano Daiquiri, Malta India Espresso Martini, Clarified Piña Colada with mezcal, and milk-clarified zapote with mamajuana modifier.",
     highlight:
@@ -21,6 +28,10 @@ export const inspirations: Inspiration[] = [
   },
   {
     name: "Attaboy",
+    handle: "attaboy.us",
+    url: "https://attaboy.us",
+    category: "bar",
+    brandMark: "monogram-a",
     description:
       "134 Eldridge St, NYC. Successor to Milk & Honey. 3-4 ingredient max — 'With 8+, the drink starts to be muddied.' Each ingredient must be audible. Physical Rolodex of 500+ drinks for pattern-matching guests to cocktails.",
     highlight: "Paper Plane: four ingredients at 0.75oz each — equal-parts architecture as canon",
@@ -29,6 +40,8 @@ export const inspirations: Inspiration[] = [
   },
   {
     name: "Ethos",
+    category: "philosophy",
+    brandMark: "compass",
     description:
       "Convergent cocktail philosophy merging Milk & Honey restraint, Japanese bartending intentionality, and Dave Arnold's 'maximal technique, minimal ingredients.' Not a bar — a design test for every drink.",
     highlight: "The test: What does this do that nothing else does? Would the drink be worse without it?",
@@ -38,6 +51,9 @@ export const inspirations: Inspiration[] = [
   {
     name: "Evie Negri-Albert",
     handle: "@drinksbyevie",
+    url: "https://www.tiktok.com/@drinksbyevie",
+    category: "creator",
+    brandMark: "coupe",
     description: "736K TikTok. Romantic vintage aesthetic with serious technique underneath — fat-washing, compound infusions, and layered syrups presented as approachable home cocktails.",
     techniques: ["Fat-washing (bacon, sesame, butter)", "Compound syrups", "Visual-first presentation"],
     keyInsight: "Fat-washing as flavor vehicle — Dominican application: manteca de cerdo, coconut oil, annatto oil into rum.",
@@ -45,6 +61,9 @@ export const inspirations: Inspiration[] = [
   {
     name: "Lance",
     handle: "@moresavorygoods",
+    url: "https://instagram.com/moresavorygoods",
+    category: "creator",
+    brandMark: "flask",
     description:
       "Brooklyn-based. 'CEO of overengineering cocktails.' Acid-adjusted citrus ('Not Lime'), Pectinex enzyme clarification, sous vide spice infusions with precise temperature control.",
     techniques: ["Acid-adjusted citrus (clear juice without pulp)", "Pectinex enzyme clarification", "Sous vide spice infusions (precise temp/time)"],
@@ -53,6 +72,9 @@ export const inspirations: Inspiration[] = [
   {
     name: "bottomshelfdav",
     handle: "@bottomshelfdav",
+    url: "https://instagram.com/bottomshelfdav",
+    category: "creator",
+    brandMark: "ferment",
     description: "Creative/savory cocktails pushing compound fat-washes and lacto-fermented mixers. Savory-forward builds that translate dishes into drinks through systematic ingredient decomposition.",
     techniques: ["Compound fat-wash (multiple aromatics simultaneously)", "Lacto-fermented mixers", "Dish-to-drink flavor mapping"],
     keyInsight: "Lacto-fermented chinola puree and fermented mabi could add depth without added ingredients — fermentation as complexity engine.",
@@ -60,6 +82,9 @@ export const inspirations: Inspiration[] = [
   {
     name: "Jazz & Demi",
     handle: "@verygooddrinks",
+    url: "https://instagram.com/verygooddrinks",
+    category: "creator",
+    brandMark: "steaming-cup",
     description: "Cocktail content creators exploring broth concentrates and hot cocktail formats. Their Hot Colada and brothtail concepts push cocktails toward savory/warm territory most bars ignore.",
     techniques: ["Broth concentrate cocktails", "Hot cocktail formats", "Condensed milk foam"],
     keyInsight: "Hot drink gap on El Campo menu — Dominican Cafe con Ron closer (coffee + cacao + aged rum) is a natural future addition.",
@@ -67,6 +92,9 @@ export const inspirations: Inspiration[] = [
   {
     name: "Jarbae",
     handle: "@jarbae",
+    url: "https://instagram.com/jarbae",
+    category: "creator",
+    brandMark: "brine-drop",
     description: "NYC-based cocktail creator. Systematic dish-to-cocktail translation: identify 3-4 dish components, assign cocktail analogs. Uses brine at 0.5oz+ as structural ingredient, not a dash.",
     techniques: ["Dish-to-cocktail systematic translation", "Brine as core structure (0.5oz+)", "Compound fat-wash"],
     keyInsight: "Brine at 0.25oz is invisible — at 0.5oz+ it becomes a voice. Direct influence on El Sazon's escabeche brine increase.",

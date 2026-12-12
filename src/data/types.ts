@@ -99,9 +99,17 @@ export interface RegionInfo {
   about: string;
 }
 
+export type InspirationCategory = "bar" | "creator" | "philosophy";
+export type InspirationBrandMark =
+  | "botanical-crest" | "pearl" | "monogram-a" | "compass"
+  | "coupe" | "flask" | "ferment" | "steaming-cup" | "brine-drop";
+
 export interface Inspiration {
   name: string;
   handle?: string;
+  url?: string;
+  category?: InspirationCategory;
+  brandMark?: InspirationBrandMark;
   description: string;
   highlight?: string;
   techniques?: string[];

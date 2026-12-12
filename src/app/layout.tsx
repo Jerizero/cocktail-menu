@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Playfair_Display, Inter } from "next/font/google";
+import { drinks } from "@/data/drinks";
 import "./globals.css";
 
 const playfair = Playfair_Display({
@@ -19,9 +20,8 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Dominican-Inspired Cocktail Menu — R&D Collection",
-  description:
-    "12 cocktails rooted in Dominican food culture, family heritage from Samaná & Tenares. Technique-forward, story-driven.",
+  title: "El Campo — Dominican-Inspired Cocktail Menu",
+  description: `${drinks.length} cocktails rooted in Dominican food culture, family heritage from Samaná & Tenares. Technique-forward, story-driven.`,
 };
 
 export default function RootLayout({

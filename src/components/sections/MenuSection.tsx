@@ -4,7 +4,11 @@ import { useState, useEffect, useCallback } from "react";
 import { AnimatePresence } from "framer-motion";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { CategoryTabs } from "@/components/ui/CategoryTabs";
+import {
+  CategoryTabs,
+  MENU_PANEL_ID,
+  getCategoryTabId,
+} from "@/components/ui/CategoryTabs";
 import { DrinkCard } from "@/components/ui/DrinkCard";
 import { DrinkModal } from "@/components/ui/DrinkModal";
 import { drinks } from "@/data/drinks";
@@ -88,10 +92,17 @@ export const MenuSection = () => {
 
       {/* Sticky tabs — stays below fixed header on mobile so you don't have to scroll up to switch categories */}
       <div className="sticky top-[calc(3rem+env(safe-area-inset-top))] lg:static z-20 bg-cream -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 py-2 lg:py-0 mb-6 lg:mb-8">
-        <CategoryTabs active={activeCategory} onChange={setActiveCategory} />
+        <CategoryTabs
+          active={activeCategory}
+          onChange={setActiveCategory}
+          panelId={MENU_PANEL_ID}
+        />
       </div>
 
       <div
+        id={MENU_PANEL_ID}
+        role="tabpanel"
+        aria-labelledby={getCategoryTabId(activeCategory)}
         className={
           filtered.length <= 2
             ? "grid sm:grid-cols-2 gap-4"

@@ -180,8 +180,8 @@ export const SpiritBars = ({
     <div ref={containerRef} className="w-full flex flex-col items-center">
       <svg
         viewBox={`0 0 ${SIZE} ${SIZE}`}
-        className="w-full max-w-[280px]"
-        role="img"
+        className="w-full max-w-[280px] overflow-visible"
+        role="group"
         aria-label={ariaLabel}
       >
         {/* Arc segments */}
@@ -205,8 +205,10 @@ export const SpiritBars = ({
               onMouseLeave={() => setHoveredSpirit(null)}
               onClick={() => handleArcClick(arc.spirit)}
               style={{ cursor: handleHighlight ? "pointer" : "default" }}
+              className="focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2"
               role="button"
               tabIndex={0}
+              aria-pressed={isHighlighted}
               aria-label={`${SPIRIT_LABELS[arc.spirit]}: ${arc.count} drink${arc.count !== 1 ? "s" : ""}`}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
@@ -325,7 +327,7 @@ export const SpiritBars = ({
       </svg>
 
       {/* Legend — arc labels below the chart */}
-      <div className="flex flex-wrap justify-center gap-x-4 gap-y-1.5 mt-4 max-w-[320px]">
+      <div className="flex flex-wrap justify-center gap-x-2 gap-y-1.5 mt-4 max-w-[340px]">
         {arcs.map((arc) => {
           const color = SPIRIT_COLORS[arc.spirit] ?? "#6E3A12";
           const isDimmed =
@@ -336,7 +338,10 @@ export const SpiritBars = ({
             <button
               key={arc.spirit}
               type="button"
-              className="flex items-center gap-1.5 text-[11px] font-medium transition-opacity duration-200"
+              aria-pressed={isHighlighted}
+              className={`touch-target flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-md text-[11px] font-medium cursor-pointer interactive-focus interactive-press ${
+                isHighlighted ? "bg-amber/10" : "hover:bg-cream-dark/80"
+              }`}
               style={{
                 color: isDimmed ? "#C4A882" : "#6E3A12",
                 opacity: isDimmed ? 0.5 : 1,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useId } from "react";
 import { motion, useInView } from "framer-motion";
 import { drinks } from "@/data/drinks";
 import type { Spirit } from "@/data/types";
@@ -100,13 +100,117 @@ const describeArc = (
   ].join(" ");
 };
 
-// Chart layout constants
-const SIZE = 280;
-const CX = SIZE / 2;
-const CY = SIZE / 2;
-const OUTER_RADIUS = 120;
-const THICKNESS = 36;
+// Distinct SVG pattern overlay for each spirit (WCAG 1.4.1 non-color encoding)
+const renderSpiritPatternDef = (spirit: Spirit, patternId: string, baseColor: string) => {
+  const ink = "#FDFCFA";
+
+  switch (spirit) {
+    case "rum":
+      // Subtle solid with fine stipple
+      return (
+        <pattern key={spirit} id={patternId} width="8" height="8" patternUnits="userSpaceOnUse">
+          <rect width="8" height="8" fill={baseColor} />
+          <circle cx="2" cy="2" r="0.8" fill={ink} fillOpacity="0.35" />
+          <circle cx="6" cy="6" r="0.8" fill={ink} fillOpacity="0.35" />
+        </pattern>
+      );
+    case "cognac":
+      // Forward diagonal stripes (/)
+      return (
+        <pattern key={spirit} id={patternId} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="7" height="7" fill={baseColor} />
+          <line x1="0" y1="0" x2="0" y2="7" stroke={ink} strokeWidth="2" strokeOpacity="0.45" />
+        </pattern>
+      );
+    case "gin":
+      // Polka dots
+      return (
+        <pattern key={spirit} id={patternId} width="8" height="8" patternUnits="userSpaceOnUse">
+          <rect width="8" height="8" fill={baseColor} />
+          <circle cx="4" cy="4" r="1.8" fill={ink} fillOpacity="0.5" />
+        </pattern>
+      );
+    case "aquavit":
+      // Reverse diagonal stripes (\) — distinct from vodka which shares #4A5A63
+      return (
+        <pattern key={spirit} id={patternId} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+          <rect width="7" height="7" fill={baseColor} />
+          <line x1="0" y1="0" x2="0" y2="7" stroke={ink} strokeWidth="2.2" strokeOpacity="0.55" />
+        </pattern>
+      );
+    case "bourbon":
+      // Checkerboard squares
+      return (
+        <pattern key={spirit} id={patternId} width="8" height="8" patternUnits="userSpaceOnUse">
+          <rect width="8" height="8" fill={baseColor} />
+          <rect x="0" y="0" width="4" height="4" fill={ink} fillOpacity="0.32" />
+          <rect x="4" y="4" width="4" height="4" fill={ink} fillOpacity="0.32" />
+        </pattern>
+      );
+    case "clairin":
+      // Concentric rings
+      return (
+        <pattern key={spirit} id={patternId} width="9" height="9" patternUnits="userSpaceOnUse">
+          <rect width="9" height="9" fill={baseColor} />
+          <circle cx="4.5" cy="4.5" r="2.6" fill="none" stroke={ink} strokeWidth="1.2" strokeOpacity="0.55" />
+        </pattern>
+      );
+    case "mezcal":
+      // Diamond / crosshatch — distinct from rum which shares #A94E0F
+      return (
+        <pattern key={spirit} id={patternId} width="8" height="8" patternUnits="userSpaceOnUse">
+          <rect width="8" height="8" fill={baseColor} />
+          <path d="M 0 4 L 4 0 L 8 4 L 4 8 Z" fill="none" stroke={ink} strokeWidth="1.3" strokeOpacity="0.55" />
+        </pattern>
+      );
+    case "rye":
+      // Vertical stripes (|)
+      return (
+        <pattern key={spirit} id={patternId} width="6" height="6" patternUnits="userSpaceOnUse">
+          <rect width="6" height="6" fill={baseColor} />
+          <line x1="3" y1="0" x2="3" y2="6" stroke={ink} strokeWidth="1.8" strokeOpacity="0.48" />
+        </pattern>
+      );
+    case "scotch":
+      // Crosshatch grid (+)
+      return (
+        <pattern key={spirit} id={patternId} width="8" height="8" patternUnits="userSpaceOnUse">
+          <rect width="8" height="8" fill={baseColor} />
+          <path d="M 0 4 H 8 M 4 0 V 8" stroke={ink} strokeWidth="1.2" strokeOpacity="0.48" />
+        </pattern>
+      );
+    case "vodka":
+      // Horizontal stripes (—) — distinct from aquavit which shares #4A5A63
+      return (
+        <pattern key={spirit} id={patternId} width="6" height="6" patternUnits="userSpaceOnUse">
+          <rect width="6" height="6" fill={baseColor} />
+          <line x1="0" y1="3" x2="6" y2="3" stroke={ink} strokeWidth="1.8" strokeOpacity="0.52" />
+        </pattern>
+      );
+  }
+};
+
+// Chart layout constants (expanded viewBox for non-overlapping arc callout labels)
+const VIEW_W = 420;
+const VIEW_H = 310;
+const CX = VIEW_W / 2;
+const CY = VIEW_H / 2;
+const OUTER_RADIUS = 104;
+const THICKNESS = 32;
 const GAP_DEGREES = 2;
+
+interface ArcCallout {
+  spirit: Spirit;
+  label: string;
+  count: number;
+  anchorX: number;
+  anchorY: number;
+  elbowX: number;
+  elbowY: number;
+  labelX: number;
+  labelY: number;
+  side: "left" | "right";
+}
 
 export const SpiritBars = ({
   highlightSpirit,
@@ -115,11 +219,16 @@ export const SpiritBars = ({
 }: Props) => {
   const handleHighlight = onHighlightSpirit ?? onHighlight ?? null;
   const shouldReduceMotion = useReducedMotion();
-  const containerRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLElement>(null);
   const isInView = useInView(containerRef, { once: true, margin: "-50px" });
   const [hoveredSpirit, setHoveredSpirit] = useState<string | null>(null);
+  const [focusedSpirit, setFocusedSpirit] = useState<string | null>(null);
+  const baseId = useId();
+  const captionId = `${baseId}-caption`;
 
-  const spiritCounts = useMemo(computeSpiritCounts, []);
+  const getPatternId = (spirit: Spirit) => `${baseId}-pattern-${spirit}`;
+
+  const spiritCounts = useMemo(() => computeSpiritCounts(), []);
   const totalDrinks = useMemo(
     () => spiritCounts.reduce((sum, s) => sum + s.count, 0),
     [spiritCounts],
@@ -131,22 +240,88 @@ export const SpiritBars = ({
     const totalGap = GAP_DEGREES * spiritCounts.length;
     const available = 360 - totalGap;
     let cursor = 0;
+    const result = [];
 
-    return spiritCounts.map((item) => {
+    for (const item of spiritCounts) {
       const sweep = (item.count / totalDrinks) * available;
       const startAngle = cursor;
       const endAngle = cursor + sweep;
       cursor = endAngle + GAP_DEGREES;
 
-      return {
+      result.push({
         ...item,
         startAngle,
         endAngle,
         midAngle: startAngle + sweep / 2,
         path: describeArc(CX, CY, OUTER_RADIUS, startAngle, endAngle, THICKNESS),
+      });
+    }
+
+    return result;
+  }, [spiritCounts, totalDrinks]);
+
+  // Compute collision-free callout label positions for all 10 arcs
+  const callouts = useMemo<ArcCallout[]>(() => {
+    const raw = arcs.map((arc) => {
+      const midRad = ((arc.midAngle - 90) * Math.PI) / 180;
+      const anchorX = CX + (OUTER_RADIUS + 2) * Math.cos(midRad);
+      const anchorY = CY + (OUTER_RADIUS + 2) * Math.sin(midRad);
+      const elbowX = CX + (OUTER_RADIUS + 16) * Math.cos(midRad);
+      const elbowY = CY + (OUTER_RADIUS + 16) * Math.sin(midRad);
+      const side: "left" | "right" = arc.midAngle >= 180 ? "left" : "right";
+      return {
+        spirit: arc.spirit,
+        label: SPIRIT_LABELS[arc.spirit],
+        count: arc.count,
+        anchorX,
+        anchorY,
+        elbowX,
+        elbowY,
+        labelX: side === "right" ? CX + OUTER_RADIUS + 26 : CX - OUTER_RADIUS - 26,
+        labelY: elbowY,
+        side,
       };
     });
-  }, [spiritCounts, totalDrinks]);
+
+    const minSpacing = 20;
+    const topBound = 16;
+    const bottomBound = VIEW_H - 16;
+
+    const distributeSide = (items: ArcCallout[]) => {
+      items.sort((a, b) => a.labelY - b.labelY);
+      // Push overlapping labels downward
+      for (let i = 1; i < items.length; i++) {
+        if (items[i].labelY - items[i - 1].labelY < minSpacing) {
+          items[i].labelY = items[i - 1].labelY + minSpacing;
+        }
+      }
+      // Clamp bottom and push upward if needed
+      if (items.length > 0 && items[items.length - 1].labelY > bottomBound) {
+        items[items.length - 1].labelY = bottomBound;
+        for (let i = items.length - 2; i >= 0; i--) {
+          if (items[i + 1].labelY - items[i].labelY < minSpacing) {
+            items[i].labelY = items[i + 1].labelY - minSpacing;
+          }
+        }
+      }
+      // Clamp top
+      if (items.length > 0 && items[0].labelY < topBound) {
+        items[0].labelY = topBound;
+        for (let i = 1; i < items.length; i++) {
+          if (items[i].labelY - items[i - 1].labelY < minSpacing) {
+            items[i].labelY = items[i - 1].labelY + minSpacing;
+          }
+        }
+      }
+    };
+
+    const leftItems = raw.filter((c) => c.side === "left");
+    const rightItems = raw.filter((c) => c.side === "right");
+    distributeSide(leftItems);
+    distributeSide(rightItems);
+
+    return [...rightItems, ...leftItems];
+  }, [arcs]);
 
   const handleArcClick = (spirit: string) => {
     if (!handleHighlight) return;
@@ -157,7 +332,7 @@ export const SpiritBars = ({
     }
   };
 
-  const ariaLabel = `Donut chart showing spirit distribution across ${drinks.length} cocktails. ${spiritCounts
+  const captionText = `Donut chart showing spirit distribution across ${drinks.length} cocktails. ${spiritCounts
     .map(
       (s) =>
         `${SPIRIT_LABELS[s.spirit]}: ${s.count} drink${s.count !== 1 ? "s" : ""}`,
@@ -165,24 +340,40 @@ export const SpiritBars = ({
     .join(". ")}.`;
 
   return (
-    <div ref={containerRef} className="w-full flex flex-col items-center">
+    <figure ref={containerRef} className="w-full flex flex-col items-center m-0">
+      <figcaption id={captionId} className="sr-only">
+        {captionText}
+      </figcaption>
+
       <svg
-        viewBox={`0 0 ${SIZE} ${SIZE}`}
-        className="w-full max-w-[280px]"
-        role="img"
-        aria-label={ariaLabel}
+        viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+        className="w-full max-w-[420px] overflow-visible"
+        role="group"
+        aria-labelledby={captionId}
       >
+        <defs>
+          {arcs.map((arc) =>
+            renderSpiritPatternDef(
+              arc.spirit,
+              getPatternId(arc.spirit),
+              SPIRIT_COLORS[arc.spirit] ?? "#6E3A12",
+            ),
+          )}
+        </defs>
+
         {/* Arc segments */}
         {arcs.map((arc, i) => {
           const color = SPIRIT_COLORS[arc.spirit] ?? "#6E3A12";
+          const patternUrl = `url(#${getPatternId(arc.spirit)})`;
           const isHighlighted = highlightSpirit === arc.spirit;
           const isDimmed =
             highlightSpirit != null && highlightSpirit !== arc.spirit;
           const isHovered = hoveredSpirit === arc.spirit;
+          const isFocused = focusedSpirit === arc.spirit;
 
           // Compute slight outward translation for hover/highlight
           const midRad = ((arc.midAngle - 90) * Math.PI) / 180;
-          const translateDist = isHighlighted ? 6 : isHovered ? 4 : 0;
+          const translateDist = isHighlighted ? 6 : isHovered || isFocused ? 4 : 0;
           const tx = Math.cos(midRad) * translateDist;
           const ty = Math.sin(midRad) * translateDist;
 
@@ -191,10 +382,14 @@ export const SpiritBars = ({
               key={arc.spirit}
               onMouseEnter={() => setHoveredSpirit(arc.spirit)}
               onMouseLeave={() => setHoveredSpirit(null)}
+              onFocus={() => setFocusedSpirit(arc.spirit)}
+              onBlur={() => setFocusedSpirit((prev) => (prev === arc.spirit ? null : prev))}
               onClick={() => handleArcClick(arc.spirit)}
               style={{ cursor: handleHighlight ? "pointer" : "default" }}
+              className="focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#92400E]"
               role="button"
               tabIndex={0}
+              aria-pressed={isHighlighted}
               aria-label={`${SPIRIT_LABELS[arc.spirit]}: ${arc.count} drink${arc.count !== 1 ? "s" : ""}`}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
@@ -203,13 +398,15 @@ export const SpiritBars = ({
                 }
               }}
             >
-              {/* Arc path */}
+              {/* Pattern-filled arc path */}
               <motion.path
                 d={arc.path}
-                fill={color}
+                fill={patternUrl}
+                stroke={isFocused ? "#92400E" : "#FDFCFA"}
+                strokeWidth={isFocused ? 2.5 : 0.75}
                 initial={
                   shouldReduceMotion
-                    ? { opacity: isDimmed ? 0.25 : 0.85 }
+                    ? { opacity: isDimmed ? 0.25 : 0.92 }
                     : { opacity: 0, scale: 0.8 }
                 }
                 animate={
@@ -217,9 +414,9 @@ export const SpiritBars = ({
                     ? {
                         opacity: isDimmed
                           ? 0.25
-                          : isHighlighted || isHovered
+                          : isHighlighted || isHovered || isFocused
                             ? 1
-                            : 0.85,
+                            : 0.92,
                         scale: 1,
                         translateX: tx,
                         translateY: ty,
@@ -227,18 +424,18 @@ export const SpiritBars = ({
                     : { opacity: 0, scale: 0.8 }
                 }
                 transition={{
-                  opacity: { duration: 0.2 },
+                  opacity: { duration: shouldReduceMotion ? 0 : 0.2 },
                   scale: {
                     duration: shouldReduceMotion ? 0 : 0.6,
                     delay: shouldReduceMotion ? 0 : i * 0.06,
                     ease: [0.22, 1, 0.36, 1],
                   },
                   translateX: {
-                    duration: 0.25,
+                    duration: shouldReduceMotion ? 0 : 0.25,
                     ease: [0.22, 1, 0.36, 1],
                   },
                   translateY: {
-                    duration: 0.25,
+                    duration: shouldReduceMotion ? 0 : 0.25,
                     ease: [0.22, 1, 0.36, 1],
                   },
                 }}
@@ -254,11 +451,11 @@ export const SpiritBars = ({
                   strokeWidth={2}
                   initial={shouldReduceMotion ? {} : { opacity: 0 }}
                   animate={{
-                    opacity: 0.6,
+                    opacity: 0.75,
                     translateX: tx,
                     translateY: ty,
                   }}
-                  transition={{ duration: 0.2 }}
+                  transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
                   style={{
                     filter: `drop-shadow(0 0 4px ${color})`,
                     transformOrigin: `${CX}px ${CY}px`,
@@ -269,18 +466,51 @@ export const SpiritBars = ({
           );
         })}
 
+        {/* Concise arc callout labels (non-color identification) */}
+        <g aria-hidden="true" className="pointer-events-none">
+          {callouts.map((c) => {
+            const isHighlighted = highlightSpirit === c.spirit;
+            const isHovered = hoveredSpirit === c.spirit;
+            const isDimmed =
+              highlightSpirit != null && highlightSpirit !== c.spirit;
+            return (
+              <g key={`callout-${c.spirit}`} opacity={isDimmed ? 0.3 : 1}>
+                <polyline
+                  points={`${c.anchorX},${c.anchorY} ${c.elbowX},${c.labelY} ${c.labelX + (c.side === "right" ? -4 : 4)},${c.labelY}`}
+                  fill="none"
+                  stroke="#8C6A4A"
+                  strokeWidth={0.85}
+                  strokeOpacity={isHighlighted || isHovered ? 0.9 : 0.55}
+                />
+                <text
+                  x={c.labelX}
+                  y={c.labelY}
+                  textAnchor={c.side === "right" ? "start" : "end"}
+                  dominantBaseline="central"
+                  className={`text-[10.5px] tabular-nums ${isHighlighted || isHovered ? "font-semibold" : "font-medium"}`}
+                  fill={isHighlighted || isHovered ? "#6E3A12" : "#5C564E"}
+                >
+                  {c.label} ({c.count})
+                </text>
+              </g>
+            );
+          })}
+        </g>
+
         {/* Center label */}
         <text
+          aria-hidden="true"
           x={CX}
           y={CY - 8}
           textAnchor="middle"
           dominantBaseline="central"
-          className="text-[28px] font-bold"
+          className="text-[26px] font-bold tabular-nums"
           fill="#6E3A12"
         >
           {uniqueSpirits}
         </text>
         <text
+          aria-hidden="true"
           x={CX}
           y={CY + 10}
           textAnchor="middle"
@@ -291,53 +521,72 @@ export const SpiritBars = ({
           Spirits
         </text>
         <text
+          aria-hidden="true"
           x={CX}
           y={CY + 24}
           textAnchor="middle"
           dominantBaseline="central"
-          className="text-[10px] font-medium"
+          className="text-[10px] font-medium tabular-nums"
           fill="#8C4310"
         >
           {totalDrinks} Drinks
         </text>
       </svg>
 
-      {/* Legend — arc labels below the chart */}
-      <div className="flex flex-wrap justify-center gap-x-4 gap-y-1.5 mt-4 max-w-[320px]">
+      {/* Legend — patterned swatches matching each arc */}
+      <div className="flex flex-wrap justify-center gap-x-3 gap-y-1.5 mt-3 max-w-[360px]">
         {arcs.map((arc) => {
-          const color = SPIRIT_COLORS[arc.spirit] ?? "#6E3A12";
           const isDimmed =
             highlightSpirit != null && highlightSpirit !== arc.spirit;
           const isHighlighted = highlightSpirit === arc.spirit;
+          const patternUrl = `url(#${getPatternId(arc.spirit)})`;
 
           return (
             <button
               key={arc.spirit}
               type="button"
-              className="flex items-center gap-1.5 text-[11px] font-medium transition-opacity duration-200"
+              aria-pressed={isHighlighted}
+              className={`flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium cursor-pointer transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#92400E] focus-visible:ring-offset-1 ${
+                isHighlighted ? "bg-amber-100/80 ring-1 ring-[#92400E]/40" : "hover:bg-amber-50/80"
+              }`}
               style={{
-                color: isDimmed ? "#C4A882" : "#6E3A12",
-                opacity: isDimmed ? 0.5 : 1,
+                color: isDimmed ? "#8C7B68" : "#6E3A12",
+                opacity: isDimmed ? 0.55 : 1,
               }}
               onClick={() => handleArcClick(arc.spirit)}
               onMouseEnter={() => setHoveredSpirit(arc.spirit)}
               onMouseLeave={() => setHoveredSpirit(null)}
             >
-              <span
-                className="inline-block w-2.5 h-2.5 rounded-full flex-shrink-0 transition-transform duration-200"
+              <svg
+                aria-hidden="true"
+                width="13"
+                height="13"
+                viewBox="0 0 13 13"
+                className="shrink-0 transition-transform duration-200"
                 style={{
-                  backgroundColor: color,
-                  transform: isHighlighted ? "scale(1.3)" : "scale(1)",
+                  transform: isHighlighted ? "scale(1.15)" : "scale(1)",
                 }}
-              />
-              {SPIRIT_LABELS[arc.spirit]}
-              <span className="tabular-nums text-[10px] opacity-70">
+              >
+                <rect
+                  x="0.75"
+                  y="0.75"
+                  width="11.5"
+                  height="11.5"
+                  rx="3"
+                  fill={patternUrl}
+                  stroke="#6E3A12"
+                  strokeOpacity="0.35"
+                  strokeWidth="0.75"
+                />
+              </svg>
+              <span>{SPIRIT_LABELS[arc.spirit]}</span>
+              <span className="tabular-nums text-[10px] opacity-75">
                 {arc.count}
               </span>
             </button>
           );
         })}
       </div>
-    </div>
+    </figure>
   );
 };

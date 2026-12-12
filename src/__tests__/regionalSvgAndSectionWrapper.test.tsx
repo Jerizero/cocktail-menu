@@ -127,6 +127,7 @@ describe("RegionalSection", () => {
     const section = container.querySelector("section#roots");
     expect(section).not.toBeNull();
     expect(section).toHaveClass("relative");
+    expect(section?.querySelector(".absolute.inset-0")).toBeNull();
 
     const paths = section?.querySelectorAll("svg path") ?? [];
     expect(paths.length).toBeGreaterThan(0);

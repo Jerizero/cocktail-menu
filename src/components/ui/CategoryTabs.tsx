@@ -1,13 +1,21 @@
 "use client";
 
-import { useRef, type KeyboardEvent } from "react";
+import { useRef } from "react";
 import { motion } from "framer-motion";
 import type { Category } from "@/data/types";
 import { CATEGORY_COLORS } from "@/lib/colors";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
+
+export const MENU_PANEL_ID = "menu-category-panel";
+
+export const getCategoryTabId = (category: Category): string =>
+  `category-tab-${category}`;
 
 interface Props {
   active: Category;
   onChange: (cat: Category) => void;
+  panelId?: string;
+  ariaLabel?: string;
 }
 
 const TABS: { id: Category; label: string }[] = [
@@ -17,40 +25,43 @@ const TABS: { id: Category; label: string }[] = [
   { id: "refrescantes", label: "Refrescantes" },
 ];
 
-export const getCategoryTabId = (category: Category) => `category-tab-${category}`;
-
-export const CategoryTabs = ({ active, onChange }: Props) => {
+export const CategoryTabs = ({
+  active,
+  onChange,
+  panelId = MENU_PANEL_ID,
+  ariaLabel = "Drink categories",
+}: Props) => {
+  const shouldReduceMotion = useReducedMotion();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+  const handleKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) => {
     let nextIndex: number | null = null;
 
-    switch (event.key) {
-      case "ArrowRight":
-        nextIndex = (index + 1) % TABS.length;
-        break;
-      case "ArrowLeft":
-        nextIndex = (index - 1 + TABS.length) % TABS.length;
-        break;
-      case "Home":
-        nextIndex = 0;
-        break;
-      case "End":
-        nextIndex = TABS.length - 1;
-        break;
-      default:
-        return;
+    if (e.key === "ArrowRight") {
+      nextIndex = (index + 1) % TABS.length;
+    } else if (e.key === "ArrowLeft") {
+      nextIndex = (index - 1 + TABS.length) % TABS.length;
+    } else if (e.key === "Home") {
+      nextIndex = 0;
+    } else if (e.key === "End") {
+      nextIndex = TABS.length - 1;
     }
 
-    event.preventDefault();
-    onChange(TABS[nextIndex].id);
+    if (nextIndex === null) return;
+
+    e.preventDefault();
+    const nextTab = TABS[nextIndex];
+    onChange(nextTab.id);
     tabRefs.current[nextIndex]?.focus();
   };
 
   return (
     <div
       role="tablist"
-      aria-label="Drink categories"
+      aria-label={ariaLabel}
       className="grid grid-cols-2 gap-1 p-1 bg-cream-dark rounded-lg w-full md:flex md:w-fit"
     >
       {TABS.map((tab, index) => {
@@ -65,11 +76,14 @@ export const CategoryTabs = ({ active, onChange }: Props) => {
             type="button"
             role="tab"
             aria-selected={isActive}
+            aria-controls={panelId}
             tabIndex={isActive ? 0 : -1}
             onClick={() => onChange(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, index)}
-            className={`relative px-4 py-2.5 text-sm font-medium rounded-md transition-colors duration-200 ${
-              isActive ? "text-white" : "text-text-secondary hover:text-text-primary"
+            className={`relative px-4 py-2.5 text-sm font-medium rounded-md cursor-pointer interactive-focus interactive-press ${
+              isActive
+                ? "text-white"
+                : "text-text-secondary hover:text-text-primary"
             }`}
           >
             {isActive && (
@@ -77,7 +91,11 @@ export const CategoryTabs = ({ active, onChange }: Props) => {
                 layoutId="categoryTab"
                 className="absolute inset-0 rounded-md"
                 style={{ backgroundColor: CATEGORY_COLORS[tab.id] }}
-                transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                transition={
+                  shouldReduceMotion
+                    ? { duration: 0 }
+                    : { type: "spring", stiffness: 400, damping: 30 }
+                }
               />
             )}
             <span className="relative z-10">{tab.label}</span>

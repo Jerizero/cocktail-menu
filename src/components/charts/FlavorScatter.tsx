@@ -189,16 +189,16 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
     >
       <g transform={`translate(${MARGIN.left}, ${MARGIN.top})`}>
         {/* Quadrant labels */}
-        <text x={PLOT_W * 0.15} y={24} textAnchor="middle" className="text-[11px]" fill="#D4A574" opacity={0.5}>
+        <text x={PLOT_W * 0.15} y={24} textAnchor="middle" className="text-[11px]" fill="#6E6862">
           Sweet &amp; Light
         </text>
-        <text x={PLOT_W * 0.85} y={24} textAnchor="middle" className="text-[11px]" fill="#D4A574" opacity={0.5}>
+        <text x={PLOT_W * 0.85} y={24} textAnchor="middle" className="text-[11px]" fill="#6E6862">
           Dry &amp; Light
         </text>
-        <text x={PLOT_W * 0.15} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="#D4A574" opacity={0.5}>
+        <text x={PLOT_W * 0.15} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="#6E6862">
           Sweet &amp; Heavy
         </text>
-        <text x={PLOT_W * 0.85} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="#D4A574" opacity={0.5}>
+        <text x={PLOT_W * 0.85} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="#6E6862">
           Dry &amp; Heavy
         </text>
 
@@ -207,16 +207,16 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
         <line x1={centerX} y1={0} x2={centerX} y2={PLOT_H} stroke="#E7E5E4" strokeWidth={0.75} />
 
         {/* Axis labels */}
-        <text x={0} y={centerY - 8} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310" opacity={0.7}>
+        <text x={0} y={centerY - 8} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310">
           Sweet
         </text>
-        <text x={PLOT_W} y={centerY - 8} textAnchor="end" className="text-[10px] font-semibold" fill="#8C4310" opacity={0.7}>
+        <text x={PLOT_W} y={centerY - 8} textAnchor="end" className="text-[10px] font-semibold" fill="#8C4310">
           Dry
         </text>
-        <text x={centerX + 8} y={12} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310" opacity={0.7}>
+        <text x={centerX + 8} y={12} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310">
           Light
         </text>
-        <text x={centerX + 8} y={PLOT_H - 4} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310" opacity={0.7}>
+        <text x={centerX + 8} y={PLOT_H - 4} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310">
           Heavy
         </text>
 
@@ -388,10 +388,10 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
           <line x1={centerX} y1={0} x2={centerX} y2={M_PLOT_H} stroke="#E7E5E4" strokeWidth={0.75} />
 
           {/* Axis labels */}
-          <text x={0} y={-8} className="text-[9px] font-semibold" fill="#8C4310" opacity={0.6}>Sweet</text>
-          <text x={M_PLOT_W} y={-8} textAnchor="end" className="text-[9px] font-semibold" fill="#8C4310" opacity={0.6}>Dry</text>
-          <text x={centerX + 4} y={8} className="text-[9px] font-semibold" fill="#8C4310" opacity={0.6}>Light</text>
-          <text x={centerX + 4} y={M_PLOT_H - 2} className="text-[9px] font-semibold" fill="#8C4310" opacity={0.6}>Heavy</text>
+          <text x={0} y={-8} className="text-[9px] font-semibold" fill="#8C4310">Sweet</text>
+          <text x={M_PLOT_W} y={-8} textAnchor="end" className="text-[9px] font-semibold" fill="#8C4310">Dry</text>
+          <text x={centerX + 4} y={8} className="text-[9px] font-semibold" fill="#8C4310">Light</text>
+          <text x={centerX + 4} y={M_PLOT_H - 2} className="text-[9px] font-semibold" fill="#8C4310">Heavy</text>
 
           {/* Numbered dots */}
           {drinks.map((drink, i) => {

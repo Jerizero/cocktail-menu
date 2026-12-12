@@ -69,6 +69,7 @@ describe("DrinkCard accessible labels", () => {
 
     const article = screen.getByRole("article");
     expect(article).not.toHaveAttribute("aria-label");
+    expect(article.tabIndex).toBe(-1);
 
     const heading = within(article).getByRole("heading", {
       level: 3,

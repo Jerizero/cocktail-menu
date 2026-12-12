@@ -44,6 +44,7 @@ export const DrinkCard = ({ drink, index, onClick }: Props) => {
 
   return (
     <motion.article
+      tabIndex={-1}
       initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-50px" }}

@@ -13,6 +13,7 @@ const BLOB_SHAPES = [
 interface WatercolorBlobProps {
   color: string;
   className?: string;
+  /** Explicit pixel dimensions for the wrapper. Callers must provide either `size` or explicit width/height classes in `className`. */
   size?: number;
   variant?: 0 | 1 | 2;
   parallaxSpeed?: number;
@@ -22,7 +23,7 @@ interface WatercolorBlobProps {
 export const WatercolorBlob = ({
   color,
   className,
-  size = 400,
+  size,
   variant = 0,
   parallaxSpeed = 1,
   opacity = 0.15,
@@ -33,11 +34,14 @@ export const WatercolorBlob = ({
 
   return (
     <motion.div
-      style={{ y: shouldReduceMotion ? 0 : y }}
+      style={{
+        y: shouldReduceMotion ? 0 : y,
+        ...(size !== undefined ? { width: size, height: size } : {}),
+      }}
       className={cn("absolute pointer-events-none", className)}
       aria-hidden="true"
     >
-      <svg viewBox="0 0 200 200" width={size} height={size} xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 200 200" className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
         <path
           d={BLOB_SHAPES[variant]}
           transform="translate(100 100)"

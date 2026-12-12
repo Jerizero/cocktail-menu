@@ -13,7 +13,7 @@
   --coral: #C93038;
   --text-primary: #1C1917;
   --text-secondary: #57534E;
-  --text-muted: #A8A29E;
+  --text-muted: #706A64;
   --border: #E7E5E4;
   color-scheme: only light;
 }
@@ -79,6 +79,7 @@ body {
 }
 
 html {
+  position: relative;
   scroll-behavior: smooth;
 }
 

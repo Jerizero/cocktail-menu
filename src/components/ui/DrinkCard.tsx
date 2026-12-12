@@ -6,6 +6,7 @@ import type { Drink } from "@/data/types";
 import { StatusBadge } from "./StatusBadge";
 import { DrinkIllustration } from "./DrinkIllustration";
 import { SPIRIT_COLORS, CATEGORY_COLORS } from "@/lib/colors";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 interface Props {
   drink: Drink;
@@ -26,6 +27,7 @@ const DIMENSION_LABELS: Record<string, string> = {
 
 export const DrinkCard = ({ drink, index, onClick }: Props) => {
   const subtitleId = useId();
+  const shouldReduceMotion = useReducedMotion();
   const spiritColor = SPIRIT_COLORS[drink.spirits[0]] || CATEGORY_COLORS[drink.category];
 
   // Top 2 dimensions by score
@@ -42,16 +44,16 @@ export const DrinkCard = ({ drink, index, onClick }: Props) => {
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 20 }}
+      initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-50px" }}
       transition={{
-        duration: 0.4,
-        delay: index * 0.05,
+        duration: shouldReduceMotion ? 0 : 0.4,
+        delay: shouldReduceMotion ? 0 : index * 0.05,
         ease: [0.22, 1, 0.36, 1],
       }}
-      whileHover={{ y: -4 }}
-      whileTap={{ scale: 0.98 }}
+      whileHover={shouldReduceMotion ? undefined : { y: -4 }}
+      whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
       className="group relative text-left w-full bg-white/60 border border-border/50 rounded-lg overflow-hidden transition-shadow duration-300 hover:shadow-lg hover:shadow-amber/5 hover:border-amber/30 focus-within:ring-2 focus-within:ring-amber/40 focus-within:ring-offset-2 focus-within:ring-offset-cream"
     >
       {/* Illustration area with drink-color wash */}

@@ -83,7 +83,7 @@ export const SpiritSection = () => {
                       key={drink.id}
                       type="button"
                       onClick={() => openDrinkModal(drink.id)}
-                      className="group flex flex-col items-center gap-1.5 w-[72px] transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 rounded-lg p-1"
+                      className="group flex flex-col items-center gap-1.5 w-[72px] transition-transform duration-200 hover:scale-105 rounded-lg p-1"
                       aria-label={`View ${drink.name}`}
                     >
                       <div className="w-14 h-14 flex items-center justify-center rounded-lg bg-cream-dark/60 border border-border/50 group-hover:border-amber-400/50 transition-colors duration-200">

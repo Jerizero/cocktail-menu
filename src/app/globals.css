@@ -8,6 +8,7 @@
   --amber: #A94E0F;
   --forest: #1E5F32;
   --warm-brown: #6E3A12;
+  --focus-ring: var(--warm-brown);
   --slate-spirit: #4A5A63;
   --gold: #9A6A10;
   --coral: #C93038;
@@ -26,6 +27,7 @@
   --color-amber: var(--amber);
   --color-forest: var(--forest);
   --color-warm-brown: var(--warm-brown);
+  --color-focus-ring: var(--focus-ring);
   --color-slate-spirit: var(--slate-spirit);
   --color-gold: var(--gold);
   --color-coral: var(--coral);
@@ -39,12 +41,12 @@
 
 /* Shared interactive feedback utilities */
 @utility interactive-focus {
-  &:focus {
+  &:focus:not(:focus-visible) {
     outline: none;
   }
 
   &:focus-visible {
-    outline: 2px solid color-mix(in srgb, var(--amber) 55%, transparent);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
     box-shadow: 0 0 0 2px var(--cream);
   }
@@ -160,4 +162,23 @@ html {
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Global keyboard focus indicator — WCAG 2.2 SC 2.4.7 & 1.4.11 */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Preserve system focus outlines in Forced Colors mode for custom-stroked SVG controls */
+svg [tabindex="0"]:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  svg [tabindex="0"]:focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
 }

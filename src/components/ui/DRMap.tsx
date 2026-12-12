@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useCallback } from "react";
+import { useRef, useCallback, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import type { Region } from "@/data/types";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -59,6 +59,11 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
   const isInView = useInView(ref, { once: true, amount: 0.3 });
   const shouldReduceMotion = useReducedMotion();
   const animate = isInView && !shouldReduceMotion;
+  const [focusedRegion, setFocusedRegion] = useState<Region | null>(null);
+  const strokeFor = (region: Region, activeColor: string) =>
+    focusedRegion === region ? "#1C1917" : activeRegion === region ? activeColor : "#A89F91";
+  const strokeWidthFor = (region: Region) =>
+    focusedRegion === region ? 3 : activeRegion === region ? 2 : 1;
 
   const handleClick = useCallback(
     (region: Region) => {
@@ -127,24 +132,20 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
         d={SAMANA_PATH}
         fill="#A94E0F"
         fillOpacity={activeRegion === "samana" ? 0.35 : 0.15}
-        stroke={activeRegion === "samana" ? "#A94E0F" : "#A89F91"}
-        strokeWidth={activeRegion === "samana" ? 2 : 1}
-        className="cursor-pointer focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-[3px]"
+        stroke={strokeFor("samana", "#A94E0F")}
+        strokeWidth={strokeWidthFor("samana")}
+        className="cursor-pointer focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-[3px]"
         tabIndex={0}
         role="button"
         aria-label="Samaná region — Coco Concon Refrescante"
         aria-pressed={activeRegion === "samana"}
         onClick={() => handleClick("samana")}
         onKeyDown={(e) => handleKeyDown(e, "samana")}
+        onFocus={() => setFocusedRegion("samana")}
+        onBlur={() => setFocusedRegion((prev) => (prev === "samana" ? null : prev))}
         whileHover={
           shouldReduceMotion ? { fillOpacity: 0.3 } : { fillOpacity: 0.3, scale: 1.05 }
         }
-        whileFocus={{
-          stroke: "#1C1917",
-          strokeWidth: 3,
-          filter: "drop-shadow(0 0 3px rgba(28, 25, 23, 0.55))",
-          transition: { duration: shouldReduceMotion ? 0 : 0.15, delay: 0 },
-        }}
         initial={animate ? { opacity: 0 } : {}}
         animate={isInView ? { opacity: 1 } : {}}
         transition={{ delay: animate ? 1.3 : 0, duration: shouldReduceMotion ? 0 : 0.5 }}
@@ -156,24 +157,20 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
         d={TENARES_PATH}
         fill="#6E3A12"
         fillOpacity={activeRegion === "tenares" ? 0.35 : 0.15}
-        stroke={activeRegion === "tenares" ? "#6E3A12" : "#A89F91"}
-        strokeWidth={activeRegion === "tenares" ? 2 : 1}
-        className="cursor-pointer focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-[3px]"
+        stroke={strokeFor("tenares", "#6E3A12")}
+        strokeWidth={strokeWidthFor("tenares")}
+        className="cursor-pointer focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-[3px]"
         tabIndex={0}
         role="button"
         aria-label="Tenares region — El Tabaquero Francés"
         aria-pressed={activeRegion === "tenares"}
         onClick={() => handleClick("tenares")}
         onKeyDown={(e) => handleKeyDown(e, "tenares")}
+        onFocus={() => setFocusedRegion("tenares")}
+        onBlur={() => setFocusedRegion((prev) => (prev === "tenares" ? null : prev))}
         whileHover={
           shouldReduceMotion ? { fillOpacity: 0.3 } : { fillOpacity: 0.3, scale: 1.05 }
         }
-        whileFocus={{
-          stroke: "#1C1917",
-          strokeWidth: 3,
-          filter: "drop-shadow(0 0 3px rgba(28, 25, 23, 0.55))",
-          transition: { duration: shouldReduceMotion ? 0 : 0.15, delay: 0 },
-        }}
         initial={animate ? { opacity: 0 } : {}}
         animate={isInView ? { opacity: 1 } : {}}
         transition={{ delay: animate ? 1.5 : 0, duration: shouldReduceMotion ? 0 : 0.5 }}

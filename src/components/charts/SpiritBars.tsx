@@ -118,6 +118,7 @@ export const SpiritBars = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(containerRef, { once: true, margin: "-50px" });
   const [hoveredSpirit, setHoveredSpirit] = useState<string | null>(null);
+  const [focusedSpirit, setFocusedSpirit] = useState<string | null>(null);
 
   const spiritCounts = useMemo(() => computeSpiritCounts(), []);
   const totalDrinks = useMemo(
@@ -178,10 +179,12 @@ export const SpiritBars = ({
           const isDimmed =
             highlightSpirit != null && highlightSpirit !== arc.spirit;
           const isHovered = hoveredSpirit === arc.spirit;
+          const isFocused = focusedSpirit === arc.spirit;
+          const isActive = isHovered || isFocused;
 
-          // Compute slight outward translation for hover/highlight
+          // Compute slight outward translation for hover/focus/highlight
           const midRad = ((arc.midAngle - 90) * Math.PI) / 180;
-          const translateDist = isHighlighted ? 6 : isHovered ? 4 : 0;
+          const translateDist = isHighlighted ? 6 : isActive ? 4 : 0;
           const tx = Math.cos(midRad) * translateDist;
           const ty = Math.sin(midRad) * translateDist;
 
@@ -190,9 +193,12 @@ export const SpiritBars = ({
               key={arc.spirit}
               onMouseEnter={() => setHoveredSpirit(arc.spirit)}
               onMouseLeave={() => setHoveredSpirit(null)}
+              onFocus={() => setFocusedSpirit(arc.spirit)}
+              onBlur={() =>
+                setFocusedSpirit((prev) => (prev === arc.spirit ? null : prev))
+              }
               onClick={() => handleArcClick(arc.spirit)}
               style={{ cursor: handleHighlight ? "pointer" : "default" }}
-              className="focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2"
               role="button"
               tabIndex={0}
               aria-pressed={isHighlighted}
@@ -218,7 +224,7 @@ export const SpiritBars = ({
                     ? {
                         opacity: isDimmed
                           ? 0.25
-                          : isHighlighted || isHovered
+                          : isHighlighted || isActive
                             ? 1
                             : 0.85,
                         scale: 1,
@@ -228,18 +234,18 @@ export const SpiritBars = ({
                     : { opacity: 0, scale: 0.8 }
                 }
                 transition={{
-                  opacity: { duration: 0.2 },
+                  opacity: { duration: shouldReduceMotion ? 0 : 0.2 },
                   scale: {
                     duration: shouldReduceMotion ? 0 : 0.6,
                     delay: shouldReduceMotion ? 0 : i * 0.06,
                     ease: [0.22, 1, 0.36, 1],
                   },
                   translateX: {
-                    duration: 0.25,
+                    duration: shouldReduceMotion ? 0 : 0.25,
                     ease: [0.22, 1, 0.36, 1],
                   },
                   translateY: {
-                    duration: 0.25,
+                    duration: shouldReduceMotion ? 0 : 0.25,
                     ease: [0.22, 1, 0.36, 1],
                   },
                 }}
@@ -259,11 +265,26 @@ export const SpiritBars = ({
                     translateX: tx,
                     translateY: ty,
                   }}
-                  transition={{ duration: 0.2 }}
+                  transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
                   style={{
                     filter: `drop-shadow(0 0 4px ${color})`,
                     transformOrigin: `${CX}px ${CY}px`,
                   }}
+                />
+              )}
+
+              {/* Keyboard focus outline */}
+              {isFocused && (
+                <motion.path
+                  d={arc.path}
+                  fill="none"
+                  stroke="#1C1917"
+                  strokeWidth={2}
+                  strokeLinejoin="round"
+                  initial={false}
+                  animate={{ translateX: tx, translateY: ty }}
+                  transition={{ duration: shouldReduceMotion ? 0 : 0.25, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ transformOrigin: `${CX}px ${CY}px`, pointerEvents: "none" }}
                 />
               )}
             </motion.g>
@@ -326,6 +347,10 @@ export const SpiritBars = ({
               onClick={() => handleArcClick(arc.spirit)}
               onMouseEnter={() => setHoveredSpirit(arc.spirit)}
               onMouseLeave={() => setHoveredSpirit(null)}
+              onFocus={() => setFocusedSpirit(arc.spirit)}
+              onBlur={() =>
+                setFocusedSpirit((prev) => (prev === arc.spirit ? null : prev))
+              }
             >
               <span
                 className="inline-block w-2.5 h-2.5 rounded-full flex-shrink-0 transition-transform duration-200"

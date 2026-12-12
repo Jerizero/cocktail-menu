@@ -59,6 +59,7 @@ const SVG_H = COL_HEADER_H + drinks.length * CELL_H + PADDING * 2;
 const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
   const shouldReduceMotion = useReducedMotion();
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
+  const [focusedRow, setFocusedRow] = useState<number | null>(null);
   const isInteractive = Boolean(onSelectDrink);
 
   const handleRowClick = useCallback(
@@ -119,27 +120,42 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
       {drinks.map((drink, rowIdx) => {
         const y = COL_HEADER_H + rowIdx * CELL_H + PADDING;
         const isHovered = hoveredRow === rowIdx;
+        const isFocused = focusedRow === rowIdx;
+        const isRowActive = isHovered || isFocused;
 
         return (
           <g
             key={drink.id}
             onMouseEnter={() => setHoveredRow(rowIdx)}
             onMouseLeave={() => setHoveredRow(null)}
+            onFocus={isInteractive ? () => setFocusedRow(rowIdx) : undefined}
+            onBlur={
+              isInteractive
+                ? () => setFocusedRow((prev) => (prev === rowIdx ? null : prev))
+                : undefined
+            }
             onClick={isInteractive ? () => handleRowClick(drink.id) : undefined}
             style={{ cursor: isInteractive ? "pointer" : "default" }}
-            className={isInteractive ? "focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2" : undefined}
             role={isInteractive ? "button" : undefined}
             tabIndex={isInteractive ? 0 : undefined}
-            aria-label={isInteractive ? `${getShortName(drink)}: ${DIMENSIONS.map((d) => `${d.label} ${drink.dimensions[d.key]}`).join(", ")}` : undefined}
-            onKeyDown={isInteractive ? (e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                handleRowClick(drink.id);
-              }
-            } : undefined}
+            aria-label={
+              isInteractive
+                ? `${getShortName(drink)}: ${DIMENSIONS.map((d) => `${d.label} ${drink.dimensions[d.key]}`).join(", ")}`
+                : undefined
+            }
+            onKeyDown={
+              isInteractive
+                ? (e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      handleRowClick(drink.id);
+                    }
+                  }
+                : undefined
+            }
           >
             {/* Row highlight background */}
-            {isHovered && (
+            {isRowActive && (
               <motion.rect
                 x={PADDING}
                 y={y}
@@ -159,7 +175,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
               y={y + CELL_H / 2}
               dominantBaseline="middle"
               className="text-[12px] font-medium"
-              fill={isHovered ? "#8C4310" : "#6E3A12"}
+              fill={isRowActive ? "#8C4310" : "#6E3A12"}
             >
               {getShortName(drink)}
             </text>
@@ -203,6 +219,21 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
                 </g>
               );
             })}
+
+            {/* Keyboard focus perimeter stroke */}
+            {isFocused && (
+              <rect
+                x={PADDING}
+                y={y}
+                width={SVG_W - PADDING * 2}
+                height={CELL_H}
+                rx={4}
+                fill="none"
+                stroke="#6E3A12"
+                strokeWidth={2}
+                className="pointer-events-none"
+              />
+            )}
           </g>
         );
       })}
@@ -265,7 +296,7 @@ const MobileHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
           {...(isInteractive ? { type: "button" as const, onClick: () => onSelectDrink?.(drink.id) } : {})}
           className={`w-full text-left p-3 rounded-lg bg-amber-50/50 border border-amber-100${
             isInteractive
-              ? " hover:bg-amber-100/60 active:bg-amber-100 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1917] focus-visible:ring-offset-2"
+              ? " hover:bg-amber-100/60 active:bg-amber-100 transition-colors"
               : ""
           }`}
         >

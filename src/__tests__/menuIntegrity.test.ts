@@ -131,7 +131,28 @@ describe("Menu data integrity", () => {
       (t) => t.id === "enzyme-clarification",
     );
     expect(enzymeClarification).toBeDefined();
-    expect(enzymeClarification!.usedIn).toEqual([9]);
+    expect(enzymeClarification!.usedIn).toEqual([]);
+    expect(enzymeClarification!.sideProject).toBe("Alpine Salt Meadow");
+
+    const pectinexViscosity = techniques.find(
+      (t) => t.id === "pectinex-agar-viscosity",
+    );
+    expect(pectinexViscosity).toBeDefined();
+    expect(pectinexViscosity!.category).toBe("preparation");
+    expect(pectinexViscosity!.usedIn).toEqual([9]);
+    expect(pectinexViscosity!.keyNotes).toMatch(/viscosity/i);
+    expect(pectinexViscosity!.keyNotes).toMatch(/thick and rich/i);
+    expect(pectinexViscosity!.keyNotes).not.toMatch(/coffee filter/i);
+
+    const clarificationTechniques = techniques.filter(
+      (t) => t.category === "clarification",
+    );
+    for (const technique of clarificationTechniques) {
+      expect(
+        technique.usedIn,
+        `Clarification technique "${technique.id}" must not include Habichuela Dulce (#9), which is NOT clarified`,
+      ).not.toContain(9);
+    }
   });
 });
 
@@ -175,6 +196,21 @@ describe("UI count and copy alignment", () => {
     const spiceTeaButton = screen.getByRole("button", { name: /spice tea/i });
     fireEvent.click(spiceTeaButton);
     expect(screen.getByText("Coquito")).toBeInTheDocument();
+
+    // Expanding Enzyme clarification shows Alpine Salt Meadow, not Habichuela Dulce
+    const enzymeButton = screen.getByRole("button", {
+      name: /enzyme clarification/i,
+    });
+    fireEvent.click(enzymeButton);
+    expect(screen.getByText("Alpine Salt Meadow")).toBeInTheDocument();
+    expect(screen.queryByText("Habichuela Dulce")).not.toBeInTheDocument();
+
+    // Expanding Pectinex + agar-agar viscosity shows Habichuela Dulce
+    const viscosityButton = screen.getByRole("button", {
+      name: /pectinex \+ agar-agar viscosity/i,
+    });
+    fireEvent.click(viscosityButton);
+    expect(screen.getByText("Habichuela Dulce")).toBeInTheDocument();
   });
 
   it("describes Coco Concon as fat-washed into scotch for a highball in NarrativeSection", () => {

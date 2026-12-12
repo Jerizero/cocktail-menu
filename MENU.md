@@ -309,7 +309,8 @@ Count distinct flavor voices per drink. If more than 4 (excluding water/ice/bitt
 | Milk clarification + backloading | Sueño | Punch INTO milk. Backload anything without tannins. Triple coffee filter. |
 | Oleo-Tang / Oleocitrate | Sueño | PEELS not zest. Citric acid + Tang as abrasive. |
 | Blender fat-wash | Coco Concon | Flash blend 10-15s, freeze, skim fat cap, strain. |
-| Enzyme clarification (Pectinex) | Alpine cordial, Habichuela Dulce (#9) | Decant + coffee filter polish. |
+| Enzyme clarification (Pectinex) | Alpine Salt Meadow (cordial) | Decant + coffee filter polish. |
+| Pectinex + agar-agar viscosity | Habichuela Dulce (#9) | Pectinex + agar-agar for pourable viscosity — NOT clarified, served thick and rich. |
 | Direct warm infusion | Negroni (plantain in gin) | 24-48hr room temp, freeze, strain. |
 | Oven roast infusion | Negroni (alternative) | 400°F, 20-25 min, no oil needed. |
 | Acid adjustment | Sueño (naranja agria mimic) | Citric + malic acid blend. |

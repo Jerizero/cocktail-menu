@@ -27,8 +27,17 @@ export const techniques: Technique[] = [
     id: "enzyme-clarification",
     name: "Enzyme clarification (Pectinex)",
     category: "clarification",
-    usedIn: [9],
+    usedIn: [],
+    sideProject: "Alpine Salt Meadow",
     keyNotes: "Decant + coffee filter polish.",
+  },
+  {
+    id: "pectinex-agar-viscosity",
+    name: "Pectinex + agar-agar viscosity",
+    category: "preparation",
+    usedIn: [9],
+    keyNotes:
+      "Pectinex + agar-agar for pourable viscosity \u2014 NOT clarified, served thick and rich.",
   },
   {
     id: "direct-warm-infusion",

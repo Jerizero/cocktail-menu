@@ -3,11 +3,9 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { useIsMobile } from "@/hooks/useIsMobile";
 
 export const HeroSection = () => {
   const shouldReduceMotion = useReducedMotion();
-  const isMobile = useIsMobile();
   const sectionRef = useRef<HTMLDivElement>(null);
 
   // Track scroll progress through the hero section
@@ -16,7 +14,7 @@ export const HeroSection = () => {
     offset: ["start start", "end start"],
   });
 
-  // Content-level collapse transforms — text and spacing compress, blobs stay put
+  // Content-level collapse transforms — text and spacing compress
   const contentScale = useTransform(scrollYProgress, [0, 0.8], [1, 0.82]);
   const contentY = useTransform(scrollYProgress, [0, 0.8], [0, -40]);
   const contentOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);

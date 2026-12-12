@@ -14,6 +14,7 @@ const NAV_ITEMS = [
   { id: "spirits", label: "Spirits" },
   { id: "techniques", label: "Techniques" },
   { id: "rnd", label: "R&D Lab" },
+  { id: "inspiration", label: "Influences" },
 ];
 
 const NAV_ITEM_IDS = NAV_ITEMS.map((item) => item.id);
@@ -73,7 +74,7 @@ export const SiteHeader = () => {
 
           {/* Mobile nav trigger */}
           <div className="flex lg:hidden items-center justify-between h-12">
-            <span className="font-serif text-lg text-text-primary">Menu</span>
+            <span className="font-serif text-lg text-text-primary">El Campo</span>
             <button
               ref={triggerRef}
               onClick={() => setMobileOpen(!mobileOpen)}

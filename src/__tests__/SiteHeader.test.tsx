@@ -46,6 +46,7 @@ describe("SiteHeader", () => {
       "Spirits",
       "Techniques",
       "R&D Lab",
+      "Influences",
     ];
 
     const desktopNav = screen.getByRole("navigation");

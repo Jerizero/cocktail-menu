@@ -3,11 +3,9 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { useIsMobile } from "@/hooks/useIsMobile";
 
 export const HeroSection = () => {
   const shouldReduceMotion = useReducedMotion();
-  const isMobile = useIsMobile();
   const sectionRef = useRef<HTMLDivElement>(null);
 
   // Track scroll progress through the hero section
@@ -20,25 +18,20 @@ export const HeroSection = () => {
   const contentScale = useTransform(scrollYProgress, [0, 0.8], [1, 0.82]);
   const contentY = useTransform(scrollYProgress, [0, 0.8], [0, -40]);
   const contentOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
-  // Collapse vertical gaps between text elements
-  const contentGap = useTransform(scrollYProgress, [0, 0.8], [32, 8]);
-  // Collapse the container's bottom margin so dead space closes as content fades
-  const heroMargin = useTransform(scrollYProgress, [0, 0.7], [0, -180]);
 
   const contentStyle = shouldReduceMotion
     ? {}
-    : { scale: contentScale, y: contentY, opacity: contentOpacity, gap: contentGap };
+    : { scale: contentScale, y: contentY, opacity: contentOpacity };
 
   return (
-    <motion.div
+    <div
       ref={sectionRef}
       id="hero"
-      style={shouldReduceMotion ? {} : { marginBottom: heroMargin }}
-      className="relative min-h-[75vh] flex items-center justify-center overflow-hidden px-4"
+      className="relative min-h-[75vh] flex items-center justify-center overflow-hidden px-4 scroll-mt-14 lg:scroll-mt-16"
     >
       <motion.div
         style={contentStyle}
-        className="relative z-10 text-center max-w-3xl mx-auto flex flex-col items-center"
+        className="relative z-10 text-center max-w-3xl mx-auto flex flex-col items-center gap-8"
       >
         <motion.h1
           initial={shouldReduceMotion ? {} : { opacity: 0, y: 30 }}
@@ -90,6 +83,6 @@ export const HeroSection = () => {
           <span>15 Drinks</span>
         </motion.div>
       </motion.div>
-    </motion.div>
+    </div>
   );
 };

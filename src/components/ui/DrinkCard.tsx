@@ -31,7 +31,7 @@ export const stripParentheticals = (label: string): string =>
     .replace(/\s{2,}/g, " ")
     .trim();
 
-export const DrinkCard = ({ drink, index, onClick }: Props) => {
+export const DrinkCard = ({ drink, onClick }: Props) => {
   const shouldReduceMotion = useReducedMotion();
   const spiritColor = SPIRIT_COLORS[drink.spirits[0]] || CATEGORY_COLORS[drink.category];
 
@@ -42,23 +42,11 @@ export const DrinkCard = ({ drink, index, onClick }: Props) => {
       .slice(0, 2);
   }, [drink.dimensions]);
 
-  // Spirit names for display
-  const spiritNames = drink.spirits
-    .map(s => s.charAt(0).toUpperCase() + s.slice(1))
-    .join(" + ");
-
   return (
     <motion.button
       type="button"
       onClick={onClick}
-      initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{
-        duration: shouldReduceMotion ? 0 : 0.4,
-        delay: shouldReduceMotion ? 0 : index * 0.05,
-        ease: [0.22, 1, 0.36, 1],
-      }}
+      initial={false}
       whileHover={shouldReduceMotion ? undefined : { y: -4 }}
       whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
       className="group text-left w-full bg-white/60 border border-border/50 rounded-lg overflow-hidden transition-shadow duration-300 hover:shadow-lg hover:shadow-amber/5 hover:border-amber/30 cursor-pointer interactive-focus"

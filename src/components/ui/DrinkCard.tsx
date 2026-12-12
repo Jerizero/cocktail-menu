@@ -27,6 +27,12 @@ const DIMENSION_LABELS: Record<string, string> = {
   complexity: "complex",
 };
 
+export const stripParentheticals = (label: string): string =>
+  label
+    .replace(/\s*\([^)]*\)/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+
 export const DrinkCard = ({ drink, index, onClick }: Props) => {
   const shouldReduceMotion = useReducedMotion();
   const spiritColor = SPIRIT_COLORS[drink.spirits[0]] || CATEGORY_COLORS[drink.category];
@@ -90,9 +96,9 @@ export const DrinkCard = ({ drink, index, onClick }: Props) => {
 
         {/* Ingredients */}
         <div className="mb-3 space-y-0.5">
-          <p className="text-xs text-text-primary font-medium truncate">{drink.base.split('(')[0].trim()}</p>
+          <p className="text-xs text-text-primary font-medium truncate">{stripParentheticals(drink.base)}</p>
           {drink.modifiers.slice(0, 3).map((mod) => (
-            <p key={mod} className="text-caption text-text-muted truncate">{mod.split('(')[0].trim()}</p>
+            <p key={mod} className="text-caption text-text-muted truncate">{stripParentheticals(mod)}</p>
           ))}
           {drink.modifiers.length > 3 && (
             <p className="text-caption text-text-muted">+{drink.modifiers.length - 3} more</p>

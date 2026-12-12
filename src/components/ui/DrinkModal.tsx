@@ -325,6 +325,29 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
               </div>
             </div>
 
+            {/* Instructions */}
+            {drink.instructions && drink.instructions.length > 0 && (
+              <div className="border-t border-border/50 pt-6">
+                <Eyebrow as="h3" className="mb-3">Instructions</Eyebrow>
+                <ol className="space-y-2.5">
+                  {drink.instructions.map((step, i) => (
+                    <li
+                      key={i}
+                      className="text-sm text-text-secondary leading-relaxed flex items-start gap-3"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="text-xs font-semibold tabular-nums text-amber mt-0.5 shrink-0 w-4 text-right"
+                      >
+                        {i + 1}.
+                      </span>
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+
             {/* Notes */}
             {drink.notes.length > 0 && (
               <div className="border-t border-border/50 pt-6">

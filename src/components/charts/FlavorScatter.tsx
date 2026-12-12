@@ -189,34 +189,34 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
     >
       <g transform={`translate(${MARGIN.left}, ${MARGIN.top})`}>
         {/* Quadrant labels */}
-        <text x={PLOT_W * 0.15} y={24} textAnchor="middle" className="text-[11px]" fill="#D4A574" opacity={0.5}>
+        <text x={PLOT_W * 0.15} y={24} textAnchor="middle" className="text-[11px]" fill="#6B6560">
           Sweet &amp; Light
         </text>
-        <text x={PLOT_W * 0.85} y={24} textAnchor="middle" className="text-[11px]" fill="#D4A574" opacity={0.5}>
+        <text x={PLOT_W * 0.85} y={24} textAnchor="middle" className="text-[11px]" fill="#6B6560">
           Dry &amp; Light
         </text>
-        <text x={PLOT_W * 0.15} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="#D4A574" opacity={0.5}>
+        <text x={PLOT_W * 0.15} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="#6B6560">
           Sweet &amp; Heavy
         </text>
-        <text x={PLOT_W * 0.85} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="#D4A574" opacity={0.5}>
+        <text x={PLOT_W * 0.85} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="#6B6560">
           Dry &amp; Heavy
         </text>
 
         {/* Axis lines through center */}
-        <line x1={0} y1={centerY} x2={PLOT_W} y2={centerY} stroke="#E7E5E4" strokeWidth={0.75} />
-        <line x1={centerX} y1={0} x2={centerX} y2={PLOT_H} stroke="#E7E5E4" strokeWidth={0.75} />
+        <line x1={0} y1={centerY} x2={PLOT_W} y2={centerY} stroke="#8C857F" strokeWidth={0.75} opacity={1} />
+        <line x1={centerX} y1={0} x2={centerX} y2={PLOT_H} stroke="#8C857F" strokeWidth={0.75} opacity={1} />
 
         {/* Axis labels */}
-        <text x={0} y={centerY - 8} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310" opacity={0.7}>
+        <text x={0} y={centerY - 8} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310">
           Sweet
         </text>
-        <text x={PLOT_W} y={centerY - 8} textAnchor="end" className="text-[10px] font-semibold" fill="#8C4310" opacity={0.7}>
+        <text x={PLOT_W} y={centerY - 8} textAnchor="end" className="text-[10px] font-semibold" fill="#8C4310">
           Dry
         </text>
-        <text x={centerX + 8} y={12} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310" opacity={0.7}>
+        <text x={centerX + 8} y={12} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310">
           Light
         </text>
-        <text x={centerX + 8} y={PLOT_H - 4} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310" opacity={0.7}>
+        <text x={centerX + 8} y={PLOT_H - 4} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310">
           Heavy
         </text>
 
@@ -227,8 +227,8 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
           const isHovered = hoveredId === drink.id;
           const isSelected = selectedId === drink.id;
           const hasSelection = selectedId != null;
-          // Dimming: if something is selected, unselected+unhovered dots dim to 0.3
-          const baseOpacity = hasSelection && !isSelected && !isHovered ? 0.3 : isHovered || isSelected ? 0.9 : 0.65;
+          const isUnselected = hasSelection && !isSelected && !isHovered;
+          const baseOpacity = isUnselected ? 0.12 : isHovered || isSelected ? 0.9 : 0.75;
 
           return (
             <g
@@ -281,7 +281,8 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
                 fill={color}
                 fillOpacity={baseOpacity}
                 stroke={isSelected ? "#6E3A12" : isHovered ? "#6E3A12" : color}
-                strokeWidth={isSelected || isHovered ? 2 : 1}
+                strokeOpacity={1}
+                strokeWidth={isSelected || isHovered ? 2 : isUnselected ? 1.5 : 1}
                 initial={
                   shouldReduceMotion
                     ? {}
@@ -387,14 +388,14 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
       >
         <g transform={`translate(${M_MARGIN.left}, ${M_MARGIN.top})`}>
           {/* Axis lines */}
-          <line x1={0} y1={centerY} x2={M_PLOT_W} y2={centerY} stroke="#E7E5E4" strokeWidth={0.75} />
-          <line x1={centerX} y1={0} x2={centerX} y2={M_PLOT_H} stroke="#E7E5E4" strokeWidth={0.75} />
+          <line x1={0} y1={centerY} x2={M_PLOT_W} y2={centerY} stroke="#8C857F" strokeWidth={0.75} opacity={1} />
+          <line x1={centerX} y1={0} x2={centerX} y2={M_PLOT_H} stroke="#8C857F" strokeWidth={0.75} opacity={1} />
 
           {/* Axis labels */}
-          <text x={0} y={-8} className="text-[9px] font-semibold" fill="#8C4310" opacity={0.6}>Sweet</text>
-          <text x={M_PLOT_W} y={-8} textAnchor="end" className="text-[9px] font-semibold" fill="#8C4310" opacity={0.6}>Dry</text>
-          <text x={centerX + 4} y={8} className="text-[9px] font-semibold" fill="#8C4310" opacity={0.6}>Light</text>
-          <text x={centerX + 4} y={M_PLOT_H - 2} className="text-[9px] font-semibold" fill="#8C4310" opacity={0.6}>Heavy</text>
+          <text x={0} y={-8} className="text-[9px] font-semibold" fill="#8C4310">Sweet</text>
+          <text x={M_PLOT_W} y={-8} textAnchor="end" className="text-[9px] font-semibold" fill="#8C4310">Dry</text>
+          <text x={centerX + 4} y={8} className="text-[9px] font-semibold" fill="#8C4310">Light</text>
+          <text x={centerX + 4} y={M_PLOT_H - 2} className="text-[9px] font-semibold" fill="#8C4310">Heavy</text>
 
           {/* Numbered dots */}
           {drinks.map((drink, i) => {
@@ -402,7 +403,8 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
             const color = CATEGORY_COLORS[drink.category];
             const isSelected = selectedId === drink.id;
             const hasSelection = selectedId != null;
-            const dotOpacity = hasSelection && !isSelected ? 0.3 : isSelected ? 0.9 : 0.65;
+            const isUnselected = hasSelection && !isSelected;
+            const dotOpacity = isUnselected ? 0.12 : isSelected ? 0.9 : 0.75;
 
             return (
               <g
@@ -435,7 +437,8 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
                   fill={color}
                   fillOpacity={dotOpacity}
                   stroke={isSelected ? "#6E3A12" : color}
-                  strokeWidth={isSelected ? 2 : 1}
+                  strokeOpacity={1}
+                  strokeWidth={isSelected ? 2 : isUnselected ? 1.5 : 1}
                   initial={shouldReduceMotion ? {} : { r: 0 }}
                   animate={{ r: pos.r, fillOpacity: dotOpacity }}
                   transition={{
@@ -450,7 +453,7 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
                   textAnchor="middle"
                   dominantBaseline="central"
                   className="text-[9px] font-bold pointer-events-none"
-                  fill="#FFFBEB"
+                  fill={isUnselected ? color : "#FFFBEB"}
                 >
                   {i + 1}
                 </text>

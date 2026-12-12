@@ -9,7 +9,7 @@ export const SPIRIT_COLORS: Record<string, string> = {
   rye: "#8C4310",
   bourbon: "#854D0E",
   mezcal: "#A94E0F",
-  clairin: "#D97706",
+  clairin: "#A34B08",
 };
 
 export const CATEGORY_COLORS = {
@@ -27,9 +27,9 @@ export const HEATMAP_SCALE = [
   "#FCD34D",
   "#FBBF24",
   "#F59E0B",
-  "#D97706",
-  "#A94E0F",
-  "#8C4310",
+  "#B04F0C",
+  "#94410D",
+  "#78330B",
 ] as const;
 
 export const getHeatmapColor = (value: number): string => {
@@ -43,5 +43,8 @@ export const getHeatmapColor = (value: number): string => {
   return HEATMAP_SCALE[7];
 };
 
-export const getHeatmapTextColor = (value: number): string =>
-  value >= 7 ? "#FFFBEB" : "#6E3A12";
+export const getHeatmapTextColor = (value: number): string => {
+  if (value >= 7) return "#FFFBEB";
+  if (value >= 6) return "#451A03";
+  return "#6E3A12";
+};

@@ -6,6 +6,7 @@
   --cream: #FDFCFA;
   --cream-dark: #F5F0E8;
   --amber: #A94E0F;
+  --amber-text: #8C3F0A;
   --forest: #1E5F32;
   --warm-brown: #6E3A12;
   --slate-spirit: #4A5A63;
@@ -13,8 +14,9 @@
   --coral: #C93038;
   --text-primary: #1C1917;
   --text-secondary: #57534E;
-  --text-muted: #A8A29E;
+  --text-muted: #6B6560;
   --border: #E7E5E4;
+  --chart-grid: #8C857F;
   color-scheme: only light;
 }
 
@@ -24,6 +26,7 @@
   --color-cream: var(--cream);
   --color-cream-dark: var(--cream-dark);
   --color-amber: var(--amber);
+  --color-amber-text: var(--amber-text);
   --color-forest: var(--forest);
   --color-warm-brown: var(--warm-brown);
   --color-slate-spirit: var(--slate-spirit);
@@ -33,6 +36,7 @@
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
   --color-border: var(--border);
+  --color-chart-grid: var(--chart-grid);
   --font-serif: var(--font-playfair);
   --font-sans: var(--font-inter);
 }

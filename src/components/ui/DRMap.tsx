@@ -127,7 +127,7 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
         d={SAMANA_PATH}
         fill="#A94E0F"
         fillOpacity={activeRegion === "samana" ? 0.35 : 0.15}
-        stroke={activeRegion === "samana" ? "#A94E0F" : "#A89F91"}
+        stroke={activeRegion === "samana" ? "#A94E0F" : "#78716C"}
         strokeWidth={activeRegion === "samana" ? 2 : 1}
         className="cursor-pointer focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-[3px]"
         tabIndex={0}
@@ -156,7 +156,7 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
         d={TENARES_PATH}
         fill="#6E3A12"
         fillOpacity={activeRegion === "tenares" ? 0.35 : 0.15}
-        stroke={activeRegion === "tenares" ? "#6E3A12" : "#A89F91"}
+        stroke={activeRegion === "tenares" ? "#6E3A12" : "#78716C"}
         strokeWidth={activeRegion === "tenares" ? 2 : 1}
         className="cursor-pointer focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-[3px]"
         tabIndex={0}
@@ -206,7 +206,6 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
           x="399"
           y="80"
           fill="#A94E0F"
-          fillOpacity={activeRegion === "samana" ? 0.9 : 0.6}
           fontSize="9"
           fontFamily="var(--font-sans)"
           fontWeight="600"
@@ -220,7 +219,6 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
           x="318"
           y="96"
           fill="#6E3A12"
-          fillOpacity={activeRegion === "tenares" ? 0.9 : 0.6}
           fontSize="9"
           fontFamily="var(--font-sans)"
           fontWeight="600"

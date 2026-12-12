@@ -38,11 +38,12 @@ export const DrinkCard = ({ drink, onClick }: Props) => {
 
   return (
     <motion.button
+      type="button"
       onClick={onClick}
       initial={false}
       whileHover={shouldReduceMotion ? undefined : { y: -4 }}
       whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
-      className="group text-left w-full bg-white/60 border border-border/50 rounded-lg overflow-hidden transition-shadow duration-300 hover:shadow-lg hover:shadow-amber/5 hover:border-amber/30 focus:outline-none focus:ring-2 focus:ring-amber/40 focus:ring-offset-2 focus:ring-offset-cream"
+      className="group text-left w-full bg-white/60 border border-border/50 rounded-lg overflow-hidden transition-shadow duration-300 hover:shadow-lg hover:shadow-amber/5 hover:border-amber/30 cursor-pointer interactive-focus"
       aria-label={`${drink.name} — ${drink.subtitle}. ${drink.visual.garnish}`}
     >
       {/* Illustration area with drink-color wash */}

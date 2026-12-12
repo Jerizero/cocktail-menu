@@ -16,18 +16,22 @@ function isFocusableElement(node: React.ReactNode): node is React.ReactElement<R
 }
 
 export const Tooltip = ({ content, children }: Props) => {
-  const [show, setShow] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const show = hovered || focused;
   const tooltipId = useId();
 
   useEffect(() => {
     if (!show) return;
-    const onKeyDown = (e: KeyboardEvent) => { if (e.key === "Escape") setShow(false); };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { setHovered(false); setFocused(false); }
+    };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [show]);
 
   const handleBlur = (e: React.FocusEvent<HTMLSpanElement>) => {
-    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setShow(false);
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
   };
 
   const hasFocusableChild = isFocusableElement(children);
@@ -43,11 +47,11 @@ export const Tooltip = ({ content, children }: Props) => {
       className="relative inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-2 rounded-sm"
       tabIndex={hasFocusableChild ? undefined : 0}
       aria-describedby={!hasFocusableChild && show ? tooltipId : undefined}
-      onMouseEnter={() => setShow(true)}
-      onMouseLeave={() => setShow(false)}
-      onFocus={() => setShow(true)}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
       onBlur={handleBlur}
-      onTouchStart={() => setShow((v) => !v)}
+      onTouchStart={() => setHovered((v) => !v)}
     >
       {triggerContent}
       {show && (

@@ -50,6 +50,13 @@ describe("Tooltip", () => {
     expect(screen.getByRole("tooltip")).toBeInTheDocument();
     fireEvent.mouseLeave(trigger.parentElement as HTMLElement);
     expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+
+    act(() => trigger.focus());
+    fireEvent.mouseEnter(trigger);
+    fireEvent.mouseLeave(trigger.parentElement as HTMLElement);
+    expect(screen.getByRole("tooltip")).toBeInTheDocument();
+    fireEvent.blur(trigger);
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
   });
 
   it("adds tabIndex=0 only when wrapping a non-focusable element", () => {

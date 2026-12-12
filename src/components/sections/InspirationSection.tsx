@@ -10,7 +10,7 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 const FALLBACK_CARD_STEP = 304;
 const SCROLL_EPSILON = 1;
 const CONTROL_BTN_CLASS =
-  "min-w-[44px] min-h-[44px] w-11 h-11 rounded-lg flex items-center justify-center bg-white text-text-primary border border-border shadow-sm hover:bg-cream-dark transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:bg-cream-dark/80 disabled:text-text-muted/60 disabled:border-border/60 disabled:shadow-none disabled:cursor-not-allowed";
+  "min-w-[44px] min-h-[44px] w-11 h-11 rounded-lg flex items-center justify-center bg-white text-text-primary border border-border shadow-sm hover:bg-cream-dark transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-disabled:bg-cream-dark/80 aria-disabled:text-text-muted/60 aria-disabled:border-border/60 aria-disabled:shadow-none aria-disabled:cursor-not-allowed";
 
 export const InspirationSection = () => {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -26,14 +26,10 @@ export const InspirationSection = () => {
   }, []);
 
   useEffect(() => {
-    const el = scrollContainerRef.current;
-    if (!el) return;
     const frameId = requestAnimationFrame(updateScrollButtons);
-    el.addEventListener("scroll", updateScrollButtons, { passive: true });
     window.addEventListener("resize", updateScrollButtons);
     return () => {
       cancelAnimationFrame(frameId);
-      el.removeEventListener("scroll", updateScrollButtons);
       window.removeEventListener("resize", updateScrollButtons);
     };
   }, [updateScrollButtons]);
@@ -53,6 +49,7 @@ export const InspirationSection = () => {
   );
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
       event.preventDefault();
       scrollByCard(event.key === "ArrowRight" ? 1 : -1);
@@ -77,8 +74,8 @@ export const InspirationSection = () => {
               key={label}
               type="button"
               aria-label={label}
-              disabled={disabled}
-              onClick={() => scrollByCard(dir)}
+              aria-disabled={disabled}
+              onClick={() => { if (!disabled) scrollByCard(dir); }}
               className={CONTROL_BTN_CLASS}
             >
               <svg aria-hidden="true" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 20 20">

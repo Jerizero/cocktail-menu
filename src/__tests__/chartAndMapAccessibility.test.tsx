@@ -61,7 +61,7 @@ describe("DimensionalSection heatmap wiring", () => {
     fireEvent.keyDown(screen.getAllByRole("button", { name: /^Negroni:/i })[0], { key: "Enter" });
     expect(screen.getByTestId("pending-drink")).toHaveTextContent("5");
 
-    fireEvent.keyDown(screen.getAllByRole("button", { name: /^Sueño:/i })[0], { key: " " });
+    fireEvent.keyDown(screen.getAllByRole("button", { name: /^Sueno:/i })[0], { key: " " });
     expect(screen.getByTestId("pending-drink")).toHaveTextContent("1");
   });
 
@@ -129,7 +129,7 @@ describe("FlavorScatter accessibility", () => {
     expect(container.querySelector('[role="img"]')).toBeNull();
     expect(screen.getAllByRole("button")).toHaveLength(drinks.length);
     expect(screen.getByRole("button", { name: /^Chinola:/i })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: /^Sueño:/i })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: /^Sueno:/i })).toHaveAttribute("aria-pressed", "false");
   });
 
   it("uses role=group and exposes keyboard/ARIA semantics on all 15 mobile dots", () => {
@@ -153,7 +153,7 @@ describe("FlavorScatter accessibility", () => {
     fireEvent.keyDown(negroniDot!, { key: "Enter" });
     expect(onSelectDrink).toHaveBeenCalledWith(5);
 
-    fireEvent.keyDown(svg!.querySelector('g[aria-label^="Sueño:"]')!, { key: " " });
+    fireEvent.keyDown(svg!.querySelector('g[aria-label^="Sueno:"]')!, { key: " " });
     expect(onSelectDrink).toHaveBeenCalledWith(1);
   });
 

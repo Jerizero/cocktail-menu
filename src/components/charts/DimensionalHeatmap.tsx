@@ -3,7 +3,7 @@
 import { useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import { drinks } from "@/data/drinks";
-import { DIMENSIONS, getShortName } from "@/lib/chart-data";
+import { DIMENSIONS, getAriaShortName, getShortName } from "@/lib/chart-data";
 import { getHeatmapColor, getHeatmapTextColor } from "@/lib/colors";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useIsMobile } from "@/hooks/useIsMobile";
@@ -98,7 +98,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
             className={isInteractive ? "focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2" : undefined}
             role={isInteractive ? "button" : undefined}
             tabIndex={isInteractive ? 0 : undefined}
-            aria-label={isInteractive ? `${getShortName(drink)}: ${DIMENSIONS.map((d) => `${d.label} ${drink.dimensions[d.key]}`).join(", ")}` : undefined}
+            aria-label={isInteractive ? `${getAriaShortName(drink)}: ${DIMENSIONS.map((d) => `${d.label} ${drink.dimensions[d.key]}`).join(", ")}` : undefined}
             onKeyDown={isInteractive ? (e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();

@@ -20,6 +20,7 @@ export const SHORT_NAMES: Record<number, string> = {
 };
 
 export const getShortName = (drink: Drink): string => SHORT_NAMES[drink.id] ?? drink.name.split(" ")[0];
+export const getAriaShortName = (drink: Drink): string => getShortName(drink).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
 export const getDimensionStats = (key: keyof DimensionalScores, dataset: Drink[] = drinks): DimensionStats => {
   if (dataset.length === 0) return { key, min: 0, max: 0, rangeLabel: "0 - 0", minDrinks: [], maxDrinks: [] };

@@ -120,9 +120,13 @@ export const SpiritBars = ({
   const [hoveredSpirit, setHoveredSpirit] = useState<string | null>(null);
 
   const spiritCounts = useMemo(() => computeSpiritCounts(), []);
-  const totalDrinks = useMemo(
+  const totalSpiritOccurrences = useMemo(
     () => spiritCounts.reduce((sum, s) => sum + s.count, 0),
     [spiritCounts],
+  );
+  const alcoholicDrinkCount = useMemo(
+    () => drinks.filter((d) => d.spirits.length > 0).length,
+    [],
   );
   const uniqueSpirits = spiritCounts.length;
 
@@ -133,8 +137,14 @@ export const SpiritBars = ({
 
     return spiritCounts.map((item, idx) => {
       const prevCount = spiritCounts.slice(0, idx).reduce((s, x) => s + x.count, 0);
-      const startAngle = (prevCount / totalDrinks) * available + idx * GAP_DEGREES;
-      const sweep = (item.count / totalDrinks) * available;
+      const startAngle =
+        totalSpiritOccurrences > 0
+          ? (prevCount / totalSpiritOccurrences) * available + idx * GAP_DEGREES
+          : idx * GAP_DEGREES;
+      const sweep =
+        totalSpiritOccurrences > 0
+          ? (item.count / totalSpiritOccurrences) * available
+          : 0;
       const endAngle = startAngle + sweep;
 
       return {
@@ -145,7 +155,7 @@ export const SpiritBars = ({
         path: describeArc(CX, CY, OUTER_RADIUS, startAngle, endAngle, THICKNESS),
       };
     });
-  }, [spiritCounts, totalDrinks]);
+  }, [spiritCounts, totalSpiritOccurrences]);
 
   const handleArcClick = (spirit: string) => {
     if (!handleHighlight) return;
@@ -156,7 +166,7 @@ export const SpiritBars = ({
     }
   };
 
-  const ariaLabel = `Donut chart showing spirit distribution across ${drinks.length} cocktails. ${spiritCounts
+  const ariaLabel = `Donut chart showing spirit distribution across ${alcoholicDrinkCount} cocktails. ${spiritCounts
     .map(
       (s) =>
         `${SPIRIT_LABELS[s.spirit]}: ${s.count} drink${s.count !== 1 ? "s" : ""}`,
@@ -299,7 +309,7 @@ export const SpiritBars = ({
           className="text-[10px] font-medium"
           fill="#8C4310"
         >
-          {totalDrinks} Drinks
+          {alcoholicDrinkCount} Drinks
         </text>
       </svg>
 

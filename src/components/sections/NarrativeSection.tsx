@@ -84,7 +84,7 @@ export const NarrativeSection = () => {
           className="font-serif text-lg sm:text-xl md:text-2xl text-text-secondary leading-relaxed"
         >
           A caldero full of rice, left to stick and char&mdash;that concon
-          becomes a toasted syrup in a swizzle. Mab&iacute; bark sits in a jar
+          gets fat-washed into scotch for a highball. Mab&iacute; bark sits in a jar
           fermenting for days, then meets rye and lime. Morir
           so&ntilde;ando&mdash;the orange-and-milk drink every Dominican kid
           grew up on&mdash;gets clarified and fortified. Every drink starts in

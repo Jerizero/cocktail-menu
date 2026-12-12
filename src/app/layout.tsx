@@ -22,6 +22,7 @@ export const metadata: Metadata = {
   title: "Dominican-Inspired Cocktail Menu — R&D Collection",
   description:
     "12 cocktails rooted in Dominican food culture, family heritage from Samaná & Tenares. Technique-forward, story-driven.",
+  referrer: "strict-origin-when-cross-origin",
 };
 
 export default function RootLayout({

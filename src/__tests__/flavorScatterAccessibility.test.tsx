@@ -45,13 +45,13 @@ describe("FlavorScatter accessibility and non-color encoding", () => {
     expect(dots).toHaveLength(15);
 
     const cafecitoDot = dots.find((el) =>
-      el.getAttribute("aria-label")?.includes("Cafecito, Carácter"),
+      el.getAttribute("aria-label")?.includes("Cafecito: Carácter"),
     );
     expect(cafecitoDot).toBeDefined();
     expect(cafecitoDot).toHaveAttribute("aria-pressed", "true");
 
     const otherDot = dots.find((el) =>
-      el.getAttribute("aria-label")?.includes("Chinola, Aperitivos"),
+      el.getAttribute("aria-label")?.includes("Chinola: Aperitivos"),
     );
     expect(otherDot).toBeDefined();
     expect(otherDot).toHaveAttribute("aria-pressed", "false");

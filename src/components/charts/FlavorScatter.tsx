@@ -141,6 +141,47 @@ const CategoryShape = ({
   }
 };
 
+const CategoryLegendSwatch = ({ category }: { category: Category }) => {
+  const color = CATEGORY_COLORS[category];
+  switch (category) {
+    case "aperitivos":
+      return (
+        <span
+          aria-hidden="true"
+          className="inline-block w-2.5 h-2.5 rounded-full shrink-0"
+          style={{ backgroundColor: color }}
+        />
+      );
+    case "caracter":
+      return (
+        <span
+          aria-hidden="true"
+          className="inline-block w-2.5 h-2.5 rotate-45 shrink-0"
+          style={{ backgroundColor: color }}
+        />
+      );
+    case "fuertes":
+      return (
+        <span
+          aria-hidden="true"
+          className="inline-block w-2.5 h-2.5 rounded-[2.5px] shrink-0"
+          style={{ backgroundColor: color }}
+        />
+      );
+    case "refrescantes":
+      return (
+        <span
+          aria-hidden="true"
+          className="inline-block w-3 h-2.5 shrink-0"
+          style={{
+            backgroundColor: color,
+            clipPath: "polygon(50% 0%, 100% 100%, 0% 100%)",
+          }}
+        />
+      );
+  }
+};
+
 const CategoryLegend = () => (
   <div
     className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 mb-4 px-4 py-2 rounded-full bg-[#FBF7F0]/80 border border-[#E6DCCB]"
@@ -151,15 +192,7 @@ const CategoryLegend = () => (
         key={category}
         className="flex items-center gap-2 text-xs font-medium text-[#5C564E]"
       >
-        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" className="shrink-0">
-          <CategoryShape
-            category={category}
-            cx={7}
-            cy={7}
-            r={5}
-            fill={CATEGORY_COLORS[category]}
-          />
-        </svg>
+        <CategoryLegendSwatch category={category} />
         <span>{CATEGORY_LABELS[category]}</span>
       </div>
     ))}
@@ -383,11 +416,11 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
                 onBlur={() => setFocusedId((prev) => (prev === drink.id ? null : prev))}
                 onClick={() => onSelectDrink?.(drink.id)}
                 style={{ cursor: onSelectDrink ? "pointer" : "default" }}
-                className="focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#92400E]"
+                className="focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#92400E] focus-visible:outline-offset-2"
                 role="button"
                 tabIndex={0}
                 aria-pressed={isSelected}
-                aria-label={`${getShortName(drink)}, ${categoryLabel}: Sweet ${drink.dimensions.sweet}, Dry ${drink.dimensions.dry}, Bitter ${drink.dimensions.bitter}, Weight ${drink.dimensions.weight}, Complexity ${drink.dimensions.complexity}`}
+                aria-label={`${getShortName(drink)}: ${categoryLabel}, Sweet ${drink.dimensions.sweet}, Dry ${drink.dimensions.dry}, Bitter ${drink.dimensions.bitter}, Weight ${drink.dimensions.weight}, Complexity ${drink.dimensions.complexity}`}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
@@ -511,7 +544,7 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
   const shouldReduceMotion = useReducedMotion();
   const [focusedId, setFocusedId] = useState<number | null>(null);
   const captionId = useId();
-
+  const isInteractive = Boolean(onSelectDrink);
   const MOBILE_W = 360;
   const MOBILE_H = 320;
   const M_MARGIN = { top: 36, right: 20, bottom: 36, left: 36 };
@@ -567,21 +600,21 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
             return (
               <g
                 key={drink.id}
-                onClick={() => onSelectDrink?.(drink.id)}
-                onFocus={() => setFocusedId(drink.id)}
-                onBlur={() => setFocusedId((prev) => (prev === drink.id ? null : prev))}
-                style={{ cursor: onSelectDrink ? "pointer" : "default" }}
-                className="focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#92400E]"
-                role="button"
-                tabIndex={0}
-                aria-pressed={isSelected}
-                aria-label={`${i + 1} ${getShortName(drink)}, ${categoryLabel}: Sweet ${drink.dimensions.sweet}, Dry ${drink.dimensions.dry}, Bitter ${drink.dimensions.bitter}, Weight ${drink.dimensions.weight}, Complexity ${drink.dimensions.complexity}`}
-                onKeyDown={(e) => {
+                onClick={isInteractive ? () => onSelectDrink?.(drink.id) : undefined}
+                onFocus={isInteractive ? () => setFocusedId(drink.id) : undefined}
+                onBlur={isInteractive ? () => setFocusedId((prev) => (prev === drink.id ? null : prev)) : undefined}
+                style={{ cursor: isInteractive ? "pointer" : "default" }}
+                className={isInteractive ? "focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#92400E] focus-visible:outline-offset-2" : undefined}
+                role={isInteractive ? "button" : undefined}
+                tabIndex={isInteractive ? 0 : undefined}
+                aria-pressed={isInteractive ? isSelected : undefined}
+                aria-label={isInteractive ? `${getShortName(drink)}: ${categoryLabel}, Sweet ${drink.dimensions.sweet}, Dry ${drink.dimensions.dry}, Bitter ${drink.dimensions.bitter}, Weight ${drink.dimensions.weight}, Complexity ${drink.dimensions.complexity}` : undefined}
+                onKeyDown={isInteractive ? (e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
                     onSelectDrink?.(drink.id);
                   }
-                }}
+                } : undefined}
               >
                 {/* Invisible hit area for touch targets */}
                 <circle

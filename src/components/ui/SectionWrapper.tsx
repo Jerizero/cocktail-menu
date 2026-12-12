@@ -71,6 +71,7 @@ export const SectionWrapper = ({
   const inner = (
     <motion.section
       id={id}
+      tabIndex={-1}
       initial={noAnimate ? {} : ENTRANCE_INITIAL[entrance]}
       whileInView={noAnimate ? {} : ENTRANCE_ANIMATE[entrance]}
       viewport={{ once: true, margin: "-100px" }}
@@ -79,6 +80,7 @@ export const SectionWrapper = ({
         VARIANT_CLASSES[variant],
         PADDING_CLASSES[padding],
         DRIFT_CLASSES[drift],
+        "focus:outline-none",
         className
       )}
     >

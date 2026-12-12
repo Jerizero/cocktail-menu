@@ -17,7 +17,7 @@ export default function Home() {
   return (
     <ClientProviders>
       <SiteHeader />
-      <main className="relative pt-14 lg:pt-14 overflow-x-clip">
+      <main id="main-content" tabIndex={-1} className="relative pt-14 lg:pt-14 overflow-x-clip focus:outline-none">
         {/* Act I: The Hook */}
         <HeroSection />
         <NarrativeSection />

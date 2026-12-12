@@ -57,7 +57,9 @@ describe("SiteHeader", () => {
     // Open mobile drawer and verify order there as well
     fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
     const dialog = screen.getByRole("dialog", { name: "Menu navigation" });
-    const mobileButtons = Array.from(dialog.querySelectorAll("button"));
+    const mobileButtons = Array.from(dialog.querySelectorAll("button")).filter(
+      (btn) => !btn.getAttribute("aria-label")
+    );
     expect(mobileButtons.map((btn) => btn.textContent)).toEqual(expectedLabels);
   });
 

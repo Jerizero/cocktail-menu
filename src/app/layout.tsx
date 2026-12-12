@@ -34,6 +34,12 @@ export default function RootLayout({
       <body
         className={`${playfair.variable} ${inter.variable} antialiased bg-cream text-text-primary`}
       >
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-3 focus:z-[70] focus:inline-flex focus:items-center focus:rounded-full focus:bg-amber focus:px-3.5 focus:py-1.5 focus:font-sans focus:text-xs focus:font-medium focus:tracking-wide focus:text-cream focus:shadow-md focus:outline-none focus:ring-2 focus:ring-amber focus:ring-offset-2 focus:ring-offset-cream"
+        >
+          Skip to main content
+        </a>
         {children}
       </body>
     </html>

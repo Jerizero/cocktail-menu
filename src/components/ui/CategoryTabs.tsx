@@ -80,7 +80,7 @@ export const CategoryTabs = ({
             tabIndex={isActive ? 0 : -1}
             onClick={() => onChange(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, index)}
-            className={`relative px-4 py-2.5 text-sm font-medium rounded-md cursor-pointer interactive-focus interactive-press ${
+            className={`relative md:shrink-0 min-h-[44px] flex items-center justify-center px-4 py-2.5 text-sm font-medium rounded-md cursor-pointer interactive-focus interactive-press ${
               isActive
                 ? "text-white"
                 : "text-text-secondary hover:text-text-primary"

@@ -70,7 +70,7 @@ export const HeroSection = () => {
             delay: 0.4,
             ease: [0.22, 1, 0.36, 1],
           }}
-          className="text-base sm:text-lg text-text-muted max-w-xl"
+          className="text-base sm:text-lg text-text-secondary max-w-xl"
         >
           15 drinks rooted in family heritage from{" "}
           <span className="text-amber font-medium">Samaná</span> &amp;{" "}

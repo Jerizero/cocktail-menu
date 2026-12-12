@@ -377,6 +377,7 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
 
 const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
   const shouldReduceMotion = useReducedMotion();
+  const [focusedId, setFocusedId] = useState<number | null>(null);
   const isInteractive = Boolean(onSelectDrink);
   const MOBILE_W = 360;
   const MOBILE_H = 320;
@@ -419,15 +420,17 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
             const pos = getMobilePos(drink);
             const color = CATEGORY_COLORS[drink.category];
             const isSelected = selectedId === drink.id;
+            const isFocused = focusedId === drink.id;
             const hasSelection = selectedId != null;
-            const dotOpacity = hasSelection && !isSelected ? 0.3 : isSelected ? 0.9 : 0.65;
+            const dotOpacity = hasSelection && !isSelected && !isFocused ? 0.3 : isSelected || isFocused ? 0.9 : 0.65;
 
             return (
               <g
                 key={drink.id}
+                onFocus={isInteractive ? () => setFocusedId(drink.id) : undefined}
+                onBlur={isInteractive ? () => setFocusedId((prev) => (prev === drink.id ? null : prev)) : undefined}
                 onClick={isInteractive ? () => onSelectDrink?.(drink.id) : undefined}
                 style={{ cursor: isInteractive ? "pointer" : "default" }}
-                className={isInteractive ? "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2" : undefined}
                 role={isInteractive ? "button" : undefined}
                 tabIndex={isInteractive ? 0 : undefined}
                 aria-pressed={isInteractive ? isSelected : undefined}
@@ -446,14 +449,17 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
                   r={pos.r + 8}
                   fill="transparent"
                 />
+                {isFocused && (
+                  <circle cx={pos.x} cy={pos.y} r={pos.r + 4} fill="none" stroke="#6E3A12" strokeWidth={2} className="pointer-events-none" />
+                )}
                 <motion.circle
                   cx={pos.x}
                   cy={pos.y}
                   r={pos.r}
                   fill={color}
                   fillOpacity={dotOpacity}
-                  stroke={isSelected ? "#6E3A12" : color}
-                  strokeWidth={isSelected ? 2 : 1}
+                  stroke={isSelected || isFocused ? "#6E3A12" : color}
+                  strokeWidth={isSelected || isFocused ? 2 : 1}
                   initial={shouldReduceMotion ? {} : { r: 0 }}
                   animate={{ r: pos.r, fillOpacity: dotOpacity }}
                   transition={{

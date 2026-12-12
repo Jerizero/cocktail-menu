@@ -11,12 +11,14 @@ import { SpiritSection } from "@/components/sections/SpiritSection";
 import { drinks } from "@/data/drinks";
 
 vi.mock("@/hooks/useReducedMotion", () => ({ useReducedMotion: () => true }));
-vi.mock("@/hooks/useIsMobile", () => ({ useIsMobile: () => false }));
+let mockIsMobile = false;
+vi.mock("@/hooks/useIsMobile", () => ({ useIsMobile: () => mockIsMobile }));
 vi.mock("@/hooks/useDrinkNavigation", () => ({
   useDrinkNavigation: () => ({ openDrinkModal: vi.fn(), closeDrinkModal: vi.fn(), activeDrinkId: null }),
 }));
 
 beforeEach(() => {
+  mockIsMobile = false;
   class MockIntersectionObserver {
     observe = vi.fn();
     unobserve = vi.fn();
@@ -89,6 +91,24 @@ describe("FlavorScatter keyboard focus parity", () => {
     fireEvent.blur(firstDot);
     expect(firstDot.querySelector(ringSelector)).toBeNull();
     expect(labels[0]).toHaveAttribute("fill", "#8C4310");
+  });
+
+  it("renders a 2px #6E3A12 offset focus ring on mobile dot focus and clears on blur", () => {
+    mockIsMobile = true;
+    const { container } = render(<FlavorScatter onSelectDrink={vi.fn()} />);
+    const dots = container.querySelectorAll('svg g[role="button"]');
+    expect(dots.length).toBe(drinks.length);
+
+    const ringSelector = 'circle[fill="none"][stroke="#6E3A12"]';
+    expect(dots[0].querySelector(ringSelector)).toBeNull();
+
+    fireEvent.focus(dots[0]);
+    const focusRing = dots[0].querySelector(ringSelector);
+    expect(focusRing).not.toBeNull();
+    expect(focusRing).toHaveAttribute("stroke-width", "2");
+
+    fireEvent.blur(dots[0]);
+    expect(dots[0].querySelector(ringSelector)).toBeNull();
   });
 });
 

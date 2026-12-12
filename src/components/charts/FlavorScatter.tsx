@@ -431,7 +431,7 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
                 {/* Selection / keyboard focus ring matching marker shape */}
                 {(isSelected || isFocused) && (
                   <motion.g
-                    style={{ transformOrigin: `${pos.x}px ${pos.y}px` }}
+                    style={{ transformBox: "fill-box", transformOrigin: "center" }}
                     initial={shouldReduceMotion || !isSelected ? { opacity: 0.9, scale: 1 } : { opacity: 0.85, scale: 1 }}
                     animate={
                       isSelected && !shouldReduceMotion
@@ -457,7 +457,7 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
                 )}
 
                 <motion.g
-                  style={{ transformOrigin: `${pos.x}px ${pos.y}px` }}
+                  style={{ transformBox: "fill-box", transformOrigin: "center" }}
                   initial={shouldReduceMotion ? false : { scale: 0, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={{
@@ -637,7 +637,7 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
                 )}
 
                 <motion.g
-                  style={{ transformOrigin: `${pos.x}px ${pos.y}px` }}
+                  style={{ transformBox: "fill-box", transformOrigin: "center" }}
                   initial={shouldReduceMotion ? false : { scale: 0 }}
                   animate={{ scale: 1 }}
                   transition={{

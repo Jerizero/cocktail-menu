@@ -3,9 +3,10 @@ import { render, screen, fireEvent, within } from "@testing-library/react";
 import { FlavorScatter } from "@/components/charts/FlavorScatter";
 
 let mockIsMobile = false;
+let mockReducedMotion = true;
 
 vi.mock("@/hooks/useIsMobile", () => ({ useIsMobile: () => mockIsMobile }));
-vi.mock("@/hooks/useReducedMotion", () => ({ useReducedMotion: () => true }));
+vi.mock("@/hooks/useReducedMotion", () => ({ useReducedMotion: () => mockReducedMotion }));
 
 class MockIntersectionObserver {
   observe = vi.fn();
@@ -15,6 +16,7 @@ class MockIntersectionObserver {
 
 beforeEach(() => {
   mockIsMobile = false;
+  mockReducedMotion = true;
   vi.stubGlobal("IntersectionObserver", MockIntersectionObserver);
 });
 
@@ -84,5 +86,41 @@ describe("FlavorScatter accessibility and non-color encoding", () => {
     expect(legendButtons).toHaveLength(15);
     expect(legendButtons[1]).toHaveAttribute("aria-pressed", "true");
     expect(legendButtons[1].getAttribute("aria-label")).toContain("Aperitivos");
+  });
+
+  it("anchors desktop and mobile motion.g scale transforms to fill-box center when reduced motion is off", () => {
+    mockReducedMotion = false;
+
+    const { container: desktopContainer } = render(
+      <FlavorScatter onSelectDrink={vi.fn()} selectedId={7} />,
+    );
+    const selectedDesktopDot = within(
+      desktopContainer.querySelector('svg[role="group"]') as unknown as HTMLElement,
+    )
+      .getAllByRole("button")
+      .find((el) => el.getAttribute("aria-pressed") === "true");
+    expect(selectedDesktopDot).toBeDefined();
+
+    // Selected desktop dot has both the pulsing selection ring motion.g and the marker motion.g
+    const desktopMotionGroups = selectedDesktopDot!.querySelectorAll(":scope > g");
+    expect(desktopMotionGroups).toHaveLength(2);
+    for (const group of desktopMotionGroups) {
+      const styleAttr = group.getAttribute("style") ?? "";
+      expect(styleAttr).toContain("transform-box: fill-box");
+      expect(styleAttr).toMatch(/transform-origin:\s*(center|50% 50%)/);
+    }
+
+    mockIsMobile = true;
+    const { container: mobileContainer } = render(
+      <FlavorScatter onSelectDrink={vi.fn()} selectedId={2} />,
+    );
+    const mobileDots = within(
+      mobileContainer.querySelector('svg[role="group"]') as unknown as HTMLElement,
+    ).getAllByRole("button");
+    const mobileMotionGroups = mobileDots[0].querySelectorAll(":scope > g");
+    expect(mobileMotionGroups).toHaveLength(1);
+    const mobileStyleAttr = mobileMotionGroups[0].getAttribute("style") ?? "";
+    expect(mobileStyleAttr).toContain("transform-box: fill-box");
+    expect(mobileStyleAttr).toMatch(/transform-origin:\s*(center|50% 50%)/);
   });
 });

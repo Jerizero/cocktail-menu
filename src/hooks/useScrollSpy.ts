@@ -9,19 +9,15 @@ export const useScrollSpy = (sectionIds: string[]): string => {
     const visibleIds = new Set<string>();
 
     const updateActive = () => {
-      if (visibleIds.size === 0) return;
       const atBottom =
+        window.scrollY > 0 &&
         window.scrollY + window.innerHeight >=
-        document.documentElement.scrollHeight - 2;
-      if (atBottom) {
-        const lastVisible = [...sectionIds]
-          .reverse()
-          .find((id) => visibleIds.has(id));
-        if (lastVisible) {
-          setActiveId(lastVisible);
-          return;
-        }
+          document.documentElement.scrollHeight - 2;
+      if (atBottom && sectionIds.length > 0) {
+        setActiveId(sectionIds[sectionIds.length - 1]);
+        return;
       }
+      if (visibleIds.size === 0) return;
       const firstVisible = sectionIds.find((id) => visibleIds.has(id));
       if (firstVisible) {
         setActiveId(firstVisible);
@@ -50,7 +46,12 @@ export const useScrollSpy = (sectionIds: string[]): string => {
       observer.observe(el);
     }
 
-    return () => observer.disconnect();
+    window.addEventListener("scroll", updateActive, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", updateActive);
+    };
   }, [sectionIds]);
 
   return activeId;

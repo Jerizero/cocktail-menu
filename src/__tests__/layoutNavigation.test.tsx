@@ -1,11 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, act } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { DrinkCard } from "@/components/ui/DrinkCard";
 import { SiteHeader } from "@/components/ui/SiteHeader";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { drinks } from "@/data/drinks";
+import { useScrollSpy } from "@/hooks/useScrollSpy";
 
 let observerCallback: IntersectionObserverCallback | null = null;
 let observerOptions: IntersectionObserverInit | undefined;
@@ -167,5 +168,69 @@ describe("SiteHeader & useScrollSpy", () => {
     render(<SiteHeader />);
     expect(observerCallback).not.toBeNull();
     expect(observerOptions?.rootMargin).toBe("-80px 0px -55% 0px");
+  });
+
+  it("selects first intersecting section at scrollY === 0 even when page fits viewport, and selects last section at real document bottom", () => {
+    const ids = ["hero", "rnd", "inspiration"];
+    const Harness = () => {
+      const active = useScrollSpy(ids);
+      return (
+        <div>
+          <span data-testid="active-id">{active}</span>
+          {ids.map((id) => (
+            <section key={id} id={id} />
+          ))}
+        </div>
+      );
+    };
+
+    const setScrollMetrics = (scrollY: number, innerHeight: number, scrollHeight: number) => {
+      Object.defineProperty(window, "scrollY", { value: scrollY, configurable: true });
+      Object.defineProperty(window, "innerHeight", { value: innerHeight, configurable: true });
+      Object.defineProperty(document.documentElement, "scrollHeight", {
+        value: scrollHeight,
+        configurable: true,
+      });
+    };
+
+    setScrollMetrics(0, 900, 800);
+    render(<Harness />);
+
+    const heroEl = document.getElementById("hero")!;
+    const rndEl = document.getElementById("rnd")!;
+    const makeEntry = (target: Element, isIntersecting: boolean) =>
+      ({ target, isIntersecting }) as unknown as IntersectionObserverEntry;
+
+    act(() => {
+      observerCallback?.(
+        [makeEntry(heroEl, true), makeEntry(rndEl, true)],
+        {} as IntersectionObserver
+      );
+    });
+    expect(screen.getByTestId("active-id").textContent).toBe("hero");
+
+    // Scroll to document bottom while only #rnd intersects (e.g. #inspiration sits in bottom 55%)
+    setScrollMetrics(1200, 800, 2000);
+    act(() => {
+      observerCallback?.(
+        [makeEntry(heroEl, false), makeEntry(rndEl, true)],
+        {} as IntersectionObserver
+      );
+    });
+    expect(screen.getByTestId("active-id").textContent).toBe("inspiration");
+
+    // Scroll up from bottom without intersection changes -> restores #rnd
+    setScrollMetrics(900, 800, 2000);
+    act(() => {
+      window.dispatchEvent(new Event("scroll"));
+    });
+    expect(screen.getByTestId("active-id").textContent).toBe("rnd");
+
+    // Scroll back to bottom without intersection changes -> highlights #inspiration
+    setScrollMetrics(1200, 800, 2000);
+    act(() => {
+      window.dispatchEvent(new Event("scroll"));
+    });
+    expect(screen.getByTestId("active-id").textContent).toBe("inspiration");
   });
 });

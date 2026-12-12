@@ -17,10 +17,10 @@ const NAV_ITEMS = [
   { id: "inspiration", label: "Influences" },
 ];
 
-const NAV_SECTION_IDS = NAV_ITEMS.map((item) => item.id);
+const NAV_ITEM_IDS = NAV_ITEMS.map((item) => item.id);
 
 export const SiteHeader = () => {
-  const activeSection = useScrollSpy(NAV_SECTION_IDS);
+  const activeSection = useScrollSpy(NAV_ITEM_IDS);
   const [mobileOpen, setMobileOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
 

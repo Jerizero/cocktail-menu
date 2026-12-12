@@ -643,7 +643,7 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
       </svg>
 
       {/* Drink legend / key */}
-      <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 px-2">
+      <div className="mt-3 grid grid-cols-2 gap-x-2 gap-y-1.5 px-2">
         {drinks.map((drink, i) => {
           const isSelected = selectedId === drink.id;
           const categoryLabel = CATEGORY_LABELS[drink.category];
@@ -655,8 +655,8 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
               aria-pressed={isSelected}
               aria-label={`${i + 1} ${shortName}, ${categoryLabel}`}
               onClick={() => onSelectDrink?.(drink.id)}
-              className={`flex items-center gap-1.5 text-left py-1 rounded px-1.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#92400E] focus-visible:ring-offset-1 ${
-                isSelected ? "bg-amber-100/80 font-semibold" : "hover:bg-amber-50"
+              className={`touch-target flex items-center gap-1.5 min-w-0 w-full text-left py-2 px-2 rounded-md cursor-pointer interactive-focus interactive-press ${
+                isSelected ? "bg-amber/10 font-semibold" : "hover:bg-amber-50"
               }`}
             >
               <span className="relative w-5 h-5 flex items-center justify-center shrink-0">

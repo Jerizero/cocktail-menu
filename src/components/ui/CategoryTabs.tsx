@@ -62,7 +62,7 @@ export const CategoryTabs = ({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className="flex gap-1 p-1 bg-cream-dark rounded-lg w-full md:w-fit overflow-x-auto"
+      className="flex gap-1 p-1 bg-surface-elevated rounded-lg w-full md:w-fit overflow-x-auto"
       style={{ scrollbarWidth: "none", WebkitOverflowScrolling: "touch" }}
     >
       {TABS.map((tab, index) => {
@@ -83,7 +83,7 @@ export const CategoryTabs = ({
             onKeyDown={(e) => handleKeyDown(e, index)}
             className={`relative shrink-0 px-4 py-2.5 text-sm font-medium rounded-md cursor-pointer interactive-focus interactive-press ${
               isActive
-                ? "text-white"
+                ? "text-on-accent"
                 : "text-text-secondary hover:text-text-primary"
             }`}
           >

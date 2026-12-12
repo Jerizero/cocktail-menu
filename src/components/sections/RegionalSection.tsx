@@ -36,7 +36,7 @@ const RegionDetail = ({ regionId }: { regionId: Region }) => {
           <button
             type="button"
             onClick={() => openDrinkModal(drink.id)}
-            className="text-amber font-semibold hover:text-amber-700 transition-colors cursor-pointer"
+            className="text-amber font-semibold hover:text-accent-hover transition-colors cursor-pointer"
           >
             {drink.name} →
           </button>
@@ -74,7 +74,7 @@ export const RegionalSection = () => {
   const [activeRegion, setActiveRegion] = useState<Region | null>(null);
 
   return (
-    <SectionWrapper id="roots" variant="full-bleed" padding="xl" entrance="none" bg="bg-gradient-to-b from-transparent via-cream-dark/30 to-transparent">
+    <SectionWrapper id="roots" variant="full-bleed" padding="xl" entrance="none" bg="bg-gradient-to-b from-transparent via-surface-elevated/40 to-transparent">
       {/* Decorative topographic lines */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-[0.04]" aria-hidden="true">
         <svg className="w-full h-full" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" fill="none">
@@ -82,7 +82,7 @@ export const RegionalSection = () => {
             <path
               key={i}
               d={`M0,${80 + i * 50} C200,${60 + i * 50 + (i % 2 === 0 ? 30 : -20)} 400,${90 + i * 50 + (i % 2 === 0 ? -20 : 30)} 600,${75 + i * 50} C700,${70 + i * 50 + (i % 2 === 0 ? 15 : -15)} 800,${85 + i * 50}`}
-              stroke="#6E3A12"
+              stroke="var(--warm-brown)"
               strokeWidth="1"
             />
           ))}

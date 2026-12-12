@@ -23,7 +23,7 @@ export const SideProjectsSection = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-50px" }}
               transition={{ duration: 0.4, delay: i * 0.1 }}
-              className="bg-cream-dark border border-border rounded-2xl p-6 md:p-8 flex flex-col"
+              className="bg-surface border border-border rounded-2xl p-6 md:p-8 flex flex-col"
             >
               <div className="flex items-start justify-between gap-3 mb-4">
                 <div>

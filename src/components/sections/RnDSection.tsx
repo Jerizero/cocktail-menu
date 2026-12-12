@@ -39,7 +39,7 @@ export const RnDSection = () => {
         <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <pattern id="lab-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#6E3A12" strokeWidth="0.5"/>
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--warm-brown)" strokeWidth="0.5"/>
             </pattern>
           </defs>
           <rect width="100%" height="100%" fill="url(#lab-grid)" />
@@ -77,7 +77,7 @@ export const RnDSection = () => {
                       whileInView={{ opacity: 1 }}
                       viewport={{ once: true }}
                       transition={{ duration: 0.3 }}
-                      className="bg-cream-dark border border-border rounded-lg px-4 py-3"
+                      className="bg-surface border border-border rounded-lg px-4 py-3"
                     >
                       <button
                         type="button"

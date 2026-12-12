@@ -22,7 +22,7 @@ export const InspirationCard = ({ inspiration, index }: Props) => {
         delay: index * 0.08,
         ease: [0.22, 1, 0.36, 1],
       }}
-      className="flex-shrink-0 w-72 snap-start bg-white/60 border border-border/50 rounded-lg p-5 hover:border-amber/30 transition-colors duration-200"
+      className="flex-shrink-0 w-72 snap-start bg-surface border border-border/70 rounded-lg p-5 hover:border-amber/40 transition-colors duration-200"
     >
       <p className="font-serif text-lg text-text-primary mb-1">
         {inspiration.name}

@@ -35,7 +35,7 @@ export const SpiritSection = () => {
     : [];
 
   return (
-    <SectionWrapper id="spirits" variant="contained" padding="md" drift="left" bg="bg-[#F5F0E8]/60">
+    <SectionWrapper id="spirits" variant="contained" padding="md" drift="left" bg="bg-surface-elevated/60">
       <SectionHeading
         title="Spirit Distribution"
         subtitle="The base spirits that anchor each drink"
@@ -52,7 +52,7 @@ export const SpiritSection = () => {
         {/* Right: Narrative sidebar + connected drinks */}
         <div className="flex flex-col gap-6">
           <div className="space-y-3">
-            <h3 className="font-serif text-lg text-amber-900 font-semibold leading-snug">
+            <h3 className="font-serif text-lg text-foreground font-semibold leading-snug">
               Rum Anchors the Menu
             </h3>
             <p className="text-text-muted text-sm leading-relaxed">
@@ -83,10 +83,10 @@ export const SpiritSection = () => {
                       key={drink.id}
                       type="button"
                       onClick={() => openDrinkModal(drink.id)}
-                      className="group flex flex-col items-center gap-1.5 w-[72px] transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 rounded-lg p-1"
+                      className="group flex flex-col items-center gap-1.5 w-[72px] transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-lg p-1"
                       aria-label={`View ${drink.name}`}
                     >
-                      <div className="w-14 h-14 flex items-center justify-center rounded-lg bg-cream-dark/60 border border-border/50 group-hover:border-amber-400/50 transition-colors duration-200">
+                      <div className="w-14 h-14 flex items-center justify-center rounded-lg bg-surface border border-border/60 group-hover:border-amber/50 transition-colors duration-200">
                         <DrinkIllustration
                           visual={drink.visual}
                           size="card"

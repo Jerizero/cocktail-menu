@@ -151,19 +151,19 @@ const Annotation = ({
       y1={fromY}
       x2={toX}
       y2={toY}
-      stroke="#6E3A12"
+      stroke="var(--chart-annotation)"
       strokeWidth={1}
       strokeDasharray="3 2"
-      opacity={0.6}
+      opacity={0.7}
     />
     {/* Arrow tip */}
-    <circle cx={toX} cy={toY} r={2.5} fill="#6E3A12" opacity={0.6} />
+    <circle cx={toX} cy={toY} r={2.5} fill="var(--chart-annotation)" opacity={0.7} />
     <text
       x={fromX}
       y={fromY - 6}
       textAnchor={textAnchor}
       className="text-[11px] font-medium italic"
-      fill="#6E3A12"
+      fill="var(--chart-annotation)"
     >
       {text}
     </text>
@@ -189,34 +189,34 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
     >
       <g transform={`translate(${MARGIN.left}, ${MARGIN.top})`}>
         {/* Quadrant labels */}
-        <text x={PLOT_W * 0.15} y={24} textAnchor="middle" className="text-[11px]" fill="#D4A574" opacity={0.5}>
+        <text x={PLOT_W * 0.15} y={24} textAnchor="middle" className="text-[11px]" fill="var(--chart-quadrant)" opacity={0.75}>
           Sweet &amp; Light
         </text>
-        <text x={PLOT_W * 0.85} y={24} textAnchor="middle" className="text-[11px]" fill="#D4A574" opacity={0.5}>
+        <text x={PLOT_W * 0.85} y={24} textAnchor="middle" className="text-[11px]" fill="var(--chart-quadrant)" opacity={0.75}>
           Dry &amp; Light
         </text>
-        <text x={PLOT_W * 0.15} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="#D4A574" opacity={0.5}>
+        <text x={PLOT_W * 0.15} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="var(--chart-quadrant)" opacity={0.75}>
           Sweet &amp; Heavy
         </text>
-        <text x={PLOT_W * 0.85} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="#D4A574" opacity={0.5}>
+        <text x={PLOT_W * 0.85} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="var(--chart-quadrant)" opacity={0.75}>
           Dry &amp; Heavy
         </text>
 
         {/* Axis lines through center */}
-        <line x1={0} y1={centerY} x2={PLOT_W} y2={centerY} stroke="#E7E5E4" strokeWidth={0.75} />
-        <line x1={centerX} y1={0} x2={centerX} y2={PLOT_H} stroke="#E7E5E4" strokeWidth={0.75} />
+        <line x1={0} y1={centerY} x2={PLOT_W} y2={centerY} stroke="var(--chart-grid)" strokeWidth={0.75} />
+        <line x1={centerX} y1={0} x2={centerX} y2={PLOT_H} stroke="var(--chart-grid)" strokeWidth={0.75} />
 
         {/* Axis labels */}
-        <text x={0} y={centerY - 8} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310" opacity={0.7}>
+        <text x={0} y={centerY - 8} textAnchor="start" className="text-[10px] font-semibold" fill="var(--chart-axis)" opacity={0.85}>
           Sweet
         </text>
-        <text x={PLOT_W} y={centerY - 8} textAnchor="end" className="text-[10px] font-semibold" fill="#8C4310" opacity={0.7}>
+        <text x={PLOT_W} y={centerY - 8} textAnchor="end" className="text-[10px] font-semibold" fill="var(--chart-axis)" opacity={0.85}>
           Dry
         </text>
-        <text x={centerX + 8} y={12} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310" opacity={0.7}>
+        <text x={centerX + 8} y={12} textAnchor="start" className="text-[10px] font-semibold" fill="var(--chart-axis)" opacity={0.85}>
           Light
         </text>
-        <text x={centerX + 8} y={PLOT_H - 4} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310" opacity={0.7}>
+        <text x={centerX + 8} y={PLOT_H - 4} textAnchor="start" className="text-[10px] font-semibold" fill="var(--chart-axis)" opacity={0.85}>
           Heavy
         </text>
 
@@ -278,7 +278,7 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
                 r={pos.r}
                 fill={color}
                 fillOpacity={baseOpacity}
-                stroke={isSelected ? "#6E3A12" : isHovered ? "#6E3A12" : color}
+                stroke={isSelected ? "var(--chart-stroke-active)" : isHovered ? "var(--chart-stroke-active)" : color}
                 strokeWidth={isSelected || isHovered ? 2 : 1}
                 initial={
                   shouldReduceMotion
@@ -312,7 +312,7 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
               textAnchor={placement.anchor}
               dominantBaseline="middle"
               className="text-[11px] font-medium pointer-events-none"
-              fill={hoveredId === drink.id ? "#6E3A12" : "#8C4310"}
+              fill={hoveredId === drink.id ? "var(--chart-label-active)" : "var(--chart-label)"}
               opacity={hoveredId === drink.id ? 1 : 0.85}
             >
               {getShortName(drink)}
@@ -384,14 +384,14 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
       >
         <g transform={`translate(${M_MARGIN.left}, ${M_MARGIN.top})`}>
           {/* Axis lines */}
-          <line x1={0} y1={centerY} x2={M_PLOT_W} y2={centerY} stroke="#E7E5E4" strokeWidth={0.75} />
-          <line x1={centerX} y1={0} x2={centerX} y2={M_PLOT_H} stroke="#E7E5E4" strokeWidth={0.75} />
+          <line x1={0} y1={centerY} x2={M_PLOT_W} y2={centerY} stroke="var(--chart-grid)" strokeWidth={0.75} />
+          <line x1={centerX} y1={0} x2={centerX} y2={M_PLOT_H} stroke="var(--chart-grid)" strokeWidth={0.75} />
 
           {/* Axis labels */}
-          <text x={0} y={-8} className="text-[9px] font-semibold" fill="#8C4310" opacity={0.6}>Sweet</text>
-          <text x={M_PLOT_W} y={-8} textAnchor="end" className="text-[9px] font-semibold" fill="#8C4310" opacity={0.6}>Dry</text>
-          <text x={centerX + 4} y={8} className="text-[9px] font-semibold" fill="#8C4310" opacity={0.6}>Light</text>
-          <text x={centerX + 4} y={M_PLOT_H - 2} className="text-[9px] font-semibold" fill="#8C4310" opacity={0.6}>Heavy</text>
+          <text x={0} y={-8} className="text-[9px] font-semibold" fill="var(--chart-axis)" opacity={0.85}>Sweet</text>
+          <text x={M_PLOT_W} y={-8} textAnchor="end" className="text-[9px] font-semibold" fill="var(--chart-axis)" opacity={0.85}>Dry</text>
+          <text x={centerX + 4} y={8} className="text-[9px] font-semibold" fill="var(--chart-axis)" opacity={0.85}>Light</text>
+          <text x={centerX + 4} y={M_PLOT_H - 2} className="text-[9px] font-semibold" fill="var(--chart-axis)" opacity={0.85}>Heavy</text>
 
           {/* Numbered dots */}
           {drinks.map((drink, i) => {
@@ -420,7 +420,7 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
                   r={pos.r}
                   fill={color}
                   fillOpacity={dotOpacity}
-                  stroke={isSelected ? "#6E3A12" : color}
+                  stroke={isSelected ? "var(--chart-stroke-active)" : color}
                   strokeWidth={isSelected ? 2 : 1}
                   initial={shouldReduceMotion ? {} : { r: 0 }}
                   animate={{ r: pos.r, fillOpacity: dotOpacity }}
@@ -436,7 +436,7 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
                   textAnchor="middle"
                   dominantBaseline="central"
                   className="text-[9px] font-bold pointer-events-none"
-                  fill="#FFFBEB"
+                  fill="var(--on-accent)"
                 >
                   {i + 1}
                 </text>
@@ -455,19 +455,19 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
             aria-pressed={selectedId === drink.id}
             onClick={() => onSelectDrink?.(drink.id)}
             className={`touch-target flex items-center gap-1.5 min-w-0 w-full text-left py-2 px-2 rounded-md cursor-pointer interactive-focus interactive-press ${
-              selectedId === drink.id ? "bg-amber/10" : "hover:bg-amber-50"
+              selectedId === drink.id ? "bg-amber/10" : "hover:bg-surface-elevated"
             }`}
           >
             <span
               className="w-4 h-4 rounded-full text-[9px] font-bold flex items-center justify-center shrink-0"
               style={{
                 backgroundColor: CATEGORY_COLORS[drink.category],
-                color: "#FFFBEB",
+                color: "var(--on-accent)",
               }}
             >
               {i + 1}
             </span>
-            <span className="text-[11px] text-amber-900 truncate">
+            <span className="text-[11px] text-foreground truncate">
               {getShortName(drink)}
             </span>
           </button>

@@ -55,7 +55,7 @@ export const DrinkCard = ({ drink, index, onClick }: Props) => {
       }}
       whileHover={shouldReduceMotion ? undefined : { y: -4 }}
       whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
-      className="group text-left w-full bg-white/60 border border-border/50 rounded-lg overflow-hidden transition-shadow duration-300 hover:shadow-lg hover:shadow-amber/5 hover:border-amber/30 cursor-pointer interactive-focus"
+      className="group text-left w-full bg-surface border border-border/70 rounded-lg overflow-hidden transition-shadow duration-300 hover:shadow-lg hover:shadow-amber/5 hover:border-amber/40 cursor-pointer interactive-focus"
       aria-label={`${drink.name} — ${drink.subtitle}. ${drink.visual.garnish}`}
     >
       {/* Illustration area with drink-color wash */}
@@ -103,7 +103,7 @@ export const DrinkCard = ({ drink, index, onClick }: Props) => {
         <div className="space-y-1.5">
           {topDimensions.map(([key, value]) => (
             <div key={key} className="flex items-center gap-2">
-              <div className="flex-1 h-1.5 rounded-full bg-cream-dark overflow-hidden">
+              <div className="flex-1 h-1.5 rounded-full bg-surface-elevated overflow-hidden">
                 <div
                   className="h-full rounded-full transition-all duration-500"
                   style={{

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type KeyboardEvent } from "react";
 import { motion } from "framer-motion";
 import type { Category } from "@/data/types";
 import { CATEGORY_COLORS } from "@/lib/colors";
@@ -35,7 +35,7 @@ export const CategoryTabs = ({
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const handleKeyDown = (
-    e: React.KeyboardEvent<HTMLButtonElement>,
+    e: KeyboardEvent<HTMLButtonElement>,
     index: number,
   ) => {
     let nextIndex: number | null = null;
@@ -80,10 +80,10 @@ export const CategoryTabs = ({
             tabIndex={isActive ? 0 : -1}
             onClick={() => onChange(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, index)}
-            className={`relative px-4 py-2.5 text-sm font-medium rounded-md cursor-pointer interactive-focus interactive-press ${
+            className={`relative px-4 py-2.5 text-sm rounded-md cursor-pointer interactive-focus interactive-press ${
               isActive
-                ? "text-white"
-                : "text-text-secondary hover:text-text-primary"
+                ? "text-white font-semibold"
+                : "text-text-secondary font-medium hover:text-text-primary"
             }`}
           >
             {isActive && (
@@ -98,7 +98,12 @@ export const CategoryTabs = ({
                 }
               />
             )}
-            <span className="relative z-10">{tab.label}</span>
+            <span
+              lang="es"
+              className={`relative z-10 ${isActive ? "underline decoration-2 underline-offset-4" : ""}`}
+            >
+              {tab.label}
+            </span>
           </button>
         );
       })}

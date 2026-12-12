@@ -138,19 +138,21 @@ export const FlavorMapSection = () => {
             />
           </div>
 
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={selectedDrinkId ?? "empty"}
-              variants={shouldReduceMotion ? undefined : panelVariants}
-              initial={shouldReduceMotion ? {} : "initial"}
-              animate={shouldReduceMotion ? {} : "animate"}
-              exit={shouldReduceMotion ? {} : "exit"}
-              transition={{ duration: 0.25, ease: [0, 0, 0.2, 1] }}
-              className="rounded-2xl border border-amber-200/40 bg-amber-50/30 p-6"
-            >
-              {detailContent}
-            </motion.div>
-          </AnimatePresence>
+          <div aria-live="polite" aria-atomic="true">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={selectedDrinkId ?? "empty"}
+                variants={shouldReduceMotion ? undefined : panelVariants}
+                initial={shouldReduceMotion ? {} : "initial"}
+                animate={shouldReduceMotion ? {} : "animate"}
+                exit={shouldReduceMotion ? {} : "exit"}
+                transition={{ duration: 0.25, ease: [0, 0, 0.2, 1] }}
+                className="rounded-2xl border border-amber-200/40 bg-amber-50/30 p-6"
+              >
+                {detailContent}
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </div>
       )}
 
@@ -164,7 +166,7 @@ export const FlavorMapSection = () => {
             />
           </div>
 
-          <div ref={detailRef}>
+          <div ref={detailRef} aria-live="polite" aria-atomic="true">
             <AnimatePresence mode="wait">
               <motion.div
                 key={selectedDrinkId ?? "empty"}

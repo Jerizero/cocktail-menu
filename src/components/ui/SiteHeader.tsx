@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useScrollSpy } from "@/hooks/useScrollSpy";
 
-const NAV_ITEMS = [
+export const NAV_ITEMS = [
   { id: "hero", label: "Home" },
   { id: "philosophy", label: "Philosophy" },
   { id: "menu", label: "The Menu" },
@@ -14,7 +14,7 @@ const NAV_ITEMS = [
   { id: "spirits", label: "Spirits" },
   { id: "techniques", label: "Techniques" },
   { id: "rnd", label: "R&D Lab" },
-];
+] as const;
 
 const NAV_ITEM_IDS = NAV_ITEMS.map((item) => item.id);
 

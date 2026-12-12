@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { drinks } from "@/data/drinks";
+import { getAriaShortName, getShortName, getHighestComplexityDrink, getLightestRefreshingDrink } from "@/lib/chart-data";
 import { CATEGORY_COLORS } from "@/lib/colors";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useIsMobile } from "@/hooks/useIsMobile";
@@ -12,27 +13,6 @@ interface Props {
   selectedId?: number | null;
 }
 
-const SHORT_NAMES: Record<number, string> = {
-  1: "Sueno",
-  2: "Chinola",
-  3: "Coco Concon",
-  4: "Mabi",
-  5: "Negroni",
-  6: "Mango",
-  7: "Cafecito",
-  8: "El Sazón",
-  9: "Habichuela",
-  10: "Tabaquero",
-  11: "Pina Colada",
-  12: "Malta Flip",
-  13: "Mamajuana",
-  14: "Mabí NA",
-  15: "Guarapo",
-};
-
-const getShortName = (drink: (typeof drinks)[0]): string =>
-  SHORT_NAMES[drink.id] ?? drink.name.split(" ")[0];
-
 // Layout constants
 const MARGIN = { top: 50, right: 40, bottom: 50, left: 50 };
 const FULL_W = 640;
@@ -40,12 +20,8 @@ const FULL_H = 500;
 const PLOT_W = FULL_W - MARGIN.left - MARGIN.right;
 const PLOT_H = FULL_H - MARGIN.top - MARGIN.bottom;
 
-// Annotation targets
-const ANNOTATION_CAFECITO_ID = 7;
-const ANNOTATION_CHINOLA_ID = 2;
-
 // Map drink to plot coordinates
-const getPosition = (drink: (typeof drinks)[0]) => {
+export const getPosition = (drink: (typeof drinks)[0]) => {
   const { sweet, dry, weight, complexity } = drink.dimensions;
   // X: sweet (left) to dry (right)
   const x = ((dry - sweet + 10) / 20) * PLOT_W;
@@ -57,39 +33,44 @@ const getPosition = (drink: (typeof drinks)[0]) => {
 };
 
 // Simple label collision avoidance
-interface LabelPlacement {
+export interface LabelPlacement {
   drinkId: number;
   x: number;
   y: number;
-  anchor: "start" | "end";
+  anchor: "start" | "middle" | "end";
   offsetX: number;
   offsetY: number;
 }
 
-const computeLabelPlacements = (): LabelPlacement[] => {
+export const estimateLabelRect = (x: number, y: number, anchor: "start" | "middle" | "end", name: string) => {
+  const w = name.length * 6.5;
+  const h = 14;
+  return { x: anchor === "start" ? x : anchor === "middle" ? x - w / 2 : x - w, y: y - h / 2, w, h };
+};
+
+export const computeLabelPlacements = (): LabelPlacement[] => {
   const placements: LabelPlacement[] = [];
-  const occupied: { x: number; y: number; w: number; h: number }[] = [];
+  const occupied = drinks.map((d) => {
+    const p = getPosition(d);
+    return { x: p.x - p.r - 4, y: p.y - p.r - 4, w: (p.r + 4) * 2, h: (p.r + 4) * 2 };
+  });
 
   for (const drink of drinks) {
     const pos = getPosition(drink);
     const name = getShortName(drink);
-    const estWidth = name.length * 6.5;
-    const estHeight = 14;
-
-    // Try right side first, then left
-    const candidates: { anchor: "start" | "end"; ox: number; oy: number }[] = [
-      { anchor: "start", ox: pos.r + 4, oy: -4 },
-      { anchor: "end", ox: -(pos.r + 4), oy: -4 },
-      { anchor: "start", ox: pos.r + 4, oy: pos.r + 12 },
-      { anchor: "end", ox: -(pos.r + 4), oy: pos.r + 12 },
-      { anchor: "start", ox: pos.r + 4, oy: -(pos.r + 8) },
+    const candidates: { anchor: "start" | "middle" | "end"; ox: number; oy: number }[] = [
+      { anchor: "start", ox: pos.r + 6, oy: 0 }, { anchor: "end", ox: -(pos.r + 6), oy: 0 },
+      { anchor: "middle", ox: 0, oy: -(pos.r + 12) }, { anchor: "middle", ox: 0, oy: pos.r + 14 },
+      { anchor: "start", ox: pos.r + 4, oy: -(pos.r + 10) }, { anchor: "end", ox: -(pos.r + 4), oy: -(pos.r + 10) },
+      { anchor: "start", ox: pos.r + 4, oy: pos.r + 12 }, { anchor: "end", ox: -(pos.r + 4), oy: pos.r + 12 },
+      { anchor: "middle", ox: 0, oy: -(pos.r + 24) }, { anchor: "middle", ox: 0, oy: pos.r + 26 },
+      { anchor: "start", ox: pos.r + 6, oy: -12 }, { anchor: "start", ox: pos.r + 6, oy: 12 },
+      { anchor: "end", ox: -(pos.r + 6), oy: -12 }, { anchor: "end", ox: -(pos.r + 6), oy: 12 },
     ];
 
     let placed = false;
     for (const c of candidates) {
-      const lx = c.anchor === "start" ? pos.x + c.ox : pos.x + c.ox - estWidth;
-      const ly = pos.y + c.oy - estHeight / 2;
-      const rect = { x: lx, y: ly, w: estWidth, h: estHeight };
+      const rect = estimateLabelRect(pos.x + c.ox, pos.y + c.oy, c.anchor, name);
 
       const collides = occupied.some(
         (o) =>
@@ -99,7 +80,7 @@ const computeLabelPlacements = (): LabelPlacement[] => {
           rect.y + rect.h > o.y
       );
 
-      if (!collides && lx >= -10 && lx + estWidth <= PLOT_W + 20 && ly >= -10 && ly + estHeight <= PLOT_H + 20) {
+      if (!collides && rect.x >= -10 && rect.x + rect.w <= PLOT_W + 20 && rect.y >= -10 && rect.y + rect.h <= PLOT_H + 20) {
         placements.push({
           drinkId: drink.id,
           x: pos.x + c.ox,
@@ -108,7 +89,7 @@ const computeLabelPlacements = (): LabelPlacement[] => {
           offsetX: c.ox,
           offsetY: c.oy,
         });
-        occupied.push(rect);
+        occupied.push({ x: rect.x - 2, y: rect.y - 2, w: rect.w + 4, h: rect.h + 4 });
         placed = true;
         break;
       }
@@ -117,11 +98,11 @@ const computeLabelPlacements = (): LabelPlacement[] => {
     if (!placed) {
       placements.push({
         drinkId: drink.id,
-        x: pos.x + pos.r + 4,
-        y: pos.y - 4,
+        x: pos.x + pos.r + 6,
+        y: pos.y,
         anchor: "start",
-        offsetX: pos.r + 4,
-        offsetY: -4,
+        offsetX: pos.r + 6,
+        offsetY: 0,
       });
     }
   }
@@ -241,7 +222,7 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
               role="button"
               tabIndex={0}
               aria-pressed={isSelected}
-              aria-label={`${getShortName(drink)}: Sweet ${drink.dimensions.sweet}, Dry ${drink.dimensions.dry}, Bitter ${drink.dimensions.bitter}, Weight ${drink.dimensions.weight}, Complexity ${drink.dimensions.complexity}`}
+              aria-label={`${getAriaShortName(drink)}: Sweet ${drink.dimensions.sweet}, Dry ${drink.dimensions.dry}, Bitter ${drink.dimensions.bitter}, Weight ${drink.dimensions.weight}, Complexity ${drink.dimensions.complexity}`}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
@@ -324,27 +305,28 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
 
         {/* Annotation callouts */}
         {(() => {
-          const cafecito = drinks.find((d) => d.id === ANNOTATION_CAFECITO_ID);
-          const chinola = drinks.find((d) => d.id === ANNOTATION_CHINOLA_ID);
-          if (!cafecito || !chinola) return null;
+          const highestComplexity = getHighestComplexityDrink(drinks);
+          const lightestRefreshing = getLightestRefreshingDrink(drinks);
+          if (!highestComplexity || !lightestRefreshing) return null;
 
-          const cafPos = getPosition(cafecito);
-          const chiPos = getPosition(chinola);
+          const hcPos = getPosition(highestComplexity);
+          const lrPos = getPosition(lightestRefreshing);
 
           return (
             <>
               <Annotation
-                fromX={cafPos.x + 40}
-                fromY={cafPos.y - 40}
-                toX={cafPos.x + cafPos.r + 2}
-                toY={cafPos.y - cafPos.r - 2}
-                text="Highest complexity: 9/10"
+                fromX={hcPos.x - 10}
+                fromY={hcPos.y - 34}
+                toX={hcPos.x - hcPos.r * 0.45}
+                toY={hcPos.y - hcPos.r * 0.9 - 2}
+                text={`Highest complexity: ${highestComplexity.dimensions.complexity}/10`}
+                textAnchor="end"
               />
               <Annotation
-                fromX={chiPos.x + 40}
-                fromY={chiPos.y - 35}
-                toX={chiPos.x + chiPos.r + 2}
-                toY={chiPos.y - chiPos.r - 2}
+                fromX={lrPos.x + 36}
+                fromY={lrPos.y - 30}
+                toX={lrPos.x + lrPos.r * 0.72 + 2}
+                toY={lrPos.y - lrPos.r * 0.72 - 2}
                 text="Lightest & most refreshing"
               />
             </>
@@ -413,7 +395,7 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
                 role={isInteractive ? "button" : undefined}
                 tabIndex={isInteractive ? 0 : undefined}
                 aria-pressed={isInteractive ? isSelected : undefined}
-                aria-label={isInteractive ? `${getShortName(drink)}: Sweet ${drink.dimensions.sweet}, Dry ${drink.dimensions.dry}, Bitter ${drink.dimensions.bitter}, Weight ${drink.dimensions.weight}, Complexity ${drink.dimensions.complexity}` : undefined}
+                aria-label={isInteractive ? `${getAriaShortName(drink)}: Sweet ${drink.dimensions.sweet}, Dry ${drink.dimensions.dry}, Bitter ${drink.dimensions.bitter}, Weight ${drink.dimensions.weight}, Complexity ${drink.dimensions.complexity}` : undefined}
                 onKeyDown={isInteractive ? (e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
@@ -452,7 +434,7 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
                   className="text-[9px] font-bold pointer-events-none"
                   fill="#FFFBEB"
                 >
-                  {i + 1}
+                  {drink.id}
                 </text>
               </g>
             );
@@ -462,7 +444,7 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
 
       {/* Legend / key */}
       <div className="mt-3 grid grid-cols-2 gap-x-2 gap-y-1.5 px-2">
-        {drinks.map((drink, i) => (
+        {drinks.map((drink) => (
           <button
             key={drink.id}
             type="button"
@@ -479,7 +461,7 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
                 color: "#FFFBEB",
               }}
             >
-              {i + 1}
+              {drink.id}
             </span>
             <span className="text-[11px] text-amber-900 truncate">
               {getShortName(drink)}

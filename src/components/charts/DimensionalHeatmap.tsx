@@ -3,7 +3,7 @@
 import { useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import { drinks } from "@/data/drinks";
-import type { DimensionalScores } from "@/data/types";
+import { DIMENSIONS, getAriaShortName, getShortName } from "@/lib/chart-data";
 import { getHeatmapColor, getHeatmapTextColor } from "@/lib/colors";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useIsMobile } from "@/hooks/useIsMobile";
@@ -12,38 +12,6 @@ interface Props {
   activeDimension?: number | null;
   onSelectDrink?: (id: number) => void;
 }
-
-const DIMENSIONS: { key: keyof DimensionalScores; label: string; initial: string }[] = [
-  { key: "boozy", label: "Boozy", initial: "B" },
-  { key: "refreshing", label: "Refreshing", initial: "R" },
-  { key: "sweet", label: "Sweet", initial: "S" },
-  { key: "dry", label: "Dry", initial: "D" },
-  { key: "bitter", label: "Bitter", initial: "Bi" },
-  { key: "tart", label: "Tart", initial: "T" },
-  { key: "weight", label: "Weight", initial: "W" },
-  { key: "complexity", label: "Complexity", initial: "C" },
-];
-
-const SHORT_NAMES: Record<number, string> = {
-  1: "Sueno",
-  2: "Chinola",
-  3: "Coco Concon",
-  4: "Mabi",
-  5: "Negroni",
-  6: "Mango",
-  7: "Cafecito",
-  8: "El Sazón",
-  9: "Habichuela",
-  10: "Tabaquero",
-  11: "Pina Colada",
-  12: "Malta Flip",
-  13: "Mamajuana",
-  14: "Mabí NA",
-  15: "Guarapo",
-};
-
-const getShortName = (drink: (typeof drinks)[0]): string =>
-  SHORT_NAMES[drink.id] ?? drink.name.split(" ")[0];
 
 // --- SVG Heatmap (Desktop) ---
 
@@ -130,7 +98,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink }: Props) => {
             className={isInteractive ? "focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2" : undefined}
             role={isInteractive ? "button" : undefined}
             tabIndex={isInteractive ? 0 : undefined}
-            aria-label={isInteractive ? `${getShortName(drink)}: ${DIMENSIONS.map((d) => `${d.label} ${drink.dimensions[d.key]}`).join(", ")}` : undefined}
+            aria-label={isInteractive ? `${getAriaShortName(drink)}: ${DIMENSIONS.map((d) => `${d.label} ${drink.dimensions[d.key]}`).join(", ")}` : undefined}
             onKeyDown={isInteractive ? (e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
@@ -230,7 +198,7 @@ const MiniBar = ({
       className="flex items-center gap-1.5"
       style={{ opacity: dimmed ? 0.35 : 1 }}
     >
-      <span className="text-[10px] font-semibold text-amber-900 w-12 text-right shrink-0">
+      <span className="text-[10px] font-semibold text-amber-900 w-16 whitespace-nowrap text-right shrink-0">
         {label}
       </span>
       <div className="relative h-4 flex-1 rounded-sm bg-amber-50 overflow-hidden min-w-0">

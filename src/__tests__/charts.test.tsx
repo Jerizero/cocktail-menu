@@ -1,0 +1,112 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen, fireEvent } from "@testing-library/react";
+import { drinks } from "@/data/drinks";
+import { DIMENSIONS, SHORT_NAMES, DIMENSION_STATS, getShortName, getDimensionStats, getHighestComplexityDrink, getLightestRefreshingDrink } from "@/lib/chart-data";
+import { DrinkRadar } from "@/components/charts/DrinkRadar";
+import { FlavorScatter, computeLabelPlacements, getPosition, estimateLabelRect } from "@/components/charts/FlavorScatter";
+import { DimensionalHeatmap } from "@/components/charts/DimensionalHeatmap";
+import { DimensionalSection } from "@/components/sections/DimensionalSection";
+
+const mockOpenDrinkModal = vi.fn();
+let mockIsMobile = false;
+
+vi.mock("@/hooks/useDrinkNavigation", () => ({
+  useDrinkNavigation: () => ({ pendingDrinkId: null, openDrinkModal: mockOpenDrinkModal, clearPendingDrink: vi.fn() }),
+}));
+vi.mock("@/hooks/useIsMobile", () => ({ useIsMobile: () => mockIsMobile }));
+vi.mock("@/hooks/useReducedMotion", () => ({ useReducedMotion: () => true }));
+
+const overlaps = (a: { x: number; y: number; w: number; h: number }, b: { x: number; y: number; w: number; h: number }) =>
+  a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+
+beforeEach(() => {
+  mockIsMobile = false;
+  mockOpenDrinkModal.mockClear();
+  globalThis.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof IntersectionObserver;
+});
+
+describe("chart-data", () => {
+  it("exports all 8 dimensions, canonical accented short names, and computed stats", () => {
+    expect(DIMENSIONS.map((d) => d.key)).toEqual(["boozy", "refreshing", "sweet", "dry", "bitter", "tart", "weight", "complexity"]);
+    expect([SHORT_NAMES[1], SHORT_NAMES[4], SHORT_NAMES[6], SHORT_NAMES[8], SHORT_NAMES[11], SHORT_NAMES[14]]).toEqual([
+      "Sueño", "Mabí", "Fuego y Humo", "El Sazón", "Piña Fantasma", "Mabí NA",
+    ]);
+    for (const drink of drinks) expect(getShortName(drink)).toBe(SHORT_NAMES[drink.id]);
+    expect(Object.fromEntries(DIMENSIONS.map((d) => [d.key, DIMENSION_STATS[d.key].rangeLabel]))).toEqual({
+      boozy: "0 - 8", refreshing: "1 - 9", sweet: "2 - 8", dry: "1 - 7",
+      bitter: "0 - 8", tart: "0 - 8", weight: "2 - 9", complexity: "1 - 10",
+    });
+    expect(DIMENSION_STATS.dry.maxDrinks.map((d) => d.id)).toEqual(expect.arrayContaining([4, 5]));
+    expect(DIMENSION_STATS.bitter.minDrinks.map((d) => d.id)).toEqual([15]);
+    expect(DIMENSION_STATS.complexity.minDrinks.map((d) => d.id)).toEqual([15]);
+    expect(DIMENSION_STATS.complexity.maxDrinks.map((d) => d.id)).toEqual([1]);
+    expect(getDimensionStats("boozy", drinks).minDrinks.map((d) => d.id)).toEqual([15, 14]);
+    expect(getHighestComplexityDrink(drinks)).toMatchObject({ id: 1, name: "Sueño Clarificado", dimensions: { complexity: 10 } });
+    expect(getLightestRefreshingDrink(drinks)).toMatchObject({ id: 2, dimensions: { weight: 2, refreshing: 9 } });
+  });
+});
+
+describe("FlavorScatter", () => {
+  it("places all 15 labels with zero label-dot and zero label-label overlap", () => {
+    const placements = computeLabelPlacements();
+    expect(placements).toHaveLength(drinks.length);
+    const labels = placements.map((p) => {
+      const name = getShortName(drinks.find((d) => d.id === p.drinkId)!);
+      return { name, rect: estimateLabelRect(p.x, p.y, p.anchor, name) };
+    });
+    const dots = drinks.map((d) => {
+      const p = getPosition(d);
+      return { id: d.id, rect: { x: p.x - p.r, y: p.y - p.r, w: p.r * 2, h: p.r * 2 } };
+    });
+    for (const l of labels) for (const dot of dots) expect(overlaps(l.rect, dot.rect), `"${l.name}" overlaps dot ${dot.id}`).toBe(false);
+    for (let i = 0; i < labels.length; i++)
+      for (let j = i + 1; j < labels.length; j++)
+        expect(overlaps(labels[i].rect, labels[j].rect), `"${labels[i].name}" overlaps "${labels[j].name}"`).toBe(false);
+  });
+
+  it("renders accented names and 10/10 callout on desktop, and canonical drink.id badges on mobile", () => {
+    const { unmount } = render(<FlavorScatter />);
+    for (const text of ["Fuego y Humo", "Piña Fantasma", "Sueño", "Mabí", "El Sazón", "Mabí NA", "Highest complexity: 10/10"])
+      expect(screen.getByText(text)).toBeInTheDocument();
+    unmount();
+    mockIsMobile = true;
+    const { container } = render(<FlavorScatter />);
+    expect(screen.getByRole("button", { name: /Guarapo/ })).toHaveTextContent("15");
+    expect(screen.getByRole("button", { name: /Mabí NA/ })).toHaveTextContent("14");
+    expect(Array.from(container.querySelectorAll("svg text")).map((el) => el.textContent)).toEqual(expect.arrayContaining(["15", "14"]));
+  });
+});
+
+describe("DrinkRadar & DimensionalHeatmap", () => {
+  it("renders 340x340 DrinkRadar with all 8 labels and inward score 10 for Sueño Clarificado", () => {
+    const { container } = render(<DrinkRadar dimensions={drinks.find((d) => d.id === 1)!.dimensions} color="#C45C26" animate={false} />);
+    expect(container.querySelector("svg")).toHaveAttribute("viewBox", "0 0 340 340");
+    for (const d of DIMENSIONS) expect(screen.getByText(d.label)).toBeInTheDocument();
+    const [label, score] = [screen.getByText("Complexity"), screen.getByText("10")];
+    const [lx, ly, sx, sy] = [label.getAttribute("x"), label.getAttribute("y"), score.getAttribute("x"), score.getAttribute("y")].map(Number);
+    expect(Math.hypot(lx - 170, ly - 170)).toBeCloseTo(126, 0);
+    expect(Math.hypot(sx - 170, sy - 170)).toBeCloseTo(82, 0);
+    expect(Math.hypot(lx - sx, ly - sy)).toBeGreaterThan(35);
+  });
+
+  it("uses role=group on mobile heatmap and wires openDrinkModal and computed ranges in DimensionalSection", () => {
+    mockIsMobile = true;
+    const { unmount } = render(<DimensionalHeatmap onSelectDrink={mockOpenDrinkModal} />);
+    expect(screen.getByRole("group", { name: /Compact dimensional scores/i })).toBeInTheDocument();
+    const mobileBtns = screen.getAllByRole("button");
+    expect(mobileBtns).toHaveLength(15);
+    fireEvent.click(mobileBtns[0]);
+    expect(mockOpenDrinkModal).toHaveBeenCalledWith(drinks[0].id);
+    unmount();
+    mockIsMobile = false;
+    mockOpenDrinkModal.mockClear();
+    render(<DimensionalSection />);
+    for (const [text, min] of [["(0 - 8)", 3], ["(2 - 8)", 1], ["(1 - 7)", 1], ["(1 - 10)", 1]] as const)
+      expect(screen.getAllByText(text).length).toBeGreaterThanOrEqual(min);
+    expect(screen.getAllByText(/Piña Fantasma/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/Guarapo y Lima/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByText(/Piña Colada/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole("button")[0]);
+    expect(mockOpenDrinkModal).toHaveBeenCalledWith(1);
+  });
+});

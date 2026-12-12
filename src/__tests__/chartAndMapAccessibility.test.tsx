@@ -55,13 +55,13 @@ describe("DimensionalSection heatmap wiring", () => {
     );
     expect(screen.getAllByRole("group").length).toBeGreaterThan(0);
 
-    fireEvent.click(screen.getAllByRole("button", { name: /^Chinola:/i })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: /^Chinola$/i })[0]);
     expect(screen.getByTestId("pending-drink")).toHaveTextContent("2");
 
-    fireEvent.keyDown(screen.getAllByRole("button", { name: /^Negroni:/i })[0], { key: "Enter" });
+    fireEvent.keyDown(screen.getAllByRole("button", { name: /^Negroni$/i })[0], { key: "Enter" });
     expect(screen.getByTestId("pending-drink")).toHaveTextContent("5");
 
-    fireEvent.keyDown(screen.getAllByRole("button", { name: /^Sueno:/i })[0], { key: " " });
+    fireEvent.keyDown(screen.getAllByRole("button", { name: /^Sueno$/i })[0], { key: " " });
     expect(screen.getByTestId("pending-drink")).toHaveTextContent("1");
   });
 

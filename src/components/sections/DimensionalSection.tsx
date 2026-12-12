@@ -7,6 +7,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { DimensionalHeatmap } from "@/components/charts/DimensionalHeatmap";
 import { DrinkIllustration } from "@/components/ui/DrinkIllustration";
 import { drinks } from "@/data/drinks";
+import { useDrinkNavigation } from "@/hooks/useDrinkNavigation";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 const drinkById = (id: number) => drinks.find((d) => d.id === id);
@@ -64,6 +65,7 @@ const DIMENSION_NARRATIVES = [
 
 export const DimensionalSection = () => {
   const shouldReduceMotion = useReducedMotion();
+  const { openDrinkModal } = useDrinkNavigation();
   const [activeDimension, setActiveDimension] = useState<number | null>(null);
   const stepRefs = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -99,7 +101,7 @@ export const DimensionalSection = () => {
   }, []);
 
   return (
-    <SectionWrapper id="dimensions" entrance="none" drift="left" className="section-accent-left">
+    <SectionWrapper id="dimensions" entrance="none" drift="left">
       <SectionHeading
         title="Dimensional Analysis"
         subtitle="Eight dimensions reveal how 15 drinks create a balanced menu"
@@ -152,14 +154,20 @@ export const DimensionalSection = () => {
         {/* Sticky chart column (right, 60%) */}
         <div className="col-span-3">
           <div className="sticky top-20">
-            <DimensionalHeatmap activeDimension={activeDimension} />
+            <DimensionalHeatmap
+              activeDimension={activeDimension}
+              onSelectDrink={openDrinkModal}
+            />
           </div>
         </div>
       </div>
 
       {/* Mobile: stacked layout (chart first, then narrative) */}
       <div className="md:hidden space-y-8">
-        <DimensionalHeatmap activeDimension={activeDimension} />
+        <DimensionalHeatmap
+          activeDimension={activeDimension}
+          onSelectDrink={openDrinkModal}
+        />
 
         <div className="space-y-6">
           {DIMENSION_NARRATIVES.map((step) => (

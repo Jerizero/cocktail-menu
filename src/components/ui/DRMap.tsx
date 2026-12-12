@@ -124,7 +124,7 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
 
       {/* Samaná region */}
       <motion.g
-        className="cursor-pointer outline-none"
+        className="cursor-pointer focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-[3px]"
         tabIndex={0}
         role="button"
         aria-label="Samaná region — Coco Concon Refrescante"
@@ -135,7 +135,7 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
         whileFocus="focus"
         initial={animate ? { opacity: 0 } : {}}
         animate={isInView ? { opacity: 1 } : {}}
-        transition={{ delay: animate ? 1.3 : 0, duration: 0.5 }}
+        transition={{ delay: animate ? 1.3 : 0, duration: shouldReduceMotion ? 0 : 0.5 }}
       >
         {/* Invisible expanded hit area for WCAG 24px minimum target size */}
         <path
@@ -152,8 +152,13 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
           stroke={activeRegion === "samana" ? "#A94E0F" : "#A89F91"}
           strokeWidth={activeRegion === "samana" ? 2 : 1}
           variants={{
-            hover: { fillOpacity: 0.3, scale: 1.05 },
-            focus: { stroke: "#A94E0F", strokeWidth: 2 },
+            hover: shouldReduceMotion ? { fillOpacity: 0.3 } : { fillOpacity: 0.3, scale: 1.05 },
+            focus: {
+              stroke: "#1C1917",
+              strokeWidth: 3,
+              filter: "drop-shadow(0 0 3px rgba(28, 25, 23, 0.55))",
+              transition: { duration: shouldReduceMotion ? 0 : 0.15, delay: 0 },
+            },
           }}
           style={{ transformOrigin: "392px 97px" }}
         />
@@ -166,18 +171,25 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
         fillOpacity={activeRegion === "tenares" ? 0.35 : 0.15}
         stroke={activeRegion === "tenares" ? "#6E3A12" : "#A89F91"}
         strokeWidth={activeRegion === "tenares" ? 2 : 1}
-        className="cursor-pointer outline-none"
+        className="cursor-pointer focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-[3px]"
         tabIndex={0}
         role="button"
         aria-label="Tenares region — El Tabaquero Francés"
         aria-pressed={activeRegion === "tenares"}
         onClick={() => handleClick("tenares")}
         onKeyDown={(e) => handleKeyDown(e, "tenares")}
-        whileHover={{ fillOpacity: 0.3, scale: 1.05 }}
-        whileFocus={{ stroke: "#6E3A12", strokeWidth: 2 }}
+        whileHover={
+          shouldReduceMotion ? { fillOpacity: 0.3 } : { fillOpacity: 0.3, scale: 1.05 }
+        }
+        whileFocus={{
+          stroke: "#1C1917",
+          strokeWidth: 3,
+          filter: "drop-shadow(0 0 3px rgba(28, 25, 23, 0.55))",
+          transition: { duration: shouldReduceMotion ? 0 : 0.15, delay: 0 },
+        }}
         initial={animate ? { opacity: 0 } : {}}
         animate={isInView ? { opacity: 1 } : {}}
-        transition={{ delay: animate ? 1.5 : 0, duration: 0.5 }}
+        transition={{ delay: animate ? 1.5 : 0, duration: shouldReduceMotion ? 0 : 0.5 }}
         style={{ transformOrigin: "318px 71px" }}
       />
 

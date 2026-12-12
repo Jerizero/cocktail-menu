@@ -101,10 +101,10 @@ export const HeroSection = () => {
           initial={shouldReduceMotion ? {} : { opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.6, delay: 0.6 }}
-          className="flex items-center justify-center gap-8 text-sm text-text-muted"
+          className="flex items-center justify-center gap-5 text-sm text-text-muted"
         >
           <span>R&amp;D Collection</span>
-          <span className="w-1 h-1 rounded-full bg-text-muted" />
+          <span aria-hidden="true" className="h-3.5 w-px bg-border" />
           <span>15 Drinks</span>
         </motion.div>
       </motion.div>

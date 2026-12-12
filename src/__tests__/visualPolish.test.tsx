@@ -1,0 +1,132 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, cleanup } from "@testing-library/react";
+import { HeroSection } from "@/components/sections/HeroSection";
+import { PhilosophySection } from "@/components/sections/PhilosophySection";
+import { DimensionalSection } from "@/components/sections/DimensionalSection";
+import { DrinkModal } from "@/components/ui/DrinkModal";
+import { Footer } from "@/components/ui/Footer";
+import { drinks } from "@/data/drinks";
+
+class MockIntersectionObserver implements IntersectionObserver {
+  readonly root: Element | Document | null = null;
+  readonly rootMargin: string = "";
+  readonly thresholds: ReadonlyArray<number> = [];
+  observe = vi.fn();
+  unobserve = vi.fn();
+  disconnect = vi.fn();
+  takeRecords = vi.fn(() => []);
+}
+
+beforeEach(() => {
+  Object.defineProperty(window, "matchMedia", {
+    writable: true,
+    configurable: true,
+    value: vi.fn().mockImplementation((query: string) => ({
+      matches: query === "(prefers-reduced-motion: reduce)",
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  });
+
+  vi.stubGlobal("IntersectionObserver", MockIntersectionObserver);
+  window.scrollTo = vi.fn();
+  if (!Element.prototype.animate) {
+    Element.prototype.animate = vi.fn().mockReturnValue({
+      cancel: vi.fn(),
+      finish: vi.fn(),
+      pause: vi.fn(),
+      play: vi.fn(),
+      onfinish: null,
+      finished: Promise.resolve(),
+    }) as unknown as typeof Element.prototype.animate;
+  }
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+describe("Visual polish: hairline dividers and typographic ranges", () => {
+  it("HeroSection separates metadata with a neutral hairline instead of a dot", () => {
+    const { container } = render(<HeroSection />);
+
+    expect(container.textContent).not.toContain("\u00b7");
+    expect(container.querySelector("span.w-1.h-1.rounded-full")).toBeNull();
+
+    const hairline = container.querySelector('span[aria-hidden="true"].w-px.bg-border');
+    expect(hairline).not.toBeNull();
+  });
+
+  it("PhilosophySection renders a responsive list with neutral hairlines and no middots", () => {
+    const { container, getByText } = render(<PhilosophySection />);
+
+    expect(getByText("Technique-forward")).toBeInTheDocument();
+    expect(getByText("Story-driven")).toBeInTheDocument();
+    expect(getByText("Family-rooted")).toBeInTheDocument();
+    expect(container.textContent).not.toContain("\u00b7");
+
+    const hairlines = container.querySelectorAll('li[aria-hidden="true"].w-px.bg-border');
+    expect(hairlines).toHaveLength(2);
+  });
+
+  it("DrinkModal separates service style, glass type, and garnish with hairlines instead of dots", () => {
+    const drink = drinks[0];
+    const { container } = render(
+      <DrinkModal drink={drink} onClose={vi.fn()} />
+    );
+
+    expect(container.textContent).not.toContain("\u00b7");
+
+    const metadataRow = container.querySelector("div.flex-wrap.items-center");
+    expect(metadataRow).not.toBeNull();
+    expect(metadataRow?.querySelector(".rounded-full")).toBeNull();
+
+    const hairlines = metadataRow?.querySelectorAll('span[aria-hidden="true"].w-px.bg-border');
+    expect(hairlines?.length).toBe(drink.visual.garnish ? 2 : 1);
+  });
+
+  it("Footer omits middot separators and the 12-dot decorative strip", () => {
+    const { container, getByText } = render(<Footer />);
+
+    expect(getByText("R&D collaboration")).toBeInTheDocument();
+    expect(getByText("Family roots: Samaná & Tenares")).toBeInTheDocument();
+    expect(container.textContent).not.toContain("\u00b7");
+    expect(container.querySelectorAll(".rounded-full")).toHaveLength(0);
+
+    const hairline = container.querySelector('span[aria-hidden="true"].w-px.bg-border');
+    expect(hairline).not.toBeNull();
+  });
+
+  it("DimensionalSection renders en-dash ranges with tabular-nums and no left accent bars", () => {
+    const { container } = render(<DimensionalSection />);
+
+    expect(container.querySelector(".section-accent-left")).toBeNull();
+    expect(container.querySelector(".border-l-2")).toBeNull();
+
+    const expectedRanges = [
+      "(3\u20138)",
+      "(1\u20139)",
+      "(1\u20138)",
+      "(1\u20137)",
+      "(1\u20138)",
+      "(0\u20138)",
+      "(2\u20139)",
+      "(2\u201310)",
+    ];
+
+    const rangeSpans = Array.from(container.querySelectorAll("span.tabular-nums"));
+    // Both desktop and mobile blocks render all 8 dimension ranges
+    expect(rangeSpans).toHaveLength(16);
+
+    const renderedRanges = rangeSpans.map((el) => el.textContent?.trim());
+    expect(renderedRanges.slice(0, 8)).toEqual(expectedRanges);
+    expect(renderedRanges.slice(8, 16)).toEqual(expectedRanges);
+    expect(container.textContent).not.toContain("--");
+  });
+});

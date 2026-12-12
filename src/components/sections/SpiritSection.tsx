@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import type { Variants } from "framer-motion";
+import { PopLayoutPanel, PopLayoutPresence, POP_ENTER_EASE_OUT, POP_EXIT } from "@/components/ui/PopLayoutPanel";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { SpiritBars } from "@/components/charts/SpiritBars";
@@ -10,6 +11,12 @@ import { drinks } from "@/data/drinks";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useDrinkNavigation } from "@/hooks/useDrinkNavigation";
 import type { Spirit, Drink } from "@/data/types";
+
+const spiritPanelVariants: Variants = {
+  initial: { opacity: 0, y: 8 },
+  animate: { opacity: 1, y: 0, transition: POP_ENTER_EASE_OUT },
+  exit: { opacity: 0, y: -8, transition: POP_EXIT },
+};
 
 export const SpiritSection = () => {
   const shouldReduceMotion = useReducedMotion();
@@ -62,14 +69,12 @@ export const SpiritSection = () => {
             </p>
           </div>
 
-          <AnimatePresence mode="wait">
+          <PopLayoutPresence>
             {highlightedSpirit && connectedDrinks.length > 0 && (
-              <motion.div
+              <PopLayoutPanel
                 key={highlightedSpirit}
-                initial={shouldReduceMotion ? {} : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={shouldReduceMotion ? {} : { opacity: 0, y: -8 }}
-                transition={{ duration: 0.2 }}
+                variants={spiritPanelVariants}
+                shouldReduceMotion={shouldReduceMotion}
               >
                 <p className="text-text-muted text-sm uppercase tracking-wider mb-3">
                   Drinks using{" "}
@@ -99,9 +104,9 @@ export const SpiritSection = () => {
                     </button>
                   ))}
                 </div>
-              </motion.div>
+              </PopLayoutPanel>
             )}
-          </AnimatePresence>
+          </PopLayoutPresence>
 
           {!highlightedSpirit && (
             <p className="text-text-muted text-sm">

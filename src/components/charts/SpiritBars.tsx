@@ -303,7 +303,7 @@ export const SpiritBars = ({
       </svg>
 
       {/* Legend — arc labels below the chart */}
-      <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 mt-4 max-w-[360px]">
+      <div className="flex flex-wrap justify-center gap-x-2 gap-y-1.5 mt-4 max-w-[340px]">
         {arcs.map((arc) => {
           const color = SPIRIT_COLORS[arc.spirit] ?? "#6E3A12";
           const isDimmed =
@@ -314,8 +314,9 @@ export const SpiritBars = ({
             <button
               key={arc.spirit}
               type="button"
-              className={`flex items-center gap-1.5 min-h-6 py-1 px-1.5 rounded-full text-[11px] font-medium transition-[opacity,background-color] duration-200 cursor-pointer ${
-                isHighlighted ? "bg-[#EAE0D0]/70" : "hover:bg-[#EAE0D0]/70"
+              aria-pressed={isHighlighted}
+              className={`touch-target flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-md text-[11px] font-medium cursor-pointer interactive-focus interactive-press ${
+                isHighlighted ? "bg-amber/10" : "hover:bg-cream-dark/80"
               }`}
               style={{
                 color: isDimmed ? "#C4A882" : "#6E3A12",

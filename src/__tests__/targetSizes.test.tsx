@@ -36,21 +36,20 @@ beforeEach(() => {
 });
 
 describe("WCAG 2.2 SC 2.5.8 target size enforcement", () => {
-  it("SpiritBars renders all 10 legend buttons with >=24px target padding and row spacing", () => {
+  it("SpiritBars renders all 10 legend buttons with touch-target sizing and row spacing", () => {
     const onHighlight = vi.fn();
     const { container } = render(<SpiritBars onHighlight={onHighlight} />);
     const buttons = Array.from(container.querySelectorAll("button"));
     expect(buttons).toHaveLength(10);
 
     for (const btn of buttons) {
-      expect(btn.className).toContain("min-h-6");
-      expect(btn.className).toContain("py-1");
-      expect(btn.className).toContain("px-1.5");
+      expect(btn.className).toContain("touch-target");
+      expect(btn.className).toContain("py-2");
+      expect(btn.className).toContain("px-2.5");
     }
 
     const legendContainer = buttons[0].parentElement;
-    expect(legendContainer?.className).toContain("gap-y-2");
-    expect(legendContainer?.className).toContain("max-w-[360px]");
+    expect(legendContainer?.className).toContain("gap-y-1.5");
 
     fireEvent.click(buttons[0]);
     expect(onHighlight).toHaveBeenCalledWith("rum");
@@ -79,7 +78,7 @@ describe("WCAG 2.2 SC 2.5.8 target size enforcement", () => {
     expect(onSelectDrink).toHaveBeenCalledWith(15);
   });
 
-  it("FlavorScatter mobile renders all 15 legend buttons with min-h-6 py-1 and gap-y-1.5", () => {
+  it("FlavorScatter mobile renders all 15 legend buttons with touch-target sizing and gap-y-1.5", () => {
     mockMatchMedia(true);
     const onSelectDrink = vi.fn();
     const { container } = render(
@@ -89,8 +88,8 @@ describe("WCAG 2.2 SC 2.5.8 target size enforcement", () => {
     expect(legendButtons).toHaveLength(15);
 
     for (const btn of legendButtons) {
-      expect(btn.className).toContain("min-h-6");
-      expect(btn.className).toContain("py-1");
+      expect(btn.className).toContain("touch-target");
+      expect(btn.className).toContain("py-2");
     }
 
     expect(legendButtons[0].parentElement?.className).toContain("gap-y-1.5");

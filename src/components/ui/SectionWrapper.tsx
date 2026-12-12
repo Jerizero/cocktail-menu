@@ -76,7 +76,6 @@ export const SectionWrapper = ({
       viewport={{ once: true, margin: "-100px" }}
       transition={noAnimate ? {} : { duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
-        "scroll-mt-[calc(3rem+1px+env(safe-area-inset-top))] lg:scroll-mt-[calc(3.5rem+1px)]",
         VARIANT_CLASSES[variant],
         PADDING_CLASSES[padding],
         DRIFT_CLASSES[drift],

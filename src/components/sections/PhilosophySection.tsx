@@ -10,7 +10,7 @@ export const PhilosophySection = () => {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <section id="philosophy" className="scroll-mt-[calc(3rem+1px+env(safe-area-inset-top))] lg:scroll-mt-[calc(3.5rem+1px)] max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+    <section id="philosophy" className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
       <motion.div
         ref={ref}
         initial={shouldReduceMotion ? {} : { opacity: 0, y: 16 }}

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { Menu, X } from "@/components/ui/Icons";
 import { useScrollSpy } from "@/hooks/useScrollSpy";
 
 const NAV_ITEMS = [

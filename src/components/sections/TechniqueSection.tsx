@@ -7,8 +7,8 @@ import {
   Droplets,
   FlaskConical,
   SlidersHorizontal,
-  type LucideIcon,
-} from "lucide-react";
+  type IconComponent,
+} from "@/components/ui/Icons";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { techniques } from "@/data/techniques";
@@ -21,7 +21,7 @@ import type { TechniqueCategory } from "@/data/types";
 
 const CATEGORY_META: Record<
   TechniqueCategory,
-  { label: string; Icon: LucideIcon }
+  { label: string; Icon: IconComponent }
 > = {
   clarification: {
     label: "Clarification",

@@ -283,6 +283,41 @@
   --font-sans: var(--font-inter);
 }
 
+/* Shared interactive feedback utilities */
+@utility interactive-focus {
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--amber) 55%, transparent);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--background);
+  }
+}
+
+@utility interactive-press {
+  transition-property: transform, background-color, border-color, color, opacity, box-shadow;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:active {
+      transform: none;
+      opacity: 0.85;
+    }
+  }
+}
+
+@utility touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);

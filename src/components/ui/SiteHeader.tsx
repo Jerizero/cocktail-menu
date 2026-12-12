@@ -10,16 +10,18 @@ const NAV_ITEMS = [
   { id: "hero", label: "Home" },
   { id: "philosophy", label: "Philosophy" },
   { id: "menu", label: "The Menu" },
+  { id: "roots", label: "Our Roots" },
   { id: "dimensions", label: "Analysis" },
   { id: "flavor-map", label: "Flavor Map" },
   { id: "spirits", label: "Spirits" },
-  { id: "roots", label: "Our Roots" },
   { id: "techniques", label: "Techniques" },
   { id: "rnd", label: "R&D Lab" },
 ];
 
+const NAV_ITEM_IDS = NAV_ITEMS.map((item) => item.id);
+
 export const SiteHeader = () => {
-  const activeSection = useScrollSpy(NAV_ITEMS.map((item) => item.id));
+  const activeSection = useScrollSpy(NAV_ITEM_IDS);
   const [mobileOpen, setMobileOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
@@ -93,7 +95,7 @@ export const SiteHeader = () => {
               type="button"
               onClick={() => setMobileOpen(!mobileOpen)}
               className="p-2.5 text-text-secondary rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
-              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              aria-label="Open menu"
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav-dialog"
             >

@@ -104,7 +104,7 @@ export const MenuSection = () => {
         role="tabpanel"
         aria-labelledby={getCategoryTabId(activeCategory)}
         tabIndex={0}
-        className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+        className="mt-6 lg:mt-8 grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
       >
         {filtered.map((drink, i) => (
           <DrinkCard

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useCallback, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useIsPresent } from "framer-motion";
 import type { Drink } from "@/data/types";
 import { DrinkRadar } from "@/components/charts/DrinkRadar";
 import { DrinkIllustration } from "./DrinkIllustration";
@@ -13,6 +13,7 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 interface Props {
   drink: Drink;
   onClose: () => void;
+  onRestoreFocus?: () => void;
   onPrev?: () => void;
   onNext?: () => void;
   hasPrev?: boolean;
@@ -65,6 +66,7 @@ const SLIDE_VARIANTS = {
 export const DrinkModal = ({
   drink,
   onClose,
+  onRestoreFocus,
   onPrev,
   onNext,
   hasPrev,
@@ -77,10 +79,21 @@ export const DrinkModal = ({
   const scrollBodyRef = useRef<HTMLDivElement>(null);
   const liveRegionRef = useRef<HTMLDivElement>(null);
   const prevDrinkIdRef = useRef<number>(drink.id);
+  const isPresent = useIsPresent();
+  const isPresentRef = useRef(isPresent);
+  const onRestoreFocusRef = useRef(onRestoreFocus);
   const shouldReduceMotion = useReducedMotion();
   const [direction, setDirection] = useState(0);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   useScrollLock(true);
+
+  useEffect(() => {
+    isPresentRef.current = isPresent;
+  }, [isPresent]);
+
+  useEffect(() => {
+    onRestoreFocusRef.current = onRestoreFocus;
+  }, [onRestoreFocus]);
 
   const spiritColor =
     SPIRIT_COLORS[drink.spirits[0]] || CATEGORY_COLORS[drink.category];
@@ -91,15 +104,18 @@ export const DrinkModal = ({
     currentIndex >= 0 &&
     totalCount > 0;
 
-  // Initial focus and dynamic Tab focus trap (stays active across drink transitions)
+  // Initial focus, dynamic Tab focus trap, and focus restoration on unmount
   useEffect(() => {
     const modal = modalRef.current;
     if (!modal) return;
 
     const handleTab = (e: KeyboardEvent) => {
-      if (e.key !== "Tab") return;
+      if (e.key !== "Tab" || !isPresentRef.current) return;
       const currentModal = modalRef.current;
       if (!currentModal) return;
+
+      const active = document.activeElement as HTMLElement | null;
+      if (!active || !currentModal.contains(active)) return;
 
       const focusables = getVisibleFocusableElements(currentModal);
       if (focusables.length === 0) {
@@ -109,15 +125,14 @@ export const DrinkModal = ({
 
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
-      const active = document.activeElement as HTMLElement | null;
 
       if (e.shiftKey) {
-        if (!active || !currentModal.contains(active) || active === first) {
+        if (active === first) {
           e.preventDefault();
           last.focus();
         }
       } else {
-        if (!active || !currentModal.contains(active) || active === last) {
+        if (active === last) {
           e.preventDefault();
           first.focus();
         }
@@ -126,7 +141,10 @@ export const DrinkModal = ({
 
     (closeButtonRef.current ?? getVisibleFocusableElements(modal)[0])?.focus();
     document.addEventListener("keydown", handleTab);
-    return () => document.removeEventListener("keydown", handleTab);
+    return () => {
+      document.removeEventListener("keydown", handleTab);
+      onRestoreFocusRef.current?.();
+    };
   }, []);
 
   // On drink change: announce new drink, reset scroll position, and preserve/recover focus
@@ -164,6 +182,7 @@ export const DrinkModal = ({
   // Keyboard navigation
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
+      if (!isPresentRef.current) return;
       if (e.key === "Escape") onClose();
       if (e.key === "ArrowLeft" && hasPrev && onPrev) {
         setDirection(-1);

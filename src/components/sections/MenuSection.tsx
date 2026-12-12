@@ -20,23 +20,32 @@ export const MenuSection = () => {
   const [activeCategory, setActiveCategory] = useState<Category>("aperitivos");
   const [selectedDrink, setSelectedDrink] = useState<Drink | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
+  const isModalOpenRef = useRef(false);
   const { pendingDrinkId, clearPendingDrink } = useDrinkNavigation();
 
   const filtered = drinks.filter((d) => d.category === activeCategory);
 
   const openDrink = useCallback((drink: Drink, explicitTrigger?: HTMLElement | null) => {
-    if (explicitTrigger !== undefined) {
-      triggerRef.current = explicitTrigger;
-    } else if (document.activeElement instanceof HTMLElement) {
-      triggerRef.current = document.activeElement;
+    if (!isModalOpenRef.current) {
+      if (explicitTrigger !== undefined) {
+        triggerRef.current = explicitTrigger;
+      } else if (document.activeElement instanceof HTMLElement) {
+        triggerRef.current = document.activeElement;
+      }
     }
+    isModalOpenRef.current = true;
     setSelectedDrink(drink);
     window.history.replaceState(null, "", `#drink-${drink.slug}`);
   }, []);
 
   const closeDrink = useCallback(() => {
+    isModalOpenRef.current = false;
     setSelectedDrink(null);
     window.history.replaceState(null, "", window.location.pathname);
+  }, []);
+
+  const restoreFocus = useCallback(() => {
+    if (isModalOpenRef.current) return;
     const trigger = triggerRef.current;
     triggerRef.current = null;
     if (trigger && trigger.isConnected) {
@@ -53,10 +62,11 @@ export const MenuSection = () => {
     if (drink) {
       setActiveCategory(drink.category);
       // Small delay so category switch renders before modal opens
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         openDrink(drink, crossSectionTrigger);
         clearPendingDrink();
       }, 100);
+      return () => clearTimeout(timer);
     } else {
       clearPendingDrink();
     }
@@ -90,6 +100,7 @@ export const MenuSection = () => {
       const slug = hash.replace("#drink-", "");
       const drink = drinks.find((d) => d.slug === slug || slugify(d.name) === slug);
       if (drink) {
+        isModalOpenRef.current = true;
         setActiveCategory(drink.category);
         setSelectedDrink(drink);
       }
@@ -133,6 +144,7 @@ export const MenuSection = () => {
           <DrinkModal
             drink={selectedDrink}
             onClose={closeDrink}
+            onRestoreFocus={restoreFocus}
             onPrev={goToPrev}
             onNext={goToNext}
             hasPrev={hasPrev}

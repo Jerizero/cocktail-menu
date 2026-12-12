@@ -203,6 +203,50 @@ describe("DrinkModal", () => {
     expect(document.activeElement).toBe(closeBtn);
   });
 
+  it("does not steal Tab when focus is outside the dialog and calls onRestoreFocus on unmount", () => {
+    const onRestoreFocus = vi.fn();
+    const { unmount } = render(
+      <div>
+        <button type="button">Outside trigger</button>
+        <DrinkModal
+          drink={aperitivos[1]}
+          onClose={vi.fn()}
+          onRestoreFocus={onRestoreFocus}
+          onPrev={vi.fn()}
+          onNext={vi.fn()}
+          hasPrev={true}
+          hasNext={true}
+          currentIndex={1}
+          totalCount={aperitivos.length}
+        />
+      </div>
+    );
+
+    const outsideButton = screen.getByRole("button", { name: "Outside trigger" });
+    outsideButton.focus();
+    expect(document.activeElement).toBe(outsideButton);
+
+    // Pressing Tab or Shift+Tab while focus is outside must not yank focus back into the modal
+    const tabEvent = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+    document.dispatchEvent(tabEvent);
+    expect(tabEvent.defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(outsideButton);
+
+    const shiftTabEvent = new KeyboardEvent("keydown", {
+      key: "Tab",
+      shiftKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    document.dispatchEvent(shiftTabEvent);
+    expect(shiftTabEvent.defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(outsideButton);
+
+    expect(onRestoreFocus).not.toHaveBeenCalled();
+    unmount();
+    expect(onRestoreFocus).toHaveBeenCalledTimes(1);
+  });
+
   it("recovers focus inside the dialog if the focused nav button becomes disabled at a boundary", () => {
     const lastIdx = aperitivos.length - 1;
     const { rerender } = render(
@@ -269,6 +313,40 @@ describe("MenuSection focus capture and restoration", () => {
     fireEvent.click(cardButton);
     const closeBtn = screen.getByRole("button", { name: "Close" });
     fireEvent.click(closeBtn);
+    expect(document.activeElement).toBe(cardButton);
+  });
+
+  it("restores focus to the original DrinkCard after navigating Next/Previous and closing", () => {
+    render(
+      <DrinkNavigationProvider>
+        <MenuSection />
+      </DrinkNavigationProvider>
+    );
+
+    const firstDrink = aperitivos[0];
+    const secondDrink = aperitivos[1];
+    const cardButton = screen.getByRole("button", {
+      name: new RegExp(firstDrink.name, "i"),
+    });
+
+    cardButton.focus();
+    fireEvent.click(cardButton);
+    expect(screen.getByRole("dialog", { name: firstDrink.name })).toBeInTheDocument();
+
+    // Navigate to Next drink using an in-modal button, then back to Previous
+    const nextBtn = screen.getAllByRole("button", { name: "Next drink" })[0];
+    nextBtn.focus();
+    fireEvent.click(nextBtn);
+    expect(screen.getByRole("dialog", { name: secondDrink.name })).toBeInTheDocument();
+
+    const prevBtn = screen.getAllByRole("button", { name: "Previous drink" })[0];
+    prevBtn.focus();
+    fireEvent.click(prevBtn);
+    expect(screen.getByRole("dialog", { name: firstDrink.name })).toBeInTheDocument();
+
+    // Press Escape -> focus returns to the original DrinkCard button, not a detached nav button
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(document.activeElement).toBe(cardButton);
   });
 

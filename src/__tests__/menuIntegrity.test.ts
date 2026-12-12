@@ -170,7 +170,7 @@ describe("UI count and copy alignment", () => {
     ).toBeInTheDocument();
     expect(screen.queryByText("16 Drinks")).not.toBeInTheDocument();
 
-    const chart = screen.getByRole("img");
+    const chart = screen.getByRole("group");
     expect(chart).toHaveAttribute(
       "aria-label",
       expect.stringContaining(`across ${expectedAlcoholicCount} cocktails`),

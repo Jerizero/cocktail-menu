@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useSyncExternalStore } from "react";
+import { useState, useEffect, useCallback, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence } from "framer-motion";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
@@ -27,6 +27,7 @@ export const MenuSection = () => {
   const [activeCategory, setActiveCategory] = useState<Category>("aperitivos");
   const [selectedDrink, setSelectedDrink] = useState<Drink | null>(null);
   const [notFoundSlug, setNotFoundSlug] = useState<string | null>(null);
+  const pushedHistoryEntryRef = useRef(false);
   const { pendingDrinkId, clearPendingDrink } = useDrinkNavigation();
   const isHydrated = useSyncExternalStore(
     emptySubscribe,
@@ -43,10 +44,16 @@ export const MenuSection = () => {
     const targetHash = `${DRINK_HASH_PREFIX}${drink.slug}`;
     if (window.location.hash !== targetHash) {
       window.history.pushState(null, "", targetHash);
+      pushedHistoryEntryRef.current = true;
     }
   }, []);
 
   const closeDrink = useCallback(() => {
+    if (pushedHistoryEntryRef.current) {
+      pushedHistoryEntryRef.current = false;
+      window.history.back();
+      return;
+    }
     setSelectedDrink(null);
     clearDrinkHash();
   }, []);
@@ -119,14 +126,19 @@ export const MenuSection = () => {
       }
     };
 
+    const handleHistoryChange = () => {
+      pushedHistoryEntryRef.current = false;
+      syncFromHash();
+    };
+
     queueMicrotask(syncFromHash);
-    window.addEventListener("hashchange", syncFromHash);
-    window.addEventListener("popstate", syncFromHash);
+    window.addEventListener("hashchange", handleHistoryChange);
+    window.addEventListener("popstate", handleHistoryChange);
 
     return () => {
       cancelled = true;
-      window.removeEventListener("hashchange", syncFromHash);
-      window.removeEventListener("popstate", syncFromHash);
+      window.removeEventListener("hashchange", handleHistoryChange);
+      window.removeEventListener("popstate", handleHistoryChange);
     };
   }, []);
 

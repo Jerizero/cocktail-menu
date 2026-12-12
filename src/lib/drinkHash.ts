@@ -27,8 +27,12 @@ export const parseDrinkHash = (hash: string): DrinkHashMatch => {
     return { status: "not-found", slug: "" };
   }
 
+  const slugified = slugify(normalized);
   const drink = drinks.find(
-    (d) => d.slug === normalized || slugify(d.name) === normalized
+    (d) =>
+      d.slug === normalized ||
+      slugify(d.name) === normalized ||
+      (slugified !== "" && (d.slug === slugified || slugify(d.name) === slugified))
   );
 
   if (drink) {

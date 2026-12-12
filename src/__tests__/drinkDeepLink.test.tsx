@@ -69,10 +69,14 @@ describe("parseDrinkHash", () => {
     }
   });
 
-  it("resolves drinks by slugified name as fallback", () => {
+  it("resolves drinks by slugified name and accented percent-encoded slugs", () => {
     const elSazon = drinks.find((d) => d.slug === "el-sazon");
     expect(elSazon).toBeDefined();
     expect(parseDrinkHash(`#drink-${slugify(elSazon!.name)}`)).toEqual({
+      status: "found",
+      drink: elSazon,
+    });
+    expect(parseDrinkHash("#drink-el-saz%C3%B3n")).toEqual({
       status: "found",
       drink: elSazon,
     });
@@ -244,6 +248,46 @@ describe("MenuSection portal, hash sync, history, and toast", () => {
     await waitFor(() => {
       expect(screen.queryByRole("status")).not.toBeInTheDocument();
     });
+  });
+
+  it("pops the pushed history entry when closing a drink opened from the menu", async () => {
+    const backSpy = vi.spyOn(window.history, "back");
+    const initialLength = window.history.length;
+
+    render(
+      <DrinkNavigationProvider>
+        <MenuSection />
+      </DrinkNavigationProvider>
+    );
+
+    // Open and close first drink -> pushes 1 entry, then pops back to "/"
+    fireEvent.click(screen.getByText("Sueño Clarificado"));
+    await screen.findByRole("dialog", { name: "Sueño Clarificado" });
+    expect(window.location.hash).toBe("#drink-sueno-clarificado");
+    expect(window.history.length).toBe(initialLength + 1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(backSpy).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+    expect(window.location.hash).toBe("");
+    expect(document.body.style.position).toBe("");
+
+    // Open and close second drink -> reuses the same forward slot instead of accumulating dead entries
+    fireEvent.click(screen.getByText("Chinola Eléctrica"));
+    await screen.findByRole("dialog", { name: "Chinola Eléctrica" });
+    expect(window.location.hash).toBe("#drink-chinola-electrica");
+    expect(window.history.length).toBe(initialLength + 1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(backSpy).toHaveBeenCalledTimes(2);
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+    expect(window.location.hash).toBe("");
+
+    backSpy.mockRestore();
   });
 
   it("opens the target drink modal visibly when triggered via openDrinkModal", async () => {

@@ -9,6 +9,10 @@ import { StatusBadge } from "./StatusBadge";
 import { SPIRIT_COLORS, CATEGORY_COLORS } from "@/lib/colors";
 import { useScrollLock } from "@/hooks/useScrollLock";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useIsMobile } from "@/hooks/useIsMobile";
+
+const FOCUSABLE_SELECTOR =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 interface Props {
   drink: Drink;
@@ -48,6 +52,7 @@ export const DrinkModal = ({
 }: Props) => {
   const modalRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
+  const isMobile = useIsMobile();
   const [direction, setDirection] = useState(0);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   useScrollLock(true);
@@ -60,25 +65,27 @@ export const DrinkModal = ({
     const modal = modalRef.current;
     if (!modal) return;
 
-    const focusables = modal.querySelectorAll<HTMLElement>(
-      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-    );
-    const first = focusables[0];
-    const last = focusables[focusables.length - 1];
+    const getFocusables = () =>
+      Array.from(modal.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
 
     const handleTab = (e: KeyboardEvent) => {
-      if (e.key === "Tab") {
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last?.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first?.focus();
-        }
+      if (e.key !== "Tab") return;
+      const focusables = getFocusables();
+      if (focusables.length === 0) return;
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
       }
     };
 
-    first?.focus();
+    getFocusables()[0]?.focus();
     document.addEventListener("keydown", handleTab);
     return () => document.removeEventListener("keydown", handleTab);
   }, [drink.id]);
@@ -195,7 +202,7 @@ export const DrinkModal = ({
           animate="center"
           exit={shouldReduceMotion ? {} : "exit"}
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-20 bg-cream border border-border/30 rounded-2xl max-w-3xl w-full mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto shadow-2xl md:pb-[env(safe-area-inset-bottom)]"
+          className="relative z-20 bg-cream border border-border/30 rounded-2xl max-w-3xl w-full mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto shadow-2xl pb-[env(safe-area-inset-bottom)]"
           style={{ touchAction: "pan-y" }}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
@@ -433,8 +440,8 @@ export const DrinkModal = ({
             )}
           </div>
           {/* Mobile sticky navigation bar */}
-          {(hasPrev || hasNext) && (
-            <div className="md:hidden sticky bottom-0 z-20 bg-cream/95 backdrop-blur-sm border-t border-border/60 px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-2">
+          {isMobile && (hasPrev || hasNext) && (
+            <div className="md:hidden sticky bottom-0 z-20 bg-cream/95 backdrop-blur-sm border-t border-border/60 px-4 py-2 flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={handlePrev}

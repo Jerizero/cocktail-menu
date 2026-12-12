@@ -308,10 +308,11 @@ export const RegionSelector = ({
       {regions.map((r) => (
         <button
           key={r.id}
+          type="button"
           onClick={() =>
             onSelectRegion(activeRegion === r.id ? null : r.id)
           }
-          className={`flex-1 p-4 rounded-xl border-2 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-amber/40 ${
+          className={`flex-1 p-4 rounded-xl border-2 text-left cursor-pointer interactive-focus interactive-press ${
             activeRegion === r.id
               ? "border-amber bg-amber/5"
               : "border-border/50 bg-white/40 hover:border-amber/30"

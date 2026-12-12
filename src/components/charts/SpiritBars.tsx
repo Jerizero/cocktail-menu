@@ -119,7 +119,7 @@ export const SpiritBars = ({
   const isInView = useInView(containerRef, { once: true, margin: "-50px" });
   const [hoveredSpirit, setHoveredSpirit] = useState<string | null>(null);
 
-  const spiritCounts = useMemo(computeSpiritCounts, []);
+  const spiritCounts = useMemo(() => computeSpiritCounts(), []);
   const totalDrinks = useMemo(
     () => spiritCounts.reduce((sum, s) => sum + s.count, 0),
     [spiritCounts],
@@ -130,13 +130,12 @@ export const SpiritBars = ({
   const arcs = useMemo(() => {
     const totalGap = GAP_DEGREES * spiritCounts.length;
     const available = 360 - totalGap;
-    let cursor = 0;
 
-    return spiritCounts.map((item) => {
+    return spiritCounts.map((item, idx) => {
+      const prevCount = spiritCounts.slice(0, idx).reduce((s, x) => s + x.count, 0);
+      const startAngle = (prevCount / totalDrinks) * available + idx * GAP_DEGREES;
       const sweep = (item.count / totalDrinks) * available;
-      const startAngle = cursor;
-      const endAngle = cursor + sweep;
-      cursor = endAngle + GAP_DEGREES;
+      const endAngle = startAngle + sweep;
 
       return {
         ...item,
@@ -168,8 +167,8 @@ export const SpiritBars = ({
     <div ref={containerRef} className="w-full flex flex-col items-center">
       <svg
         viewBox={`0 0 ${SIZE} ${SIZE}`}
-        className="w-full max-w-[280px]"
-        role="img"
+        className="w-full max-w-[280px] overflow-visible"
+        role="group"
         aria-label={ariaLabel}
       >
         {/* Arc segments */}
@@ -193,8 +192,10 @@ export const SpiritBars = ({
               onMouseLeave={() => setHoveredSpirit(null)}
               onClick={() => handleArcClick(arc.spirit)}
               style={{ cursor: handleHighlight ? "pointer" : "default" }}
+              className="focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2"
               role="button"
               tabIndex={0}
+              aria-pressed={isHighlighted}
               aria-label={`${SPIRIT_LABELS[arc.spirit]}: ${arc.count} drink${arc.count !== 1 ? "s" : ""}`}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {

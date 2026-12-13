@@ -70,7 +70,7 @@ export const FlavorMapSection = () => {
       <h3 className="font-serif text-2xl text-amber-900 tracking-tight leading-tight">
         {selectedDrink.name}
       </h3>
-      <p className="text-sm text-amber-700/70 mt-1 leading-relaxed">
+      <p className="text-sm text-amber-800 mt-1 leading-relaxed">
         {selectedDrink.subtitle}
       </p>
 
@@ -109,7 +109,7 @@ export const FlavorMapSection = () => {
     </>
   ) : (
     <div className="flex items-center justify-center h-full min-h-[200px]">
-      <p className="text-sm text-amber-700/50 italic text-center">
+      <p className="text-sm text-amber-800 italic text-center">
         Click a dot to explore its flavor profile
       </p>
     </div>

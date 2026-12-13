@@ -175,7 +175,7 @@ const Annotation = ({
 const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
   const shouldReduceMotion = useReducedMotion();
   const [hoveredId, setHoveredId] = useState<number | null>(null);
-  const labelPlacements = useMemo(computeLabelPlacements, []);
+  const labelPlacements = useMemo(() => computeLabelPlacements(), []);
 
   const centerX = PLOT_W / 2;
   const centerY = PLOT_H / 2;
@@ -183,22 +183,22 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
   return (
     <svg
       viewBox={`0 0 ${FULL_W} ${FULL_H}`}
-      className="w-full max-w-[640px]"
-      role="img"
+      className="w-full max-w-[640px] overflow-visible"
+      role="group"
       aria-label={`Scatter plot of ${drinks.length} cocktails. X axis: Sweet (left) to Dry (right). Y axis: Light (top) to Heavy (bottom). Dot size represents complexity.`}
     >
       <g transform={`translate(${MARGIN.left}, ${MARGIN.top})`}>
         {/* Quadrant labels */}
-        <text x={PLOT_W * 0.15} y={24} textAnchor="middle" className="text-[11px]" fill="#D4A574" opacity={0.5}>
+        <text x={PLOT_W * 0.15} y={24} textAnchor="middle" className="text-[11px]" fill="#6E6862">
           Sweet &amp; Light
         </text>
-        <text x={PLOT_W * 0.85} y={24} textAnchor="middle" className="text-[11px]" fill="#D4A574" opacity={0.5}>
+        <text x={PLOT_W * 0.85} y={24} textAnchor="middle" className="text-[11px]" fill="#6E6862">
           Dry &amp; Light
         </text>
-        <text x={PLOT_W * 0.15} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="#D4A574" opacity={0.5}>
+        <text x={PLOT_W * 0.15} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="#6E6862">
           Sweet &amp; Heavy
         </text>
-        <text x={PLOT_W * 0.85} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="#D4A574" opacity={0.5}>
+        <text x={PLOT_W * 0.85} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="#6E6862">
           Dry &amp; Heavy
         </text>
 
@@ -207,16 +207,16 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
         <line x1={centerX} y1={0} x2={centerX} y2={PLOT_H} stroke="#E7E5E4" strokeWidth={0.75} />
 
         {/* Axis labels */}
-        <text x={0} y={centerY - 8} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310" opacity={0.7}>
+        <text x={0} y={centerY - 8} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310">
           Sweet
         </text>
-        <text x={PLOT_W} y={centerY - 8} textAnchor="end" className="text-[10px] font-semibold" fill="#8C4310" opacity={0.7}>
+        <text x={PLOT_W} y={centerY - 8} textAnchor="end" className="text-[10px] font-semibold" fill="#8C4310">
           Dry
         </text>
-        <text x={centerX + 8} y={12} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310" opacity={0.7}>
+        <text x={centerX + 8} y={12} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310">
           Light
         </text>
-        <text x={centerX + 8} y={PLOT_H - 4} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310" opacity={0.7}>
+        <text x={centerX + 8} y={PLOT_H - 4} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310">
           Heavy
         </text>
 
@@ -237,8 +237,10 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
               onMouseLeave={() => setHoveredId(null)}
               onClick={() => onSelectDrink?.(drink.id)}
               style={{ cursor: onSelectDrink ? "pointer" : "default" }}
+              className="focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2"
               role="button"
               tabIndex={0}
+              aria-pressed={isSelected}
               aria-label={`${getShortName(drink)}: Sweet ${drink.dimensions.sweet}, Dry ${drink.dimensions.dry}, Bitter ${drink.dimensions.bitter}, Weight ${drink.dimensions.weight}, Complexity ${drink.dimensions.complexity}`}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
@@ -357,6 +359,7 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
 
 const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
   const shouldReduceMotion = useReducedMotion();
+  const isInteractive = Boolean(onSelectDrink);
   const MOBILE_W = 360;
   const MOBILE_H = 320;
   const M_MARGIN = { top: 36, right: 20, bottom: 36, left: 36 };
@@ -378,8 +381,8 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
     <div>
       <svg
         viewBox={`0 0 ${MOBILE_W} ${MOBILE_H}`}
-        className="w-full max-w-[360px] mx-auto"
-        role="img"
+        className="w-full max-w-[360px] mx-auto overflow-visible"
+        role="group"
         aria-label={`Scatter plot of ${drinks.length} cocktails. X: Sweet to Dry. Y: Light to Heavy.`}
       >
         <g transform={`translate(${M_MARGIN.left}, ${M_MARGIN.top})`}>
@@ -388,10 +391,10 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
           <line x1={centerX} y1={0} x2={centerX} y2={M_PLOT_H} stroke="#E7E5E4" strokeWidth={0.75} />
 
           {/* Axis labels */}
-          <text x={0} y={-8} className="text-[9px] font-semibold" fill="#8C4310" opacity={0.6}>Sweet</text>
-          <text x={M_PLOT_W} y={-8} textAnchor="end" className="text-[9px] font-semibold" fill="#8C4310" opacity={0.6}>Dry</text>
-          <text x={centerX + 4} y={8} className="text-[9px] font-semibold" fill="#8C4310" opacity={0.6}>Light</text>
-          <text x={centerX + 4} y={M_PLOT_H - 2} className="text-[9px] font-semibold" fill="#8C4310" opacity={0.6}>Heavy</text>
+          <text x={0} y={-8} className="text-[9px] font-semibold" fill="#8C4310">Sweet</text>
+          <text x={M_PLOT_W} y={-8} textAnchor="end" className="text-[9px] font-semibold" fill="#8C4310">Dry</text>
+          <text x={centerX + 4} y={8} className="text-[9px] font-semibold" fill="#8C4310">Light</text>
+          <text x={centerX + 4} y={M_PLOT_H - 2} className="text-[9px] font-semibold" fill="#8C4310">Heavy</text>
 
           {/* Numbered dots */}
           {drinks.map((drink, i) => {
@@ -404,8 +407,19 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
             return (
               <g
                 key={drink.id}
-                onClick={() => onSelectDrink?.(drink.id)}
-                style={{ cursor: onSelectDrink ? "pointer" : "default" }}
+                onClick={isInteractive ? () => onSelectDrink?.(drink.id) : undefined}
+                style={{ cursor: isInteractive ? "pointer" : "default" }}
+                className={isInteractive ? "focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2" : undefined}
+                role={isInteractive ? "button" : undefined}
+                tabIndex={isInteractive ? 0 : undefined}
+                aria-pressed={isInteractive ? isSelected : undefined}
+                aria-label={isInteractive ? `${getShortName(drink)}: Sweet ${drink.dimensions.sweet}, Dry ${drink.dimensions.dry}, Bitter ${drink.dimensions.bitter}, Weight ${drink.dimensions.weight}, Complexity ${drink.dimensions.complexity}` : undefined}
+                onKeyDown={isInteractive ? (e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onSelectDrink?.(drink.id);
+                  }
+                } : undefined}
               >
                 {/* Invisible hit area for touch targets */}
                 <circle

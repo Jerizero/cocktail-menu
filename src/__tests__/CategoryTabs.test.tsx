@@ -151,4 +151,12 @@ describe("CategoryTabs", () => {
 
     expect(onChange).not.toHaveBeenCalled();
   });
+
+  it("uses a 2-column grid on mobile and horizontal flex layout on md+ without horizontal overflow", () => {
+    render(<CategoryTabs active="aperitivos" onChange={vi.fn()} />);
+
+    const tablist = screen.getByRole("tablist", { name: "Drink categories" });
+    expect(tablist).toHaveClass("grid", "grid-cols-2", "md:flex", "md:w-fit");
+    expect(tablist).not.toHaveClass("overflow-x-auto");
+  });
 });

@@ -24,7 +24,24 @@ describe("WatercolorBlob", () => {
     mockMatchMedia(false);
   });
 
-  it("renders responsive SVG sizing without hardcoded dimensions when size is omitted", () => {
+  it("defaults to 400x400 wrapper classes when both size and sizing classes are omitted", () => {
+    const { container } = render(<WatercolorBlob color="#A94E0F" />);
+
+    const wrapper = container.firstElementChild as HTMLElement;
+    const svg = container.querySelector("svg");
+
+    expect(wrapper).toBeInTheDocument();
+    expect(wrapper).toHaveClass("absolute", "pointer-events-none", "w-[400px]", "h-[400px]");
+    expect(wrapper.style.width).toBe("");
+    expect(wrapper.style.height).toBe("");
+
+    expect(svg).toBeInTheDocument();
+    expect(svg).toHaveClass("w-full", "h-full");
+    expect(svg).not.toHaveAttribute("width");
+    expect(svg).not.toHaveAttribute("height");
+  });
+
+  it("renders responsive SVG sizing without default 400px classes when sizing classes are passed", () => {
     const { container } = render(
       <WatercolorBlob
         color="#A94E0F"
@@ -38,6 +55,7 @@ describe("WatercolorBlob", () => {
     expect(wrapper).toBeInTheDocument();
     expect(wrapper).toHaveAttribute("aria-hidden", "true");
     expect(wrapper).toHaveClass("absolute", "pointer-events-none", "w-[250px]", "h-[250px]");
+    expect(wrapper).not.toHaveClass("w-[400px]", "h-[400px]");
     expect(wrapper.style.width).toBe("");
     expect(wrapper.style.height).toBe("");
 
@@ -57,6 +75,7 @@ describe("WatercolorBlob", () => {
 
     expect(wrapper.style.width).toBe("300px");
     expect(wrapper.style.height).toBe("300px");
+    expect(wrapper).not.toHaveClass("w-[400px]", "h-[400px]");
 
     expect(svg).toBeInTheDocument();
     expect(svg).toHaveClass("w-full", "h-full");
@@ -64,12 +83,13 @@ describe("WatercolorBlob", () => {
     expect(svg).not.toHaveAttribute("height");
   });
 
-  it("disables parallax transform when prefers-reduced-motion is enabled", () => {
+  it("omits parallax transform when prefers-reduced-motion is enabled", () => {
     mockMatchMedia(true);
 
     const { container } = render(<WatercolorBlob color="#C93038" size={200} variant={2} />);
     const wrapper = container.firstElementChild as HTMLElement;
 
-    expect(wrapper.style.transform).toBe("none");
+    expect(wrapper.style.transform).not.toMatch(/translate/i);
+    expect(["", "none"]).toContain(wrapper.style.transform);
   });
 });

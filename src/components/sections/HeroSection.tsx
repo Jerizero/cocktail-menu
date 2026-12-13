@@ -10,10 +10,21 @@ export const HeroSection = () => {
   const isMobile = useIsMobile();
   const sectionRef = useRef<HTMLDivElement>(null);
 
-  // Track scroll progress through the hero section
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end start"],
+  // Track scroll progress through the hero section via window scrollY to avoid
+  // Framer Motion's dev warning when the root scrolling element (`html`) is static
+  const { scrollY } = useScroll();
+  const scrollYProgress = useTransform(scrollY, (latest) => {
+    const el = sectionRef.current;
+    if (!el) return 0;
+    const height = el.offsetHeight;
+    if (height <= 0) return 0;
+    let start = 0;
+    let node: HTMLElement | null = el;
+    while (node) {
+      start += node.offsetTop;
+      node = node.offsetParent as HTMLElement | null;
+    }
+    return Math.min(1, Math.max(0, (latest - start) / height));
   });
 
   // Content-level collapse transforms — text and spacing compress, blobs stay put

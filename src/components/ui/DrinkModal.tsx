@@ -98,6 +98,7 @@ export const DrinkModal = ({
   const spiritColor =
     SPIRIT_COLORS[drink.spirits[0]] || CATEGORY_COLORS[drink.category];
 
+  const hasNav = Boolean(hasPrev || hasNext);
   const hasPosition =
     currentIndex !== undefined &&
     totalCount !== undefined &&
@@ -296,7 +297,11 @@ export const DrinkModal = ({
             tabIndex={0}
             role="region"
             aria-label={`${drink.name} recipe details`}
-            className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber/40"
+            className={`flex-1 min-h-0 overflow-y-auto overflow-x-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber/40 ${
+              hasNav
+                ? "md:pb-[env(safe-area-inset-bottom)]"
+                : "pb-[env(safe-area-inset-bottom)]"
+            }`}
             style={{ touchAction: "pan-y" }}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
@@ -535,7 +540,7 @@ export const DrinkModal = ({
           </div>
 
           {/* Sticky mobile bottom navigation bar (< 768px) */}
-          {(hasPrev || hasNext) && (
+          {hasNav && (
             <footer className="md:hidden shrink-0 bg-cream border-t border-border/60 px-3 sm:px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex items-center justify-between gap-2">
               <button
                 type="button"

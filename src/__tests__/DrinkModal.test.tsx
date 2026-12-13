@@ -284,6 +284,52 @@ describe("DrinkModal", () => {
     expect(dialog.contains(document.activeElement)).toBe(true);
     expect((document.activeElement as HTMLButtonElement).disabled).toBeFalsy();
   });
+
+  it("keeps safe-area bottom padding on the scroll body when the mobile footer is not rendered", () => {
+    const { rerender } = render(
+      <DrinkModal
+        drink={aperitivos[0]}
+        onClose={vi.fn()}
+        hasPrev={false}
+        hasNext={false}
+        currentIndex={0}
+        totalCount={1}
+      />
+    );
+
+    const dialog = screen.getByRole("dialog", { name: aperitivos[0].name });
+    const scrollBody = screen.getByRole("region", {
+      name: `${aperitivos[0].name} recipe details`,
+    });
+
+    expect(dialog.querySelector("footer")).toBeNull();
+    expect(scrollBody.className.split(/\s+/)).toContain(
+      "pb-[env(safe-area-inset-bottom)]"
+    );
+
+    // When navigation is available, mobile footer owns mobile safe-area inset and scroll body keeps md: safe-area inset
+    rerender(
+      <DrinkModal
+        drink={aperitivos[0]}
+        onClose={vi.fn()}
+        onNext={vi.fn()}
+        hasPrev={false}
+        hasNext={true}
+        currentIndex={0}
+        totalCount={aperitivos.length}
+      />
+    );
+
+    const footer = dialog.querySelector("footer");
+    expect(footer).not.toBeNull();
+    expect(footer?.className).toContain("pb-[calc(0.75rem+env(safe-area-inset-bottom))]");
+    expect(scrollBody.className.split(/\s+/)).toContain(
+      "md:pb-[env(safe-area-inset-bottom)]"
+    );
+    expect(scrollBody.className.split(/\s+/)).not.toContain(
+      "pb-[env(safe-area-inset-bottom)]"
+    );
+  });
 });
 
 describe("MenuSection focus capture and restoration", () => {

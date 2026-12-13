@@ -244,7 +244,7 @@ const MiniBar = ({
       className="flex items-center gap-1.5"
       style={{ opacity: dimmed ? 0.35 : 1 }}
     >
-      <span className="text-[10px] font-semibold text-amber-900 w-16 whitespace-nowrap text-right shrink-0">
+      <span className="text-[10px] font-semibold text-amber-900 w-16 text-right shrink-0 truncate">
         {label}
       </span>
       <div className="relative h-4 flex-1 rounded-sm bg-amber-50 overflow-hidden min-w-0">

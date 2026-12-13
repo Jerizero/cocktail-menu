@@ -78,15 +78,16 @@ describe("FlavorScatter", () => {
 });
 
 describe("DrinkRadar & DimensionalHeatmap", () => {
-  it("renders 340x340 DrinkRadar with all 8 labels and inward score 10 for Sueño Clarificado", () => {
-    const { container } = render(<DrinkRadar dimensions={drinks.find((d) => d.id === 1)!.dimensions} color="#C45C26" animate={false} />);
+  it("renders 340x340 DrinkRadar with all 8 labels and monotonic score radii clear of axis labels", () => {
+    const { container } = render(<DrinkRadar dimensions={{ ...drinks.find((d) => d.id === 1)!.dimensions, sweet: 8 }} color="#C45C26" animate={false} />);
     expect(container.querySelector("svg")).toHaveAttribute("viewBox", "0 0 340 340");
     for (const d of DIMENSIONS) expect(screen.getByText(d.label)).toBeInTheDocument();
-    const [label, score] = [screen.getByText("Complexity"), screen.getByText("10")];
-    const [lx, ly, sx, sy] = [label.getAttribute("x"), label.getAttribute("y"), score.getAttribute("x"), score.getAttribute("y")].map(Number);
-    expect(Math.hypot(lx - 170, ly - 170)).toBeCloseTo(126, 0);
-    expect(Math.hypot(sx - 170, sy - 170)).toBeCloseTo(82, 0);
-    expect(Math.hypot(lx - sx, ly - sy)).toBeGreaterThan(35);
+    const [label, score10, score8] = [screen.getByText("Complexity"), screen.getByText("10"), screen.getByText("8")];
+    const [lx, ly, sx, sy, s8x, s8y] = [label.getAttribute("x"), label.getAttribute("y"), score10.getAttribute("x"), score10.getAttribute("y"), score8.getAttribute("x"), score8.getAttribute("y")].map(Number);
+    expect(Math.hypot(lx - 170, ly - 170)).toBeCloseTo(134, 0);
+    expect(Math.hypot(sx - 170, sy - 170)).toBeCloseTo(108, 0);
+    expect(Math.hypot(sx - 170, sy - 170)).toBeGreaterThan(Math.hypot(s8x - 170, s8y - 170));
+    expect(Math.hypot(lx - sx, ly - sy)).toBeGreaterThan(24);
   });
 
   it("uses role=group on mobile heatmap and wires openDrinkModal and computed ranges in DimensionalSection", () => {

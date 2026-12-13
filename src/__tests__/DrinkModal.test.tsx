@@ -203,6 +203,45 @@ describe("DrinkModal", () => {
     expect(document.activeElement).not.toBe(document.body);
     expect(liveRegion).toHaveTextContent(firstDrink.name);
   });
+
+  it("skips Tab focus trap without preventDefault when focus is outside the dialog container", () => {
+    render(
+      <div>
+        <button type="button">Outside trigger</button>
+        <DrinkModal
+          drink={middleDrink}
+          onClose={vi.fn()}
+          onPrev={vi.fn()}
+          onNext={vi.fn()}
+          hasPrev={true}
+          hasNext={true}
+        />
+      </div>
+    );
+
+    const outsideBtn = screen.getByRole("button", { name: "Outside trigger" });
+    outsideBtn.focus();
+    expect(document.activeElement).toBe(outsideBtn);
+
+    const tabEvent = new KeyboardEvent("keydown", {
+      key: "Tab",
+      bubbles: true,
+      cancelable: true,
+    });
+    document.dispatchEvent(tabEvent);
+    expect(tabEvent.defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(outsideBtn);
+
+    const shiftTabEvent = new KeyboardEvent("keydown", {
+      key: "Tab",
+      shiftKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    document.dispatchEvent(shiftTabEvent);
+    expect(shiftTabEvent.defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(outsideBtn);
+  });
 });
 
 describe("MenuSection modal focus restoration", () => {
@@ -272,6 +311,46 @@ describe("MenuSection modal focus restoration", () => {
     expect(cardBtn).not.toBeNull();
     expect(document.activeElement).toBe(cardBtn);
     expect(window.location.hash).toBe("");
+  });
+
+  it("keeps focus on the originating DrinkCard if Escape or Close is triggered again during exit", () => {
+    render(
+      <DrinkNavigationProvider>
+        <MenuSection />
+      </DrinkNavigationProvider>
+    );
+
+    const cardBtn = document.querySelector<HTMLButtonElement>(
+      `#menu [data-drink-id="${firstDrink.id}"]`
+    );
+    expect(cardBtn).not.toBeNull();
+
+    cardBtn!.focus();
+    fireEvent.click(cardBtn!);
+
+    const closeBtn = screen.getByRole("button", { name: "Close" });
+    fireEvent.click(closeBtn);
+    expect(document.activeElement).toBe(cardBtn);
+
+    // Repeated Escape and Close clicks while the modal is still mounted for exit animation
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(document.activeElement).toBe(cardBtn);
+
+    const exitingCloseBtn = screen.queryByRole("button", { name: "Close" });
+    if (exitingCloseBtn) {
+      fireEvent.click(exitingCloseBtn);
+    }
+    expect(document.activeElement).toBe(cardBtn);
+
+    // Pressing Tab while focus is back on the card during exit must not be intercepted
+    const tabEvent = new KeyboardEvent("keydown", {
+      key: "Tab",
+      bubbles: true,
+      cancelable: true,
+    });
+    document.dispatchEvent(tabEvent);
+    expect(tabEvent.defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(cardBtn);
   });
 });
 

@@ -71,7 +71,8 @@ export const MenuSection = () => {
   }, []);
 
   const closeDrink = useCallback(() => {
-    const closedId = selectedDrinkRef.current?.id ?? null;
+    if (selectedDrinkRef.current === null) return;
+    const closedId = selectedDrinkRef.current.id;
     selectedDrinkRef.current = null;
     setSelectedDrink(null);
     window.history.replaceState(null, "", window.location.pathname);
@@ -106,6 +107,7 @@ export const MenuSection = () => {
   const goToPrev = useCallback(() => {
     if (hasPrev) {
       const prev = filtered[currentIndex - 1];
+      selectedDrinkRef.current = prev;
       setSelectedDrink(prev);
       window.history.replaceState(null, "", `#drink-${prev.slug}`);
     }
@@ -114,6 +116,7 @@ export const MenuSection = () => {
   const goToNext = useCallback(() => {
     if (hasNext) {
       const next = filtered[currentIndex + 1];
+      selectedDrinkRef.current = next;
       setSelectedDrink(next);
       window.history.replaceState(null, "", `#drink-${next.slug}`);
     }
@@ -126,6 +129,7 @@ export const MenuSection = () => {
       const slug = hash.replace("#drink-", "");
       const drink = drinks.find((d) => d.slug === slug || slugify(d.name) === slug);
       if (drink) {
+        selectedDrinkRef.current = drink;
         setActiveCategory(drink.category);
         setSelectedDrink(drink);
       }

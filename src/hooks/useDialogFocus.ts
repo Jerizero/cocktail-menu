@@ -110,14 +110,16 @@ export function useDialogFocus({
       const container = containerRef.current;
       if (!container) return;
 
+      const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      if (!active || !container.contains(active)) return;
+
       const focusables = getVisibleFocusables(container);
       if (focusables.length === 0) {
         e.preventDefault();
         return;
       }
 
-      const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-      const activeIndex = active ? focusables.indexOf(active) : -1;
+      const activeIndex = focusables.indexOf(active);
 
       e.preventDefault();
 

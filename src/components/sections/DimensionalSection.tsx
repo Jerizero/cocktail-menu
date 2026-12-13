@@ -149,10 +149,10 @@ export const DimensionalSection = () => {
                       type="button"
                       onClick={() => openDrinkModal(drink.id)}
                       aria-label={`View ${drink.name}`}
-                      className="group flex items-center gap-1.5 rounded-md px-1.5 py-1 -mx-1.5 -my-1 text-left transition-colors hover:bg-accent-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-1 cursor-pointer"
+                      className="group flex items-center gap-1.5 rounded-md px-1.5 py-1 -mx-1.5 -my-1 text-left transition-colors hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-1 cursor-pointer"
                     >
                       <DrinkIllustration visual={drink.visual} size="tiny" />
-                      <span className="text-text-muted group-hover:text-accent-foreground text-xs leading-tight max-w-[5rem] transition-colors">
+                      <span className="text-text-muted group-hover:text-amber-900 text-xs leading-tight max-w-[5rem] transition-colors">
                         {drink.name.split(" ").slice(0, 2).join(" ")}
                       </span>
                     </button>

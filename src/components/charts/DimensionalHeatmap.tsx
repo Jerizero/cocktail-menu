@@ -114,7 +114,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
             style={{ cursor: isDimensionInteractive ? "pointer" : "default" }}
             className={
               isDimensionInteractive
-                ? "focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2"
+                ? "focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2"
                 : undefined
             }
           >
@@ -124,8 +124,8 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
               width={CELL_W - 4}
               height={COL_HEADER_H - 12}
               rx={6}
-              fill={isActive ? "var(--accent-subtle)" : isColHovered ? "var(--surface-elevated)" : "transparent"}
-              stroke={isActive ? "var(--amber)" : "transparent"}
+              fill={isActive ? "#FEF3C7" : isColHovered ? "#FFFBEB" : "transparent"}
+              stroke={isActive ? "#A94E0F" : "transparent"}
               strokeWidth={1}
               strokeOpacity={isActive ? 0.45 : 0}
             />
@@ -135,7 +135,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
               textAnchor="middle"
               dominantBaseline="middle"
               className="text-[12px] font-semibold select-none"
-              fill={isActive || isColHovered ? "var(--chart-label-active)" : "var(--chart-label)"}
+              fill={isActive || isColHovered ? "#8C4310" : "#6E3A12"}
               opacity={activeDimension != null && !isActive && !isColHovered ? 0.4 : 1}
             >
               {dim.label}
@@ -153,7 +153,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
           height={drinks.length * CELL_H + 2}
           rx={4}
           fill="none"
-          stroke="var(--amber)"
+          stroke="#A94E0F"
           strokeWidth={2}
           initial={shouldReduceMotion ? {} : { opacity: 0 }}
           animate={{ opacity: 0.7 }}
@@ -173,7 +173,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
             onMouseLeave={() => setHoveredRow(null)}
             onClick={isInteractive ? () => handleRowClick(drink.id) : undefined}
             style={{ cursor: isInteractive ? "pointer" : "default" }}
-            className={isInteractive ? "focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2" : undefined}
+            className={isInteractive ? "focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2" : undefined}
             role={isInteractive ? "button" : undefined}
             tabIndex={isInteractive ? 0 : undefined}
             aria-label={isInteractive ? `${getShortName(drink)}: ${DIMENSIONS.map((d) => `${d.label} ${drink.dimensions[d.key]}`).join(", ")}` : undefined}
@@ -192,7 +192,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
                 width={SVG_W - PADDING * 2}
                 height={CELL_H}
                 rx={4}
-                fill="var(--chart-hover)"
+                fill="#FBBF24"
                 initial={shouldReduceMotion ? { opacity: 0.12 } : { opacity: 0 }}
                 animate={{ opacity: 0.12 }}
                 transition={{ duration: shouldReduceMotion ? 0 : 0.15 }}
@@ -205,7 +205,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
               y={y + CELL_H / 2}
               dominantBaseline="middle"
               className="text-[12px] font-medium"
-              fill={isHovered ? "var(--chart-label-active)" : "var(--chart-label)"}
+              fill={isHovered ? "#8C4310" : "#6E3A12"}
             >
               {getShortName(drink)}
             </text>
@@ -276,17 +276,17 @@ const MiniBar = ({
       className="flex items-center gap-1.5"
       style={{ opacity: dimmed ? 0.35 : 1 }}
     >
-      <span className="text-[10px] font-semibold text-foreground w-16 text-right shrink-0 truncate">
+      <span className="text-[10px] font-semibold text-amber-900 w-16 text-right shrink-0 truncate">
         {label}
       </span>
-      <div className="relative h-4 flex-1 rounded-sm bg-surface-elevated overflow-hidden min-w-0">
+      <div className="relative h-4 flex-1 rounded-sm bg-amber-50 overflow-hidden min-w-0">
         <div
           className="absolute inset-y-0 left-0 rounded-sm transition-all duration-300"
           style={{ width: `${widthPct}%`, backgroundColor: bgColor }}
         />
         <span
           className="absolute inset-0 flex items-center justify-center text-[10px] font-bold tabular-nums"
-          style={{ color: value >= 5 ? textColor : "var(--chart-label)" }}
+          style={{ color: value >= 5 ? textColor : "#6E3A12" }}
         >
           {value}
         </span>
@@ -327,8 +327,8 @@ const MobileHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: Pr
                 onClick={() => onSelectDimension(idx === null || isActive ? null : idx)}
                 className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-1 cursor-pointer ${
                   isActive
-                    ? "bg-amber border-amber text-on-accent font-semibold shadow-sm"
-                    : "bg-surface border-border text-text-secondary font-medium hover:bg-surface-elevated"
+                    ? "bg-amber border-amber text-cream font-semibold shadow-sm"
+                    : "bg-amber-50/80 border-amber-200/80 text-warm-brown font-medium hover:bg-amber-100/70"
                 }`}
               >
                 {label}
@@ -350,18 +350,18 @@ const MobileHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: Pr
                 ).join(", ")}`,
               }
             : {})}
-          className={`w-full text-left p-3 rounded-lg bg-surface border border-border${
+          className={`w-full text-left p-3 rounded-lg bg-amber-50/50 border border-amber-100${
             isInteractive
-              ? " hover:bg-surface-elevated active:bg-surface-elevated transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2"
+              ? " hover:bg-amber-100/60 active:bg-amber-100 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1917] focus-visible:ring-offset-2"
               : ""
           }`}
         >
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[13px] font-semibold text-foreground">
+            <span className="text-[13px] font-semibold text-amber-900">
               {getShortName(drink)}
             </span>
             {isInteractive && (
-              <svg aria-hidden="true" className="w-4 h-4 text-text-muted shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <svg aria-hidden="true" className="w-4 h-4 text-amber-800/50 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                 <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             )}

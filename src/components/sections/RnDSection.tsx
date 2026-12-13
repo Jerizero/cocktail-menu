@@ -65,7 +65,7 @@ export const RnDSection = () => {
                       whileInView={{ opacity: 1 }}
                       viewport={{ once: true }}
                       transition={{ duration: 0.3 }}
-                      className="bg-surface border border-border rounded-lg px-4 py-3"
+                      className="bg-cream-dark border border-border rounded-lg px-4 py-3"
                     >
                       <button
                         type="button"

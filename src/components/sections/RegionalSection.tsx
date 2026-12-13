@@ -36,7 +36,7 @@ const RegionDetail = ({ regionId }: { regionId: Region }) => {
           <button
             type="button"
             onClick={() => openDrinkModal(drink.id)}
-            className="text-amber font-semibold hover:text-accent-hover transition-colors cursor-pointer"
+            className="text-amber font-semibold hover:text-amber-700 transition-colors cursor-pointer"
           >
             {drink.name} →
           </button>

@@ -173,7 +173,7 @@ export const SpiritBars = ({
       >
         {/* Arc segments */}
         {arcs.map((arc, i) => {
-          const color = SPIRIT_COLORS[arc.spirit] ?? "var(--warm-brown)";
+          const color = SPIRIT_COLORS[arc.spirit] ?? "#6E3A12";
           const isHighlighted = highlightSpirit === arc.spirit;
           const isDimmed =
             highlightSpirit != null && highlightSpirit !== arc.spirit;
@@ -192,7 +192,7 @@ export const SpiritBars = ({
               onMouseLeave={() => setHoveredSpirit(null)}
               onClick={() => handleArcClick(arc.spirit)}
               style={{ cursor: handleHighlight ? "pointer" : "default" }}
-              className="focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2"
+              className="focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2"
               role="button"
               tabIndex={0}
               aria-pressed={isHighlighted}
@@ -277,7 +277,7 @@ export const SpiritBars = ({
           textAnchor="middle"
           dominantBaseline="central"
           className="text-[28px] font-bold"
-          fill="var(--chart-label-active)"
+          fill="#6E3A12"
         >
           {uniqueSpirits}
         </text>
@@ -287,7 +287,7 @@ export const SpiritBars = ({
           textAnchor="middle"
           dominantBaseline="central"
           className="text-[10px] font-medium uppercase tracking-wider"
-          fill="var(--chart-label-muted)"
+          fill="#9A6A10"
         >
           Spirits
         </text>
@@ -297,7 +297,7 @@ export const SpiritBars = ({
           textAnchor="middle"
           dominantBaseline="central"
           className="text-[10px] font-medium"
-          fill="var(--chart-label)"
+          fill="#8C4310"
         >
           {totalDrinks} Drinks
         </text>
@@ -306,7 +306,7 @@ export const SpiritBars = ({
       {/* Legend — arc labels below the chart */}
       <div className="flex flex-wrap justify-center gap-x-2 gap-y-1.5 mt-4 max-w-[340px]">
         {arcs.map((arc) => {
-          const color = SPIRIT_COLORS[arc.spirit] ?? "var(--warm-brown)";
+          const color = SPIRIT_COLORS[arc.spirit] ?? "#6E3A12";
           const isDimmed =
             highlightSpirit != null && highlightSpirit !== arc.spirit;
           const isHighlighted = highlightSpirit === arc.spirit;
@@ -317,10 +317,10 @@ export const SpiritBars = ({
               type="button"
               aria-pressed={isHighlighted}
               className={`touch-target flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-md text-[11px] font-medium cursor-pointer interactive-focus interactive-press ${
-                isHighlighted ? "bg-amber/10" : "hover:bg-surface-elevated/80"
+                isHighlighted ? "bg-amber/10" : "hover:bg-cream-dark/80"
               }`}
               style={{
-                color: isDimmed ? "var(--chart-label-muted)" : "var(--chart-label)",
+                color: isDimmed ? "#C4A882" : "#6E3A12",
                 opacity: isDimmed ? 0.5 : 1,
               }}
               onClick={() => handleArcClick(arc.spirit)}

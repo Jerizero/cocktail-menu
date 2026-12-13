@@ -62,7 +62,7 @@ export const CategoryTabs = ({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className="grid grid-cols-2 gap-1 p-1 bg-surface-elevated rounded-lg w-full md:flex md:w-fit"
+      className="grid grid-cols-2 gap-1 p-1 bg-cream-dark rounded-lg w-full md:flex md:w-fit"
     >
       {TABS.map((tab, index) => {
         const isActive = active === tab.id;
@@ -82,7 +82,7 @@ export const CategoryTabs = ({
             onKeyDown={(e) => handleKeyDown(e, index)}
             className={`relative px-4 py-2.5 text-sm font-medium rounded-md cursor-pointer interactive-focus interactive-press ${
               isActive
-                ? "text-on-accent"
+                ? "text-white"
                 : "text-text-secondary hover:text-text-primary"
             }`}
           >

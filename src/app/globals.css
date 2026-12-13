@@ -166,14 +166,9 @@
     --map-stroke: #52525B;
     --map-label: #A1A1AA;
     --glass-outline: #A1A1AA;
-    --glass-highlight: #FFFFFF;
     --glass-straw: #A1A1AA;
     --glass-straw-inner: #D4D4D8;
     --glass-smoke: #A1A1AA;
-    --foam-light: #FFF8EE;
-    --foam-salt: #FFFFFF;
-    --foam-speck: #D6CFC2;
-    --ice-fill: #FFFFFF;
   }
 }
 
@@ -249,14 +244,9 @@
   --map-stroke: #52525B;
   --map-label: #A1A1AA;
   --glass-outline: #A1A1AA;
-  --glass-highlight: #FFFFFF;
   --glass-straw: #A1A1AA;
   --glass-straw-inner: #D4D4D8;
   --glass-smoke: #A1A1AA;
-  --foam-light: #FFF8EE;
-  --foam-salt: #FFFFFF;
-  --foam-speck: #D6CFC2;
-  --ice-fill: #FFFFFF;
 }
 
 @theme inline {

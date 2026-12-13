@@ -106,7 +106,7 @@ describe("DrinkRadar & DimensionalHeatmap", () => {
     expect(screen.getAllByText(/Piña Fantasma/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText(/Guarapo y Lima/).length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByText(/Piña Colada/)).not.toBeInTheDocument();
-    fireEvent.click(screen.getAllByRole("button")[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: /^Sueno:/i })[0]);
     expect(mockOpenDrinkModal).toHaveBeenCalledWith(1);
   });
 });

@@ -189,16 +189,16 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
     >
       <g transform={`translate(${MARGIN.left}, ${MARGIN.top})`}>
         {/* Quadrant labels */}
-        <text x={PLOT_W * 0.15} y={24} textAnchor="middle" className="text-[11px]" fill="var(--chart-quadrant)" opacity={0.75}>
+        <text x={PLOT_W * 0.15} y={24} textAnchor="middle" className="text-[11px]" fill="var(--chart-quadrant)">
           Sweet &amp; Light
         </text>
-        <text x={PLOT_W * 0.85} y={24} textAnchor="middle" className="text-[11px]" fill="var(--chart-quadrant)" opacity={0.75}>
+        <text x={PLOT_W * 0.85} y={24} textAnchor="middle" className="text-[11px]" fill="var(--chart-quadrant)">
           Dry &amp; Light
         </text>
-        <text x={PLOT_W * 0.15} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="var(--chart-quadrant)" opacity={0.75}>
+        <text x={PLOT_W * 0.15} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="var(--chart-quadrant)">
           Sweet &amp; Heavy
         </text>
-        <text x={PLOT_W * 0.85} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="var(--chart-quadrant)" opacity={0.75}>
+        <text x={PLOT_W * 0.85} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="var(--chart-quadrant)">
           Dry &amp; Heavy
         </text>
 
@@ -207,16 +207,16 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
         <line x1={centerX} y1={0} x2={centerX} y2={PLOT_H} stroke="var(--chart-grid)" strokeWidth={0.75} />
 
         {/* Axis labels */}
-        <text x={0} y={centerY - 8} textAnchor="start" className="text-[10px] font-semibold" fill="var(--chart-axis)" opacity={0.85}>
+        <text x={0} y={centerY - 8} textAnchor="start" className="text-[10px] font-semibold" fill="var(--chart-axis)">
           Sweet
         </text>
-        <text x={PLOT_W} y={centerY - 8} textAnchor="end" className="text-[10px] font-semibold" fill="var(--chart-axis)" opacity={0.85}>
+        <text x={PLOT_W} y={centerY - 8} textAnchor="end" className="text-[10px] font-semibold" fill="var(--chart-axis)">
           Dry
         </text>
-        <text x={centerX + 8} y={12} textAnchor="start" className="text-[10px] font-semibold" fill="var(--chart-axis)" opacity={0.85}>
+        <text x={centerX + 8} y={12} textAnchor="start" className="text-[10px] font-semibold" fill="var(--chart-axis)">
           Light
         </text>
-        <text x={centerX + 8} y={PLOT_H - 4} textAnchor="start" className="text-[10px] font-semibold" fill="var(--chart-axis)" opacity={0.85}>
+        <text x={centerX + 8} y={PLOT_H - 4} textAnchor="start" className="text-[10px] font-semibold" fill="var(--chart-axis)">
           Heavy
         </text>
 
@@ -391,10 +391,10 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
           <line x1={centerX} y1={0} x2={centerX} y2={M_PLOT_H} stroke="var(--chart-grid)" strokeWidth={0.75} />
 
           {/* Axis labels */}
-          <text x={0} y={-8} className="text-[9px] font-semibold" fill="var(--chart-axis)" opacity={0.85}>Sweet</text>
-          <text x={M_PLOT_W} y={-8} textAnchor="end" className="text-[9px] font-semibold" fill="var(--chart-axis)" opacity={0.85}>Dry</text>
-          <text x={centerX + 4} y={8} className="text-[9px] font-semibold" fill="var(--chart-axis)" opacity={0.85}>Light</text>
-          <text x={centerX + 4} y={M_PLOT_H - 2} className="text-[9px] font-semibold" fill="var(--chart-axis)" opacity={0.85}>Heavy</text>
+          <text x={0} y={-8} className="text-[9px] font-semibold" fill="var(--chart-axis)">Sweet</text>
+          <text x={M_PLOT_W} y={-8} textAnchor="end" className="text-[9px] font-semibold" fill="var(--chart-axis)">Dry</text>
+          <text x={centerX + 4} y={8} className="text-[9px] font-semibold" fill="var(--chart-axis)">Light</text>
+          <text x={centerX + 4} y={M_PLOT_H - 2} className="text-[9px] font-semibold" fill="var(--chart-axis)">Heavy</text>
 
           {/* Numbered dots */}
           {drinks.map((drink, i) => {

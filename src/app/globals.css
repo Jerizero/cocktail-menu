@@ -10,14 +10,14 @@
   --foreground: #18181B;
   --text-primary: #18181B;
   --text-secondary: #52525B;
-  --text-muted: #71717A;
+  --text-muted: #6B6B73;
   --border: #E4E4E7;
   --border-strong: #D4D4D8;
   --overlay: rgba(0, 0, 0, 0.65);
 
   /* Legacy surface aliases mapped to neutral tokens */
-  --cream: var(--background);
-  --cream-dark: var(--surface-elevated);
+  --cream: #FAFAFA;
+  --cream-dark: #F4F4F5;
 
   /* Semantic accents */
   --amber: #A94E0F;
@@ -57,8 +57,8 @@
   --chart-axis: #52525B;
   --chart-label: #3F3F46;
   --chart-label-active: #18181B;
-  --chart-label-muted: #71717A;
-  --chart-quadrant: #71717A;
+  --chart-label-muted: #6B6B73;
+  --chart-quadrant: #6B6B73;
   --chart-annotation: #6E3A12;
   --chart-hover: #D97706;
   --chart-stroke-active: #18181B;
@@ -100,6 +100,8 @@
     --background: #111113;
     --surface: #1A1A1E;
     --surface-elevated: #242429;
+    --cream: #111113;
+    --cream-dark: #242429;
     --foreground: #F4F4F5;
     --text-primary: #F4F4F5;
     --text-secondary: #B4B4BC;
@@ -181,6 +183,8 @@
   --background: #111113;
   --surface: #1A1A1E;
   --surface-elevated: #242429;
+  --cream: #111113;
+  --cream-dark: #242429;
   --foreground: #F4F4F5;
   --text-primary: #F4F4F5;
   --text-secondary: #B4B4BC;
@@ -353,37 +357,6 @@ html {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
-}
-
-/* Section accent bands — decorative side bars for visual rhythm */
-.section-accent-left {
-  position: relative;
-}
-.section-accent-left::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 10%;
-  bottom: 10%;
-  width: 3px;
-  background: linear-gradient(to bottom, transparent, var(--amber), transparent);
-  opacity: 0.15;
-  border-radius: 2px;
-}
-
-.section-accent-right {
-  position: relative;
-}
-.section-accent-right::before {
-  content: '';
-  position: absolute;
-  right: 0;
-  top: 10%;
-  bottom: 10%;
-  width: 3px;
-  background: linear-gradient(to bottom, transparent, var(--warm-brown), transparent);
-  opacity: 0.15;
-  border-radius: 2px;
 }
 
 /* Scrollbar-hide for inspiration horizontal scroll */

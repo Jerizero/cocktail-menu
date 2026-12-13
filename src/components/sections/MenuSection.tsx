@@ -109,9 +109,8 @@ export const MenuSection = () => {
   useEffect(() => {
     let cancelled = false;
 
-    const syncFromHash = () => {
+    const syncFromHash = (match = parseDrinkHash(window.location.hash)) => {
       if (cancelled) return;
-      const match = parseDrinkHash(window.location.hash);
 
       if (match.status === "found") {
         setActiveCategory(match.drink.category);
@@ -126,19 +125,25 @@ export const MenuSection = () => {
       }
     };
 
-    const handleHistoryChange = () => {
+    const handlePopState = () => {
       pushedHistoryEntryRef.current = false;
       syncFromHash();
     };
 
-    queueMicrotask(syncFromHash);
-    window.addEventListener("hashchange", handleHistoryChange);
-    window.addEventListener("popstate", handleHistoryChange);
+    const handleHashChange = () => {
+      const match = parseDrinkHash(window.location.hash);
+      pushedHistoryEntryRef.current = match.status === "found";
+      syncFromHash(match);
+    };
+
+    queueMicrotask(() => syncFromHash());
+    window.addEventListener("hashchange", handleHashChange);
+    window.addEventListener("popstate", handlePopState);
 
     return () => {
       cancelled = true;
-      window.removeEventListener("hashchange", handleHistoryChange);
-      window.removeEventListener("popstate", handleHistoryChange);
+      window.removeEventListener("hashchange", handleHashChange);
+      window.removeEventListener("popstate", handlePopState);
     };
   }, []);
 

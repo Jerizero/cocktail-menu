@@ -290,6 +290,35 @@ describe("MenuSection portal, hash sync, history, and toast", () => {
     backSpy.mockRestore();
   });
 
+  it("pops the browser history entry when closing a drink opened via in-page hashchange", async () => {
+    const backSpy = vi.spyOn(window.history, "back");
+
+    render(
+      <DrinkNavigationProvider>
+        <MenuSection />
+      </DrinkNavigationProvider>
+    );
+
+    act(() => {
+      window.location.hash = "#drink-el-sazon";
+      window.dispatchEvent(new PopStateEvent("popstate"));
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+
+    await screen.findByRole("dialog", { name: "El Sazón" });
+    expect(window.location.hash).toBe("#drink-el-sazon");
+
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(backSpy).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+    expect(window.location.hash).toBe("");
+    expect(document.body.style.position).toBe("");
+
+    backSpy.mockRestore();
+  });
+
   it("opens the target drink modal visibly when triggered via openDrinkModal", async () => {
     const ExternalTrigger = () => {
       const { openDrinkModal } = useDrinkNavigation();

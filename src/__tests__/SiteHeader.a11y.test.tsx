@@ -218,4 +218,55 @@ describe("SiteHeader accessibility", () => {
       expect.any(Function)
     );
   });
+
+  it("scrolls to the target section after useScrollLock releases body fixed positioning when navigating from mobile menu", () => {
+    renderPageWithHeader();
+
+    const philosophySection = document.getElementById("philosophy")!;
+    let bodyPositionDuringScroll: string | null = null;
+    let scrollToCallCountDuringScroll = 0;
+    const scrollIntoViewMock = vi.fn(() => {
+      bodyPositionDuringScroll = document.body.style.position;
+      scrollToCallCountDuringScroll = vi.mocked(window.scrollTo).mock.calls.length;
+    });
+    philosophySection.scrollIntoView = scrollIntoViewMock;
+
+    const trigger = screen.getByRole("button", { name: "Open menu" });
+    fireEvent.click(trigger);
+    expect(document.body.style.position).toBe("fixed");
+
+    const dialog = screen.getByRole("dialog", { name: "Menu navigation" });
+    const mobilePhilosophyButton = within(dialog).getByRole("button", {
+      name: "Philosophy",
+    });
+
+    fireEvent.click(mobilePhilosophyButton);
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(document.body.style.position).toBe("");
+    expect(scrollIntoViewMock).toHaveBeenCalledTimes(1);
+    expect(scrollIntoViewMock).toHaveBeenCalledWith({ behavior: "smooth" });
+    expect(bodyPositionDuringScroll).toBe("");
+    expect(scrollToCallCountDuringScroll).toBe(1);
+  });
+
+  it("scrolls directly to the target section from desktop navigation", () => {
+    renderPageWithHeader();
+
+    const philosophySection = document.getElementById("philosophy")!;
+    const scrollIntoViewMock = vi.fn();
+    philosophySection.scrollIntoView = scrollIntoViewMock;
+
+    const primaryNav = screen.getByRole("navigation", {
+      name: "Primary navigation",
+    });
+    const desktopPhilosophyButton = within(primaryNav).getByRole("button", {
+      name: "Philosophy",
+    });
+
+    fireEvent.click(desktopPhilosophyButton);
+
+    expect(scrollIntoViewMock).toHaveBeenCalledTimes(1);
+    expect(scrollIntoViewMock).toHaveBeenCalledWith({ behavior: "smooth" });
+  });
 });

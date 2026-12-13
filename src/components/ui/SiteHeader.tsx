@@ -26,6 +26,7 @@ export const SiteHeader = () => {
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const pendingScrollIdRef = useRef<string | null>(null);
 
   const closeMobileMenu = useCallback(() => {
     setMobileOpen(false);
@@ -51,15 +52,21 @@ export const SiteHeader = () => {
     onEscape: closeMobileMenu,
   });
 
+  useEffect(() => {
+    if (mobileOpen) return;
+    const targetId = pendingScrollIdRef.current;
+    if (!targetId) return;
+    pendingScrollIdRef.current = null;
+    document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth" });
+  }, [mobileOpen]);
+
   const scrollTo = (id: string) => {
     const el = document.getElementById(id);
     if (!el) return;
 
     if (mobileOpen) {
+      pendingScrollIdRef.current = id;
       setMobileOpen(false);
-      requestAnimationFrame(() => {
-        el.scrollIntoView({ behavior: "smooth" });
-      });
     } else {
       el.scrollIntoView({ behavior: "smooth" });
     }

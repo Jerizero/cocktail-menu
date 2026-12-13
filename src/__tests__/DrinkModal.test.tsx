@@ -250,6 +250,14 @@ describe("DrinkModal responsive navigation and focus trap", () => {
     expect(nextButton).toBeInTheDocument();
     expect(within(dialog).getByText("2 / 5")).toBeInTheDocument();
 
+    const stickyBar = prevButton.parentElement;
+    expect(stickyBar).not.toBeNull();
+    expect(stickyBar!.className).toContain("sticky");
+    expect(stickyBar!.className).toContain("bottom-0");
+    expect(stickyBar!.className).toContain("pb-[calc(0.5rem+env(safe-area-inset-bottom))]");
+    expect(stickyBar!.className).toContain("pt-2");
+    expect(stickyBar!.className).not.toContain("py-2");
+
     // Shift+Tab from first (Close) wraps to last (Next)
     closeButton.focus();
     const shiftTabEvent = new KeyboardEvent("keydown", {

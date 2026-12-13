@@ -441,7 +441,7 @@ export const DrinkModal = ({
           </div>
           {/* Mobile sticky navigation bar */}
           {isMobile && (hasPrev || hasNext) && (
-            <div className="md:hidden sticky bottom-0 z-20 bg-cream/95 backdrop-blur-sm border-t border-border/60 px-4 py-2 flex items-center justify-between gap-2">
+            <div className="md:hidden sticky bottom-0 z-20 bg-cream/95 backdrop-blur-sm border-t border-border/60 px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={handlePrev}

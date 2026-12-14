@@ -60,13 +60,17 @@ const ModalHarness = () => {
 
 describe("popLayout overlapping transitions", () => {
   it("mounts the incoming DrinkModal immediately on ArrowRight and keeps focus trapped on the active dialog after 5 rapid presses", () => {
-    render(<ModalHarness />);
+    const { container } = render(<ModalHarness />);
     expect(screen.getByRole("dialog", { name: drinks[0].name })).toBeInTheDocument();
     for (let i = 0; i < 5; i++) fireEvent.keyDown(document, { key: "ArrowRight" });
     const dialogs = screen.getAllByRole("dialog");
     expect(dialogs).toHaveLength(1);
     expect(dialogs[0]).toHaveAttribute("aria-label", drinks[5].name);
+    expect(dialogs[0]).not.toHaveAttribute("inert");
     expect(dialogs[0]).toContainElement(document.activeElement as HTMLElement);
+    const exitingPanels = container.querySelectorAll('[aria-hidden="true"].pointer-events-none');
+    expect(exitingPanels.length).toBeGreaterThan(0);
+    exitingPanels.forEach((panel) => expect(panel).toHaveAttribute("inert"));
   });
 
   it("supports reduced motion in DrinkModal without losing active dialog state", () => {

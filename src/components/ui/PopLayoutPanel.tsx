@@ -68,6 +68,7 @@ export const PopLayoutPanel = forwardRef<HTMLDivElement, PopLayoutPanelProps>(fu
       aria-modal={dialogLabel && isPresent ? "true" : undefined}
       aria-label={dialogLabel && isPresent ? dialogLabel : undefined}
       aria-hidden={!isPresent || undefined}
+      inert={!isPresent}
       variants={shouldReduceMotion ? undefined : variants}
       initial={shouldReduceMotion ? { opacity: 1, x: 0, y: 0 } : initial}
       animate={shouldReduceMotion ? { opacity: 1, x: 0, y: 0 } : animate}

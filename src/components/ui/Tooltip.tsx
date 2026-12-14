@@ -31,7 +31,7 @@ export const Tooltip = ({ content, children }: Props) => {
   }, [show]);
 
   const handleBlur = (e: React.FocusEvent<HTMLSpanElement>) => {
-    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) { setFocused(false); setHovered(false); }
   };
 
   const hasFocusableChild = isFocusableElement(children);
@@ -51,7 +51,7 @@ export const Tooltip = ({ content, children }: Props) => {
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}
       onBlur={handleBlur}
-      onTouchStart={() => setHovered((v) => !v)}
+      onTouchStart={() => { if (show) { setHovered(false); setFocused(false); } else setHovered(true); }}
     >
       {triggerContent}
       {show && (

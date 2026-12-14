@@ -118,7 +118,12 @@ export const MenuSection = () => {
         setNotFoundSlug(null);
       } else if (match.status === "not-found") {
         setSelectedDrink(null);
-        clearDrinkHash();
+        if (pushedHistoryEntryRef.current) {
+          pushedHistoryEntryRef.current = false;
+          window.history.back();
+        } else {
+          clearDrinkHash();
+        }
         setNotFoundSlug(match.slug || "unknown");
       } else {
         setSelectedDrink(null);
@@ -127,12 +132,17 @@ export const MenuSection = () => {
 
     const handlePopState = () => {
       pushedHistoryEntryRef.current = false;
-      syncFromHash();
+      const match = parseDrinkHash(window.location.hash);
+      // Defer invalid #drink- handling to the accompanying hashchange event
+      // so replaceState does not clear the hash before hashchange can pop it.
+      if (match.status === "not-found") return;
+      syncFromHash(match);
     };
 
     const handleHashChange = () => {
       const match = parseDrinkHash(window.location.hash);
-      pushedHistoryEntryRef.current = match.status === "found";
+      pushedHistoryEntryRef.current =
+        match.status === "found" || match.status === "not-found";
       syncFromHash(match);
     };
 

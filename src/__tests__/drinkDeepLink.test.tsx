@@ -319,6 +319,41 @@ describe("MenuSection portal, hash sync, history, and toast", () => {
     backSpy.mockRestore();
   });
 
+  it("pops the browser history entry and keeps the toast on in-page invalid #drink- hashchange", async () => {
+    const backSpy = vi.spyOn(window.history, "back");
+    const replaceStateSpy = vi.spyOn(window.history, "replaceState");
+
+    render(
+      <DrinkNavigationProvider>
+        <MenuSection />
+      </DrinkNavigationProvider>
+    );
+
+    // Let initial mount sync settle before simulating post-mount hash navigation
+    await act(async () => {});
+    replaceStateSpy.mockClear();
+
+    act(() => {
+      window.location.hash = "#drink-does-not-exist";
+    });
+
+    const toast = await screen.findByRole("status");
+    expect(toast).toBeInTheDocument();
+    expect(toast).toHaveTextContent(/cocktail not found/i);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(document.body.style.position).toBe("");
+    expect(backSpy).toHaveBeenCalledTimes(1);
+    expect(replaceStateSpy).not.toHaveBeenCalled();
+
+    await waitFor(() => {
+      expect(window.location.hash).toBe("");
+    });
+    expect(screen.getByRole("status")).toBeInTheDocument();
+
+    backSpy.mockRestore();
+    replaceStateSpy.mockRestore();
+  });
+
   it("opens the target drink modal visibly when triggered via openDrinkModal", async () => {
     const ExternalTrigger = () => {
       const { openDrinkModal } = useDrinkNavigation();

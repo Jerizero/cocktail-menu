@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useCallback, useState } from "react";
-import { motion, AnimatePresence, useIsPresent } from "framer-motion";
+import { motion, useIsPresent } from "framer-motion";
+import { PopLayoutPanel, PopLayoutPresence, POP_ENTER_EASE_SMOOTH, POP_EXIT, POP_REDUCED } from "./PopLayoutPanel";
 import type { Drink } from "@/data/types";
 import { DrinkRadar } from "@/components/charts/DrinkRadar";
 import { DrinkIllustration } from "./DrinkIllustration";
@@ -50,16 +51,18 @@ const getVisibleFocusableElements = (container: HTMLElement): HTMLElement[] =>
 
 const SLIDE_VARIANTS = {
   enter: (direction: number) => ({
-    x: direction > 0 ? 100 : -100,
+    x: direction === 0 ? 0 : direction > 0 ? 48 : -48,
     opacity: 0,
   }),
   center: {
     x: 0,
     opacity: 1,
+    transition: POP_ENTER_EASE_SMOOTH,
   },
   exit: (direction: number) => ({
-    x: direction < 0 ? 100 : -100,
+    x: direction === 0 ? 0 : direction < 0 ? 48 : -48,
     opacity: 0,
+    transition: POP_EXIT,
   }),
 };
 
@@ -232,7 +235,7 @@ export const DrinkModal = ({ drink, onClose, onRestoreFocus, onPrev, onNext, has
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
+      transition={shouldReduceMotion ? POP_REDUCED : { duration: 0.2 }}
       className="fixed inset-0 z-50 flex items-center justify-center"
     >
       {/* Backdrop */}
@@ -283,15 +286,16 @@ export const DrinkModal = ({ drink, onClose, onRestoreFocus, onPrev, onNext, has
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
           >
-            <AnimatePresence mode="wait" custom={direction}>
-              <motion.div
+            <PopLayoutPresence custom={direction} className="w-full">
+              <PopLayoutPanel
                 key={drink.id}
                 custom={direction}
-                variants={shouldReduceMotion ? undefined : SLIDE_VARIANTS}
-                initial={shouldReduceMotion ? {} : "enter"}
+                variants={SLIDE_VARIANTS}
+                initial="enter"
                 animate="center"
-                exit={shouldReduceMotion ? {} : "exit"}
-                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                exit="exit"
+                shouldReduceMotion={shouldReduceMotion}
+                className="w-full"
               >
                 {/* Hero area — large illustration + identity */}
                 <div
@@ -512,8 +516,8 @@ export const DrinkModal = ({ drink, onClose, onRestoreFocus, onPrev, onNext, has
                     </p>
                   )}
                 </div>
-              </motion.div>
-            </AnimatePresence>
+              </PopLayoutPanel>
+            </PopLayoutPresence>
           </div>
 
           {/* Sticky mobile bottom navigation bar (< 768px) */}

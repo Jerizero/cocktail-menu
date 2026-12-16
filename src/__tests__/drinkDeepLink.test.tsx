@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, act, cleanup } from "@testing-library/react";
 import { parseDrinkHash } from "@/lib/drinkHash";
 import { drinks } from "@/data/drinks";
 import { slugify } from "@/lib/utils";
@@ -53,6 +53,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  cleanup();
   document.body.style.position = "";
   document.body.style.top = "";
   document.body.style.width = "";
@@ -119,7 +120,9 @@ describe("MenuSection portal, hash sync, history, and toast", () => {
     expect(menuSection!.contains(dialog)).toBe(false);
     expect(document.body.contains(dialog)).toBe(true);
     // Scroll is locked while the valid modal is mounted
-    expect(document.body.style.position).toBe("fixed");
+    await waitFor(() => {
+      expect(document.body.style.position).toBe("fixed");
+    });
   });
 
   it("closes the modal, restores scroll lock, and clears #drink- hash", async () => {
@@ -137,7 +140,9 @@ describe("MenuSection portal, hash sync, history, and toast", () => {
     );
 
     await screen.findByRole("dialog", { name: "Negroni Dorado" });
-    expect(document.body.style.position).toBe("fixed");
+    await waitFor(() => {
+      expect(document.body.style.position).toBe("fixed");
+    });
 
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
 

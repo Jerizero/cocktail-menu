@@ -13,7 +13,7 @@ export const InspirationCard = ({ inspiration, index }: Props) => {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <motion.div
+    <motion.article
       initial={shouldReduceMotion ? {} : { opacity: 0, y: 10 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
@@ -22,27 +22,33 @@ export const InspirationCard = ({ inspiration, index }: Props) => {
         delay: index * 0.08,
         ease: [0.22, 1, 0.36, 1],
       }}
-      className="flex-shrink-0 w-72 snap-start bg-white/60 border border-border/50 rounded-lg p-5 hover:border-amber/30 transition-colors duration-200"
+      className="flex flex-col justify-between flex-shrink-0 w-72 max-w-[calc(100vw-2rem)] sm:max-w-none snap-start bg-white/60 border border-border/50 rounded-lg p-5 hover:border-amber/30 transition-colors duration-200 break-words"
     >
-      <p className="font-serif text-lg text-text-primary mb-1">
-        {inspiration.name}
-      </p>
-      {inspiration.handle && (
-        <p className="text-sm text-amber mb-3">{inspiration.handle}</p>
-      )}
-      <p className="text-sm text-text-secondary leading-relaxed line-clamp-4">
-        {inspiration.description}
-      </p>
-      {inspiration.highlight && (
-        <p className="text-xs text-text-muted mt-3 italic line-clamp-2">
-          {inspiration.highlight}
+      <div>
+        <h3 className="font-serif text-lg text-text-primary mb-1">
+          {inspiration.name}
+        </h3>
+        {inspiration.handle && (
+          <p className="text-sm text-amber mb-3">{inspiration.handle}</p>
+        )}
+        <p className="text-sm text-text-secondary leading-relaxed">
+          {inspiration.description}
         </p>
+      </div>
+      {(inspiration.highlight || inspiration.keyInsight) && (
+        <div className="mt-4 pt-3 border-t border-border/40 space-y-2.5">
+          {inspiration.highlight && (
+            <p className="text-xs text-text-muted italic leading-relaxed">
+              {inspiration.highlight}
+            </p>
+          )}
+          {inspiration.keyInsight && (
+            <p className="text-xs text-amber/80 leading-relaxed">
+              {inspiration.keyInsight}
+            </p>
+          )}
+        </div>
       )}
-      {inspiration.keyInsight && (
-        <p className="text-xs text-amber/80 mt-3 leading-relaxed line-clamp-3">
-          {inspiration.keyInsight}
-        </p>
-      )}
-    </motion.div>
+    </motion.article>
   );
 };

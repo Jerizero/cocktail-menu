@@ -6,6 +6,8 @@ import { DimensionalSection } from "@/components/sections/DimensionalSection";
 import { DrinkModal } from "@/components/ui/DrinkModal";
 import { Footer } from "@/components/ui/Footer";
 import { drinks } from "@/data/drinks";
+import { DIMENSIONS, DIMENSION_STATS } from "@/lib/chart-data";
+import { DrinkNavigationProvider } from "@/hooks/useDrinkNavigation";
 
 class MockIntersectionObserver implements IntersectionObserver {
   readonly root: Element | Document | null = null;
@@ -103,22 +105,17 @@ describe("Visual polish: hairline dividers and typographic ranges", () => {
     expect(hairline).not.toBeNull();
   });
 
-  it("DimensionalSection renders en-dash ranges with tabular-nums and no left accent bars", () => {
-    const { container } = render(<DimensionalSection />);
+  it("DimensionalSection renders computed ranges with tabular-nums and no left accent bars", () => {
+    const { container } = render(
+      <DrinkNavigationProvider>
+        <DimensionalSection />
+      </DrinkNavigationProvider>
+    );
 
     expect(container.querySelector(".section-accent-left")).toBeNull();
     expect(container.querySelector(".border-l-2")).toBeNull();
 
-    const expectedRanges = [
-      "(3\u20138)",
-      "(1\u20139)",
-      "(1\u20138)",
-      "(1\u20137)",
-      "(1\u20138)",
-      "(0\u20138)",
-      "(2\u20139)",
-      "(2\u201310)",
-    ];
+    const expectedRanges = DIMENSIONS.map((d) => `(${DIMENSION_STATS[d.key].rangeLabel})`);
 
     const rangeSpans = Array.from(container.querySelectorAll("span.tabular-nums"));
     // Both desktop and mobile blocks render all 8 dimension ranges

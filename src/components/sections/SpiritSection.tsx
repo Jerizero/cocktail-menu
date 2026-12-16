@@ -54,7 +54,7 @@ export const SpiritSection = () => {
         {/* Right: Narrative sidebar + connected drinks */}
         <div className="flex flex-col gap-6">
           <div className="space-y-3">
-            <Subheading tier="card" className="text-amber-900 font-semibold">Rum Anchors the Menu</Subheading>
+            <Subheading tier="card" tone="amber" className="font-semibold">Rum Anchors the Menu</Subheading>
             <p className="text-text-muted text-sm leading-relaxed">
               Dominican heritage runs through every pour. Rum appears in more
               drinks than any other spirit, grounding the menu in Caribbean

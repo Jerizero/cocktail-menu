@@ -68,7 +68,7 @@ export const FlavorMapSection = () => {
   const detailContent = selectedDrink ? (
     <>
       {/* Drink name + subtitle */}
-      <Subheading tier="section" className="text-amber-900">{selectedDrink.name}</Subheading>
+      <Subheading tier="section" tone="amber">{selectedDrink.name}</Subheading>
       <p className="text-sm text-amber-800 mt-1 leading-relaxed">
         {selectedDrink.subtitle}
       </p>

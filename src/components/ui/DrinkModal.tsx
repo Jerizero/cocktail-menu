@@ -306,7 +306,7 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
                 </div>
 
                 {drink.batchSpecs && (
-                  <SurfaceCard tone="cream" padding="compact" className="bg-cream-dark/60 border-border/30 p-4">
+                  <SurfaceCard tone="cream" padding="none" className="bg-cream-dark/60 border-border/30 p-4">
                     <Eyebrow as="h3" className="mb-2">Batch Specs</Eyebrow>
                     <p className="text-xs text-text-secondary leading-relaxed font-mono">
                       {drink.batchSpecs}
@@ -369,14 +369,14 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
             <div className="flex flex-col sm:flex-row gap-4">
               {drink.testedNotes && (
                 <SurfaceCard tone="forest" padding="default" className="flex-1">
-                  <Eyebrow as="h3" className="text-forest mb-2">Tasting Notes</Eyebrow>
+                  <Eyebrow as="h3" tone="forest" className="mb-2">Tasting Notes</Eyebrow>
                   <p className="text-sm text-text-secondary leading-relaxed">{drink.testedNotes}</p>
                 </SurfaceCard>
               )}
 
               {drink.openQuestions && (
                 <SurfaceCard tone="amber" padding="default" className="flex-1">
-                  <Eyebrow as="h3" className="text-amber mb-2">Open Questions</Eyebrow>
+                  <Eyebrow as="h3" tone="amber" className="mb-2">Open Questions</Eyebrow>
                   <p className="text-sm text-text-secondary leading-relaxed">
                     {drink.openQuestions}
                   </p>

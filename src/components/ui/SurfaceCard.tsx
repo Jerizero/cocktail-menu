@@ -5,12 +5,7 @@ export type SurfaceCardPadding = "none" | "compact" | "default" | "spacious";
 export type SurfaceCardTone = "default" | "subtle" | "cream" | "tinted" | "forest" | "amber";
 export type SurfaceCardRadius = "card" | "modal";
 
-export interface SurfaceCardStyleOptions {
-  padding?: SurfaceCardPadding;
-  tone?: SurfaceCardTone;
-  radius?: SurfaceCardRadius;
-  className?: string;
-}
+export interface SurfaceCardStyleOptions { padding?: SurfaceCardPadding; tone?: SurfaceCardTone; radius?: SurfaceCardRadius; className?: string }
 
 const PADDING: Record<SurfaceCardPadding, string> = { none: "", compact: "px-4 py-3", default: "p-5", spacious: "p-6" };
 const TONE: Record<SurfaceCardTone, string> = {

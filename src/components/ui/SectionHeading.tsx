@@ -8,7 +8,7 @@ interface SectionHeadingProps {
 
 export const SectionHeading = ({ title, subtitle, eyebrow }: SectionHeadingProps) => (
   <div className="mb-10">
-    {eyebrow && <Eyebrow as="p" className="text-amber mb-2">{eyebrow}</Eyebrow>}
+    {eyebrow && <Eyebrow as="p" tone="amber" className="mb-2">{eyebrow}</Eyebrow>}
     <h2 className="font-serif text-section-title text-text-primary tracking-tight leading-tight">
       {title}
     </h2>

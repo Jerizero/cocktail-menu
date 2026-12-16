@@ -12,29 +12,28 @@ beforeEach(() => {
     observe = vi.fn(); unobserve = vi.fn(); disconnect = vi.fn(); takeRecords = vi.fn(() => []);
     root = null; rootMargin = ""; thresholds = [];
   };
-  Object.defineProperty(window, "matchMedia", {
-    writable: true,
-    configurable: true,
-    value: vi.fn((media: string) => ({ matches: false, media, onchange: null, addListener: vi.fn(), removeListener: vi.fn(), addEventListener: vi.fn(), removeEventListener: vi.fn(), dispatchEvent: vi.fn() })),
-  });
+  Object.defineProperty(window, "matchMedia", { writable: true, configurable: true, value: vi.fn((media: string) => ({ matches: false, media, onchange: null, addListener: vi.fn(), removeListener: vi.fn(), addEventListener: vi.fn(), removeEventListener: vi.fn(), dispatchEvent: vi.fn() })) });
 });
 
 describe("UI primitives", () => {
   it("Eyebrow renders default p tag and supports h3/span", () => {
     const { rerender } = render(<Eyebrow>Label</Eyebrow>);
-    expect(screen.getByText("Label")).toHaveClass("text-eyebrow", "uppercase", "tracking-wider", "font-semibold");
+    expect(screen.getByText("Label")).toHaveClass("text-eyebrow", "text-text-muted", "uppercase", "tracking-wider", "font-semibold");
     expect(screen.getByText("Label").tagName).toBe("P");
-    rerender(<Eyebrow as="h3">Section</Eyebrow>);
-    expect(screen.getByRole("heading", { level: 3, name: "Section" })).toBeInTheDocument();
-    rerender(<Eyebrow as="span">Inline</Eyebrow>);
+    rerender(<Eyebrow as="h3" tone="amber">Section</Eyebrow>);
+    expect(screen.getByRole("heading", { level: 3, name: "Section" })).toHaveClass("text-eyebrow", "text-amber");
+    expect(screen.getByRole("heading", { level: 3, name: "Section" })).not.toHaveClass("text-text-muted");
+    rerender(<Eyebrow as="span" tone="forest">Inline</Eyebrow>);
+    expect(screen.getByText("Inline")).toHaveClass("text-eyebrow", "text-forest");
     expect(screen.getByText("Inline").tagName).toBe("SPAN");
   });
 
   it("Subheading renders section and card tiers", () => {
     const { rerender } = render(<Subheading>Section Title</Subheading>);
-    expect(screen.getByRole("heading", { level: 3, name: "Section Title" })).toHaveClass("font-serif", "text-subheading");
-    rerender(<Subheading tier="card">Card Title</Subheading>);
-    expect(screen.getByRole("heading", { level: 3, name: "Card Title" })).toHaveClass("font-serif", "text-card-title");
+    expect(screen.getByRole("heading", { level: 3, name: "Section Title" })).toHaveClass("font-serif", "text-subheading", "text-text-primary");
+    rerender(<Subheading tier="card" tone="amber">Card Title</Subheading>);
+    expect(screen.getByRole("heading", { level: 3, name: "Card Title" })).toHaveClass("font-serif", "text-card-title", "text-amber-900");
+    expect(screen.getByRole("heading", { level: 3, name: "Card Title" })).not.toHaveClass("text-text-primary");
   });
 
   it("SurfaceCard renders tokenized radii and padding variants", () => {

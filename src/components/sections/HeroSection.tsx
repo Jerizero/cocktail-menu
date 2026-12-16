@@ -1,20 +1,23 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { motion, useMotionValue, useScroll, useTransform } from "framer-motion";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useIsMobile } from "@/hooks/useIsMobile";
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 export const HeroSection = () => {
   const shouldReduceMotion = useReducedMotion();
   const isMobile = useIsMobile();
   const sectionRef = useRef<HTMLDivElement>(null);
+  const metricsRef = useRef({ start: 0, height: 0 });
 
-  // Track scroll progress through the hero section
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end start"],
-  });
+  // Track scroll progress through the hero section via window scrollY to avoid
+  // Framer Motion's dev warning when the root scrolling element (`html`) is static
+  const { scrollY } = useScroll();
+  const scrollYProgress = useMotionValue(0);
 
   // Content-level collapse transforms — text and spacing compress, blobs stay put
   const contentScale = useTransform(scrollYProgress, [0, 0.8], [1, 0.82]);
@@ -24,6 +27,46 @@ export const HeroSection = () => {
   const contentGap = useTransform(scrollYProgress, [0, 0.8], [32, 8]);
   // Collapse the container's bottom margin so dead space closes as content fades
   const heroMargin = useTransform(scrollYProgress, [0, 0.7], [0, -180]);
+
+  useIsomorphicLayoutEffect(() => {
+    const updateProgress = (y: number) => {
+      const { start, height } = metricsRef.current;
+      const progress =
+        height > 0 ? Math.min(1, Math.max(0, (y - start) / height)) : 0;
+      scrollYProgress.set(progress);
+    };
+
+    const measureAndUpdate = () => {
+      const el = sectionRef.current;
+      if (!el) return;
+      const height = el.offsetHeight;
+      let start = 0;
+      let node: HTMLElement | null = el;
+      while (node) {
+        start += node.offsetTop;
+        node = node.offsetParent as HTMLElement | null;
+      }
+      metricsRef.current = { start, height };
+      updateProgress(window.scrollY);
+    };
+
+    measureAndUpdate();
+
+    const unsubscribeScroll = scrollY.on("change", updateProgress);
+    window.addEventListener("resize", measureAndUpdate);
+
+    let resizeObserver: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== "undefined" && sectionRef.current) {
+      resizeObserver = new ResizeObserver(measureAndUpdate);
+      resizeObserver.observe(sectionRef.current);
+    }
+
+    return () => {
+      unsubscribeScroll();
+      window.removeEventListener("resize", measureAndUpdate);
+      resizeObserver?.disconnect();
+    };
+  }, [scrollY, scrollYProgress]);
 
   const contentStyle = shouldReduceMotion
     ? {}

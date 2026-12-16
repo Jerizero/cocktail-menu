@@ -76,6 +76,7 @@ export const SectionWrapper = ({
       viewport={{ once: true, margin: "-100px" }}
       transition={noAnimate ? {} : { duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
+        "relative",
         VARIANT_CLASSES[variant],
         PADDING_CLASSES[padding],
         DRIFT_CLASSES[drift],

@@ -79,11 +79,11 @@ const TechniqueCard = ({
           {technique.name}
         </span>
         <span className="flex items-center gap-2.5 shrink-0">
-          {technique.usedIn.length > 0 && (
-            <span className="px-2.5 py-0.5 bg-amber-50 text-amber-800 text-xs font-medium rounded-full tabular-nums whitespace-nowrap">
-              {technique.usedIn.length} drink{technique.usedIn.length !== 1 && "s"}
-            </span>
-          )}
+          <span className="px-2.5 py-0.5 bg-amber-50 text-amber-800 text-xs font-medium rounded-full tabular-nums whitespace-nowrap">
+            {technique.usedIn.length > 0
+              ? `${technique.usedIn.length} drink${technique.usedIn.length !== 1 ? "s" : ""}`
+              : "Side project"}
+          </span>
           <ChevronDown
             className={`w-4 h-4 text-text-muted shrink-0 ${
               shouldReduceMotion ? "" : "transition-transform duration-200"
@@ -117,7 +117,7 @@ const TechniqueCard = ({
                 </p>
               </div>
 
-              {drinkNames.length > 0 && (
+              {drinkNames.length > 0 ? (
                 <div>
                   <p className="text-text-muted text-xs uppercase tracking-wider mb-2">
                     Used in
@@ -135,6 +135,17 @@ const TechniqueCard = ({
                     ))}
                   </div>
                 </div>
+              ) : (
+                technique.sideProject && (
+                  <div>
+                    <p className="text-text-muted text-xs uppercase tracking-wider mb-2">
+                      Side Project
+                    </p>
+                    <span className="inline-block px-3 py-1 bg-cream border border-border rounded-full text-sm text-text-secondary">
+                      {technique.sideProject}
+                    </span>
+                  </div>
+                )
               )}
             </div>
           </motion.div>

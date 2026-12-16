@@ -52,6 +52,7 @@ export const SectionWrapper = ({
       animate={{ opacity: 1 }}
       transition={noAnimate ? { duration: 0 } : { duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
+        "relative",
         VARIANT_CLASSES[variant],
         PADDING_CLASSES[padding],
         "scroll-mt-14 lg:scroll-mt-16",

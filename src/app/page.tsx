@@ -45,7 +45,7 @@ export default function Home() {
 
           {/* Editorial bridge: Dimensional → Flavor Map */}
           <p className="max-w-2xl mx-auto text-center text-text-muted italic text-sm py-6 sm:py-8 px-4">
-            Seven dimensions condensed to two axes — where each drink lives.
+            Eight dimensions condensed to two axes — where each drink lives.
           </p>
 
           <FlavorMapSection />

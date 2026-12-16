@@ -120,7 +120,7 @@ export const SpiritBars = ({
   const [hoveredSpirit, setHoveredSpirit] = useState<string | null>(null);
 
   const spiritCounts = useMemo(() => computeSpiritCounts(), []);
-  const totalSpiritUsages = useMemo(
+  const totalSpiritOccurrences = useMemo(
     () => spiritCounts.reduce((sum, s) => sum + s.count, 0),
     [spiritCounts],
   );
@@ -134,31 +134,28 @@ export const SpiritBars = ({
   const arcs = useMemo(() => {
     const totalGap = GAP_DEGREES * spiritCounts.length;
     const available = 360 - totalGap;
-    let cursor = 0;
-    const segments: (SpiritCount & {
-      startAngle: number;
-      endAngle: number;
-      midAngle: number;
-      path: string;
-    })[] = [];
 
-    for (const item of spiritCounts) {
-      const sweep = (item.count / totalSpiritUsages) * available;
-      const startAngle = cursor;
-      const endAngle = cursor + sweep;
-      cursor = endAngle + GAP_DEGREES;
+    return spiritCounts.map((item, idx) => {
+      const prevCount = spiritCounts.slice(0, idx).reduce((s, x) => s + x.count, 0);
+      const startAngle =
+        totalSpiritOccurrences > 0
+          ? (prevCount / totalSpiritOccurrences) * available + idx * GAP_DEGREES
+          : idx * GAP_DEGREES;
+      const sweep =
+        totalSpiritOccurrences > 0
+          ? (item.count / totalSpiritOccurrences) * available
+          : 0;
+      const endAngle = startAngle + sweep;
 
-      segments.push({
+      return {
         ...item,
         startAngle,
         endAngle,
         midAngle: startAngle + sweep / 2,
         path: describeArc(CX, CY, OUTER_RADIUS, startAngle, endAngle, THICKNESS),
-      });
-    }
-
-    return segments;
-  }, [spiritCounts, totalSpiritUsages]);
+      };
+    });
+  }, [spiritCounts, totalSpiritOccurrences]);
 
   const handleArcClick = (spirit: string) => {
     if (!handleHighlight) return;
@@ -169,7 +166,7 @@ export const SpiritBars = ({
     }
   };
 
-  const ariaLabel = `Donut chart showing spirit distribution across ${drinks.length} cocktails. ${spiritCounts
+  const ariaLabel = `Donut chart showing spirit distribution across ${alcoholicDrinkCount} cocktails. ${spiritCounts
     .map(
       (s) =>
         `${SPIRIT_LABELS[s.spirit]}: ${s.count} drink${s.count !== 1 ? "s" : ""}`,
@@ -322,7 +319,7 @@ export const SpiritBars = ({
           className="text-[9px] font-normal"
           fill="#78716C"
         >
-          {totalSpiritUsages} spirit uses
+          {totalSpiritOccurrences} spirit uses
         </text>
       </svg>
 

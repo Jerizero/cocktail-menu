@@ -66,7 +66,7 @@ describe("DimensionalSection — desktop layout", () => {
   it("opens drink modal when clicking or pressing Enter/Space on a desktop heatmap row", () => {
     render(<DimensionalSection />);
 
-    fireEvent.click(screen.getAllByRole("button", { name: /^Sueño:/i })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: /^Sueno:/i })[0]);
     expect(mockOpenDrinkModal).toHaveBeenCalledWith(1);
 
     mockOpenDrinkModal.mockClear();
@@ -149,7 +149,7 @@ describe("DimensionalSection — mobile layout", () => {
 
   it("opens drink modal when clicking a mobile drink card", () => {
     render(<DimensionalSection />);
-    fireEvent.click(within(getMobileGroup()).getByRole("button", { name: /^Sueño:/i }));
+    fireEvent.click(within(getMobileGroup()).getByRole("button", { name: /^Sueno:/i }));
     expect(mockOpenDrinkModal).toHaveBeenCalledWith(1);
   });
 
@@ -168,7 +168,7 @@ describe("DimensionalSection — mobile layout", () => {
     expect(refreshingPill).toHaveAttribute("aria-pressed", "true");
     expect(allPill).toHaveAttribute("aria-pressed", "false");
 
-    const suenoCard = within(region).getByRole("button", { name: /^Sueño:/i });
+    const suenoCard = within(region).getByRole("button", { name: /^Sueno:/i });
     const spanByText = (text: string) =>
       Array.from(suenoCard.querySelectorAll("span")).find((el) => el.textContent === text);
     expect(spanByText("Boozy")?.parentElement).toHaveStyle({ opacity: "0.35" });

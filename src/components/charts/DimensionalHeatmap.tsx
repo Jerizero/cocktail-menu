@@ -3,9 +3,8 @@
 import { useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import { drinks } from "@/data/drinks";
-import type { DimensionalScores } from "@/data/types";
+import { DIMENSIONS, getAriaShortName, getShortName } from "@/lib/chart-data";
 import { getHeatmapColor, getHeatmapTextColor } from "@/lib/colors";
-import { getDrinkShortName } from "@/lib/drinkLabels";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useIsMobile } from "@/hooks/useIsMobile";
 
@@ -14,17 +13,6 @@ interface Props {
   onSelectDrink?: (id: number) => void;
   onSelectDimension?: (index: number | null) => void;
 }
-
-const DIMENSIONS: { key: keyof DimensionalScores; label: string; initial: string }[] = [
-  { key: "boozy", label: "Boozy", initial: "B" },
-  { key: "refreshing", label: "Refreshing", initial: "R" },
-  { key: "sweet", label: "Sweet", initial: "S" },
-  { key: "dry", label: "Dry", initial: "D" },
-  { key: "bitter", label: "Bitter", initial: "Bi" },
-  { key: "tart", label: "Tart", initial: "T" },
-  { key: "weight", label: "Weight", initial: "W" },
-  { key: "complexity", label: "Complexity", initial: "C" },
-];
 
 // --- SVG Heatmap (Desktop) ---
 
@@ -156,7 +144,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
             className={isInteractive ? "focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2" : undefined}
             role={isInteractive ? "button" : undefined}
             tabIndex={isInteractive ? 0 : undefined}
-            aria-label={isInteractive ? `${getDrinkShortName(drink)}: ${DIMENSIONS.map((d) => `${d.label} ${drink.dimensions[d.key]}`).join(", ")}` : undefined}
+            aria-label={isInteractive ? `${getAriaShortName(drink)}: ${DIMENSIONS.map((d) => `${d.label} ${drink.dimensions[d.key]}`).join(", ")}` : undefined}
             onKeyDown={isInteractive ? (e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
@@ -187,7 +175,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
               className="text-[12px] font-medium"
               fill={isHovered ? "#8C4310" : "#6E3A12"}
             >
-              {getDrinkShortName(drink)}
+              {getShortName(drink)}
             </text>
 
             {/* Cells */}
@@ -325,7 +313,7 @@ const MobileHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: Pr
             ? {
                 type: "button" as const,
                 onClick: () => onSelectDrink?.(drink.id),
-                "aria-label": `${getDrinkShortName(drink)}: ${DIMENSIONS.map(
+                "aria-label": `${getAriaShortName(drink)}: ${DIMENSIONS.map(
                   (d) => `${d.label} ${drink.dimensions[d.key]}`
                 ).join(", ")}`,
               }
@@ -338,7 +326,7 @@ const MobileHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: Pr
         >
           <div className="flex items-center justify-between mb-2">
             <span className="text-[13px] font-semibold text-amber-900">
-              {getDrinkShortName(drink)}
+              {getShortName(drink)}
             </span>
             {isInteractive && (
               <svg aria-hidden="true" className="w-4 h-4 text-amber-800/50 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">

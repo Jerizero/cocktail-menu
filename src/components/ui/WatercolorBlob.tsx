@@ -10,9 +10,13 @@ const BLOB_SHAPES = [
   "M42.1,-71.3C55.2,-65.2,66.9,-55.1,74.6,-42.4C82.3,-29.7,86,-14.8,84.7,-0.7C83.5,13.4,77.3,26.8,69.1,38.5C60.9,50.2,50.7,60.1,38.6,67.1C26.5,74.1,12.5,78.1,-1.5,78.8C-15.5,79.5,-31,76.8,-43.8,70C-56.6,63.2,-66.7,52.3,-73.2,39.4C-79.7,26.5,-82.6,11.6,-80.5,0.2C-78.4,-11.3,-71.3,-19.3,-64.8,-30.5C-58.3,-41.7,-52.3,-56.2,-42,-63.4C-31.7,-70.6,-17.1,-70.5,-1.3,-68.3C14.5,-66.1,29,-77.4,42.1,-71.3Z",
 ] as const;
 
+const HAS_BASE_WIDTH_RE = /(?:^|\s)!?(?:w|size)-/;
+const HAS_BASE_HEIGHT_RE = /(?:^|\s)!?(?:h|size)-/;
+
 interface WatercolorBlobProps {
   color: string;
   className?: string;
+  /** Explicit pixel dimensions for the wrapper. When omitted, defaults to 400×400 unless width/height classes are provided in `className`. */
   size?: number;
   variant?: 0 | 1 | 2;
   parallaxSpeed?: number;
@@ -22,7 +26,7 @@ interface WatercolorBlobProps {
 export const WatercolorBlob = ({
   color,
   className,
-  size = 400,
+  size,
   variant = 0,
   parallaxSpeed = 1,
   opacity = 0.15,
@@ -31,13 +35,24 @@ export const WatercolorBlob = ({
   const { scrollY } = useScroll();
   const y = useTransform(scrollY, [0, 3000], [0, -150 * parallaxSpeed], { clamp: false });
 
+  const hasBaseWidth = className ? HAS_BASE_WIDTH_RE.test(className) : false;
+  const hasBaseHeight = className ? HAS_BASE_HEIGHT_RE.test(className) : false;
+
   return (
     <motion.div
-      style={{ y: shouldReduceMotion ? 0 : y }}
-      className={cn("absolute pointer-events-none", className)}
+      style={{
+        ...(shouldReduceMotion ? {} : { y }),
+        ...(size !== undefined ? { width: size, height: size } : {}),
+      }}
+      className={cn(
+        "absolute pointer-events-none",
+        size === undefined && !hasBaseWidth && "w-[400px]",
+        size === undefined && !hasBaseHeight && "h-[400px]",
+        className
+      )}
       aria-hidden="true"
     >
-      <svg viewBox="0 0 200 200" width={size} height={size} xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 200 200" className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
         <path
           d={BLOB_SHAPES[variant]}
           transform="translate(100 100)"

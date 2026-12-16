@@ -27,8 +27,17 @@ export const techniques: Technique[] = [
     id: "enzyme-clarification",
     name: "Enzyme clarification (Pectinex)",
     category: "clarification",
-    usedIn: [7],
+    usedIn: [],
+    sideProject: "Alpine Salt Meadow",
     keyNotes: "Decant + coffee filter polish.",
+  },
+  {
+    id: "pectinex-agar-viscosity",
+    name: "Pectinex + agar-agar viscosity",
+    category: "preparation",
+    usedIn: [9],
+    keyNotes:
+      "Pectinex + agar-agar for pourable viscosity \u2014 NOT clarified, served thick and rich.",
   },
   {
     id: "direct-warm-infusion",
@@ -56,6 +65,7 @@ export const techniques: Technique[] = [
     name: "Spice tea",
     category: "infusion",
     usedIn: [],
+    sideProject: "Coquito",
     keyNotes:
       "Toast whole spices \u2192 smash \u2192 steep. Never ground spice directly.",
   },
@@ -64,6 +74,7 @@ export const techniques: Technique[] = [
     name: "Fat-wash spirits",
     category: "infusion",
     usedIn: [],
+    sideProject: "Coquito",
     keyNotes: "4oz oil per 750ml. Both spirits washed together.",
   },
   {

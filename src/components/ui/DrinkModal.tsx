@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useCallback, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
+import { PopLayoutPanel, PopLayoutPresence, POP_ENTER_EASE_SMOOTH, POP_EXIT, POP_REDUCED } from "./PopLayoutPanel";
 import type { Drink } from "@/data/types";
 import { DrinkRadar } from "@/components/charts/DrinkRadar";
 import { DrinkIllustration } from "./DrinkIllustration";
@@ -27,16 +28,18 @@ interface Props {
 
 const SLIDE_VARIANTS = {
   enter: (direction: number) => ({
-    x: direction > 0 ? 100 : -100,
+    x: direction === 0 ? 0 : direction > 0 ? 48 : -48,
     opacity: 0,
   }),
   center: {
     x: 0,
     opacity: 1,
+    transition: POP_ENTER_EASE_SMOOTH,
   },
   exit: (direction: number) => ({
-    x: direction < 0 ? 100 : -100,
+    x: direction === 0 ? 0 : direction < 0 ? 48 : -48,
     opacity: 0,
+    transition: POP_EXIT,
   }),
 };
 
@@ -50,7 +53,7 @@ export const DrinkModal = ({
   currentIndex,
   totalCount,
 }: Props) => {
-  const modalRef = useRef<HTMLDivElement>(null);
+  const dialogRefs = useRef<Map<number, HTMLDivElement>>(new Map());
   const shouldReduceMotion = useReducedMotion();
   const isMobile = useIsMobile();
   const [direction, setDirection] = useState(0);
@@ -60,9 +63,17 @@ export const DrinkModal = ({
   const spiritColor =
     SPIRIT_COLORS[drink.spirits[0]] || CATEGORY_COLORS[drink.category];
 
-  // Focus trap
+  const handleDialogNode = useCallback(
+    (node: HTMLDivElement | null) => {
+      if (node) dialogRefs.current.set(drink.id, node);
+      else dialogRefs.current.delete(drink.id);
+    },
+    [drink.id]
+  );
+
+  // Focus trap bound to active incoming dialog node
   useEffect(() => {
-    const modal = modalRef.current;
+    const modal = dialogRefs.current.get(drink.id);
     if (!modal) return;
 
     const getFocusables = () =>
@@ -155,7 +166,7 @@ export const DrinkModal = ({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
+      transition={shouldReduceMotion ? POP_REDUCED : { duration: 0.2 }}
       className="fixed inset-0 z-50 flex items-center justify-center"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -189,20 +200,18 @@ export const DrinkModal = ({
       )}
 
       {/* Modal — editorial slideshow card */}
-      <AnimatePresence mode="wait" custom={direction}>
-        <motion.div
+      <PopLayoutPresence custom={direction} className="z-20 max-w-3xl w-full mx-3 sm:mx-4">
+        <PopLayoutPanel
           key={drink.id}
-          ref={modalRef}
-          role="dialog"
-          aria-modal="true"
-          aria-label={drink.name}
+          onNode={handleDialogNode}
+          dialogLabel={drink.name}
           custom={direction}
-          variants={shouldReduceMotion ? undefined : SLIDE_VARIANTS}
-          initial={shouldReduceMotion ? {} : "enter"}
+          variants={SLIDE_VARIANTS}
+          initial="enter"
           animate="center"
-          exit={shouldReduceMotion ? {} : "exit"}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-20 bg-cream border border-border/30 rounded-2xl max-w-3xl w-full mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto shadow-2xl pb-[env(safe-area-inset-bottom)]"
+          exit="exit"
+          shouldReduceMotion={shouldReduceMotion}
+          className="bg-cream border border-border/30 rounded-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl pb-[env(safe-area-inset-bottom)]"
           style={{ touchAction: "pan-y" }}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
@@ -476,8 +485,8 @@ export const DrinkModal = ({
               </button>
             </div>
           )}
-        </motion.div>
-      </AnimatePresence>
+        </PopLayoutPanel>
+      </PopLayoutPresence>
     </motion.div>
   );
 };

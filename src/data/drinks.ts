@@ -287,7 +287,7 @@ export const drinks: Drink[] = [
     openQuestions: "Fry method, infusion ratio/time, sherry split",
     notes: [
       "No cacao nibs — Suze already does bitter work, nibs would muddy the plantain",
-      "A/B test 2-4 drops saline — a small saline dose is the proven fix for Suze's dryness/bitterness in stirred builds",
+      "No default saline in stirred drinks",
       "Plantain infusion must read clearly sweet and aromatic — if it doesn't, the Suze pushes the drink into too-dry, dirt-like territory",
       "Gin rec: Fords or Tanqueray No. Ten — NOT Monkey 47 (too many botanicals get muddied by plantain infusion)",
       "Vermouth rec: Dolin Blanc",
@@ -526,7 +526,7 @@ export const drinks: Drink[] = [
     status: "specced",
     openQuestions: "Agar viscosity (pourable vs gel), rum-raisin technique",
     notes: [
-      "Differentiated from Piña Colada by texture — this is viscous/rich, Piña Colada is crystal clear/elegant",
+      "Differentiated from Piña Fantasma (#11) by texture — this is viscous and rich on a rock, while Piña Fantasma is frozen",
       "Use a Dominican aged rum for authenticity",
     ],
     story:
@@ -659,7 +659,7 @@ export const drinks: Drink[] = [
     instructions: [
       "Roast pineapple chunks with grated piloncillo until deeply caramelized",
       "Blend roasted pineapple with coconut cream, aged rum, and ice until thick",
-      "Pour into rocks glass with pebbled ice",
+      "Pour into hurricane glass with pebbled ice",
       "Float dark rum on top",
     ],
     visual: {

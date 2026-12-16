@@ -87,6 +87,7 @@ export interface Technique {
   name: string;
   category: TechniqueCategory;
   usedIn: number[];
+  sideProject?: string;
   keyNotes: string;
 }
 

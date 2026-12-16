@@ -3,35 +3,7 @@ import { render, screen, fireEvent, within } from "@testing-library/react";
 import { DrinkCard } from "@/components/ui/DrinkCard";
 import { DimensionalHeatmap } from "@/components/charts/DimensionalHeatmap";
 import { drinks } from "@/data/drinks";
-
-const EXPECTED_SHORT_NAMES: Record<number, string> = {
-  1: "Sueno",
-  2: "Chinola",
-  3: "Coco Concon",
-  4: "Mabi",
-  5: "Negroni",
-  6: "Mango",
-  7: "Cafecito",
-  8: "El Sazón",
-  9: "Habichuela",
-  10: "Tabaquero",
-  11: "Pina Colada",
-  12: "Malta Flip",
-  13: "Mamajuana",
-  14: "Mabí NA",
-  15: "Guarapo",
-};
-
-const DIMENSION_KEYS = [
-  { key: "boozy", label: "Boozy" },
-  { key: "refreshing", label: "Refreshing" },
-  { key: "sweet", label: "Sweet" },
-  { key: "dry", label: "Dry" },
-  { key: "bitter", label: "Bitter" },
-  { key: "tart", label: "Tart" },
-  { key: "weight", label: "Weight" },
-  { key: "complexity", label: "Complexity" },
-] as const;
+import { DIMENSIONS, getShortName } from "@/lib/chart-data";
 
 beforeEach(() => {
   Object.defineProperty(window, "matchMedia", {
@@ -123,8 +95,8 @@ describe("DesktopHeatmap accessible labels", () => {
 
     drinks.forEach((drink, idx) => {
       const row = rowButtons[idx];
-      const expectedName = EXPECTED_SHORT_NAMES[drink.id];
-      const expectedDesc = DIMENSION_KEYS.map(
+      const expectedName = getShortName(drink);
+      const expectedDesc = DIMENSIONS.map(
         (d) => `${d.label} ${drink.dimensions[d.key]}`
       ).join(", ");
 
@@ -141,7 +113,7 @@ describe("DesktopHeatmap accessible labels", () => {
       expect(descEl?.textContent).toBe(expectedDesc);
 
       const hiddenCells = row.querySelectorAll('text[aria-hidden="true"]');
-      expect(hiddenCells).toHaveLength(DIMENSION_KEYS.length);
+      expect(hiddenCells).toHaveLength(DIMENSIONS.length);
     });
 
     // Click and keyboard activation

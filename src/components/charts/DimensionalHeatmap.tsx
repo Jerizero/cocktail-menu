@@ -3,7 +3,7 @@
 import { useId, useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import { drinks } from "@/data/drinks";
-import type { DimensionalScores } from "@/data/types";
+import { DIMENSIONS, getAriaShortName, getShortName } from "@/lib/chart-data";
 import { getHeatmapColor, getHeatmapTextColor } from "@/lib/colors";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useIsMobile } from "@/hooks/useIsMobile";
@@ -13,38 +13,6 @@ interface Props {
   onSelectDrink?: (id: number) => void;
   onSelectDimension?: (index: number | null) => void;
 }
-
-const DIMENSIONS: { key: keyof DimensionalScores; label: string; initial: string }[] = [
-  { key: "boozy", label: "Boozy", initial: "B" },
-  { key: "refreshing", label: "Refreshing", initial: "R" },
-  { key: "sweet", label: "Sweet", initial: "S" },
-  { key: "dry", label: "Dry", initial: "D" },
-  { key: "bitter", label: "Bitter", initial: "Bi" },
-  { key: "tart", label: "Tart", initial: "T" },
-  { key: "weight", label: "Weight", initial: "W" },
-  { key: "complexity", label: "Complexity", initial: "C" },
-];
-
-const SHORT_NAMES: Record<number, string> = {
-  1: "Sueno",
-  2: "Chinola",
-  3: "Coco Concon",
-  4: "Mabi",
-  5: "Negroni",
-  6: "Mango",
-  7: "Cafecito",
-  8: "El Sazón",
-  9: "Habichuela",
-  10: "Tabaquero",
-  11: "Pina Colada",
-  12: "Malta Flip",
-  13: "Mamajuana",
-  14: "Mabí NA",
-  15: "Guarapo",
-};
-
-const getShortName = (drink: (typeof drinks)[0]): string =>
-  SHORT_NAMES[drink.id] ?? drink.name.split(" ")[0];
 
 // --- SVG Heatmap (Desktop) ---
 
@@ -355,7 +323,7 @@ const MobileHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: Pr
             ? {
                 type: "button" as const,
                 onClick: () => onSelectDrink?.(drink.id),
-                "aria-label": `${getShortName(drink)}: ${DIMENSIONS.map(
+                "aria-label": `${getAriaShortName(drink)}: ${DIMENSIONS.map(
                   (d) => `${d.label} ${drink.dimensions[d.key]}`
                 ).join(", ")}`,
               }

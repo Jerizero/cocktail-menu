@@ -66,7 +66,7 @@ describe("DimensionalSection — desktop layout", () => {
   it("opens drink modal when clicking or pressing Enter/Space on a desktop heatmap row", () => {
     render(<DimensionalSection />);
 
-    fireEvent.click(screen.getAllByRole("button", { name: "Sueno" })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: "Sueño" })[0]);
     expect(mockOpenDrinkModal).toHaveBeenCalledWith(1);
 
     mockOpenDrinkModal.mockClear();

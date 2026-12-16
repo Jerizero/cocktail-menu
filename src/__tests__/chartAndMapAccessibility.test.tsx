@@ -61,7 +61,7 @@ describe("DimensionalSection heatmap wiring", () => {
     fireEvent.keyDown(screen.getAllByRole("button", { name: /^Negroni$/i })[0], { key: "Enter" });
     expect(screen.getByTestId("pending-drink")).toHaveTextContent("5");
 
-    fireEvent.keyDown(screen.getAllByRole("button", { name: /^Sueno$/i })[0], { key: " " });
+    fireEvent.keyDown(screen.getAllByRole("button", { name: /^Sueño$/i })[0], { key: " " });
     expect(screen.getByTestId("pending-drink")).toHaveTextContent("1");
   });
 

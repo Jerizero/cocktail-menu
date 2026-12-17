@@ -6,6 +6,7 @@ import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import {
   CategoryTabs,
+  type MenuFilter,
   MENU_PANEL_ID,
   getCategoryTabId,
 } from "@/components/ui/CategoryTabs";
@@ -17,11 +18,11 @@ import { slugify } from "@/lib/utils";
 import { useDrinkNavigation } from "@/hooks/useDrinkNavigation";
 
 export const MenuSection = () => {
-  const [activeCategory, setActiveCategory] = useState<Category>("aperitivos");
+  const [activeCategory, setActiveCategory] = useState<MenuFilter>("all");
   const [selectedDrink, setSelectedDrink] = useState<Drink | null>(null);
   const { pendingDrinkId, clearPendingDrink } = useDrinkNavigation();
 
-  const filtered = drinks.filter((d) => d.category === activeCategory);
+  const filtered = activeCategory === "all" ? drinks : drinks.filter((d) => d.category === activeCategory);
 
   const openDrink = useCallback((drink: Drink) => {
     setSelectedDrink(drink);

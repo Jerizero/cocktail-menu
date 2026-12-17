@@ -118,12 +118,13 @@ describe("DrinkCard", () => {
 });
 
 describe("HeroSection", () => {
-  it("does not apply inline negative marginBottom on #hero", () => {
+  it("applies responsive scroll-mt classes on #hero for fixed-header anchor alignment", () => {
     const { container } = render(<HeroSection />);
     const hero = container.querySelector("#hero") as HTMLElement | null;
 
     expect(hero).not.toBeNull();
-    expect(hero?.style.marginBottom).toBe("");
+    expect(hero?.className).toContain("scroll-mt-14");
+    expect(hero?.className).toContain("lg:scroll-mt-16");
   });
 });
 

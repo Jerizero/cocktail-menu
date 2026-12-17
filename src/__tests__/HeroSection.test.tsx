@@ -80,10 +80,10 @@ describe("HeroSection scroll progress", () => {
     const content = hero.firstElementChild as HTMLElement;
 
     // scrollY = 400, start = 0, height = 800 => progress = 0.5
+    // heroMargin maps [0, 0.7] -> [0, -180], so 0.5 -> ~-128.57px
     // contentOpacity maps [0, 0.6] -> [1, 0], so 0.5 -> ~0.1667
-    // heroMargin was removed so #hero has no scroll-driven negative marginBottom
     await waitFor(() => {
-      expect(hero.style.marginBottom).toBe("");
+      expect(parseFloat(hero.style.marginBottom)).toBeCloseTo(-180 * (0.5 / 0.7), 1);
       expect(parseFloat(content.style.opacity)).toBeCloseTo(1 - 0.5 / 0.6, 2);
     });
   });
@@ -93,23 +93,20 @@ describe("HeroSection scroll progress", () => {
 
     const { container } = render(<HeroSection />);
     const hero = container.querySelector("#hero") as HTMLElement;
-    const content = hero.firstElementChild as HTMLElement;
 
     await waitFor(() => {
-      expect(hero.style.marginBottom).toBe("");
-      expect(parseFloat(content.style.opacity)).toBeCloseTo(1 - 0.5 / 0.6, 2);
+      expect(parseFloat(hero.style.marginBottom)).toBeCloseTo(-180 * (0.5 / 0.7), 1);
     });
 
     // Simulate viewport resize/rotation doubling hero height without scrollY changing
-    // progress becomes 400 / 1600 = 0.25 => contentOpacity = 1 - (0.25 / 0.6)
+    // progress becomes 400 / 1600 = 0.25 => heroMargin = -180 * (0.25 / 0.7)
     mockOffsetHeight = 1600;
     act(() => {
       window.dispatchEvent(new Event("resize"));
     });
 
     await waitFor(() => {
-      expect(hero.style.marginBottom).toBe("");
-      expect(parseFloat(content.style.opacity)).toBeCloseTo(1 - 0.25 / 0.6, 2);
+      expect(parseFloat(hero.style.marginBottom)).toBeCloseTo(-180 * (0.25 / 0.7), 1);
     });
   });
 });

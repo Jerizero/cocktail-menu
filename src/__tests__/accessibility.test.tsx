@@ -1,14 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { useState, type ReactElement } from "react";
-import { CategoryTabs, MENU_PANEL_ID, getCategoryTabId } from "@/components/ui/CategoryTabs";
+import { CategoryTabs, MENU_PANEL_ID, getCategoryTabId, type MenuFilter } from "@/components/ui/CategoryTabs";
 import { MenuSection } from "@/components/sections/MenuSection";
 import { TechniqueSection } from "@/components/sections/TechniqueSection";
 import { FlavorMapSection } from "@/components/sections/FlavorMapSection";
 import { SpiritSection } from "@/components/sections/SpiritSection";
 import { RegionalSection } from "@/components/sections/RegionalSection";
 import { DrinkNavigationProvider } from "@/hooks/useDrinkNavigation";
-import type { Category } from "@/data/types";
 
 function stubBrowserAPIs(isMobile = false) {
   Object.defineProperty(window, "matchMedia", {
@@ -37,7 +36,7 @@ const renderWithNav = (ui: ReactElement) =>
   render(<DrinkNavigationProvider>{ui}</DrinkNavigationProvider>);
 
 const ControlledCategoryTabs = () => {
-  const [active, setActive] = useState<Category>("aperitivos");
+  const [active, setActive] = useState<MenuFilter>("all");
   return <CategoryTabs active={active} onChange={setActive} />;
 };
 
@@ -52,7 +51,8 @@ describe("Accessibility semantics, keyboard navigation, and live regions", () =>
     expect(screen.getByRole("tablist", { name: "Drink categories" })).toBeInTheDocument();
 
     const tabs = screen.getAllByRole("tab");
-    const expected: [Category, string][] = [
+    const expected: [MenuFilter, string][] = [
+      ["all", "All"],
       ["aperitivos", "Aperitivos"],
       ["caracter", "Carácter"],
       ["fuertes", "Fuertes"],
@@ -61,15 +61,21 @@ describe("Accessibility semantics, keyboard navigation, and live regions", () =>
     expect(tabs).toHaveLength(expected.length);
 
     tabs.forEach((tab, i) => {
+      const [id, label] = expected[i];
       const active = i === 0;
       expect(tab).toHaveAttribute("type", "button");
-      expect(tab).toHaveAttribute("id", getCategoryTabId(expected[i][0]));
+      expect(tab).toHaveAttribute("id", getCategoryTabId(id));
       expect(tab).toHaveAttribute("aria-controls", MENU_PANEL_ID);
       expect(tab).toHaveAttribute("aria-selected", String(active));
       expect(tab).toHaveAttribute("tabIndex", active ? "0" : "-1");
 
-      const span = tab.querySelector("span[lang='es']");
-      expect(span).toHaveTextContent(expected[i][1]);
+      const span = tab.querySelector("span");
+      expect(span).toHaveTextContent(label);
+      if (id === "all") {
+        expect(span).not.toHaveAttribute("lang");
+      } else {
+        expect(span).toHaveAttribute("lang", "es");
+      }
       expect(tab.className.includes("font-semibold")).toBe(active);
       expect(span?.className.includes("underline")).toBe(active);
     });
@@ -83,10 +89,10 @@ describe("Accessibility semantics, keyboard navigation, and live regions", () =>
 
     const steps: [number, string, number][] = [
       [0, "ArrowRight", 1],
-      [1, "End", 3],
-      [3, "ArrowRight", 0],
-      [0, "ArrowLeft", 3],
-      [3, "Home", 0],
+      [1, "End", 4],
+      [4, "ArrowRight", 0],
+      [0, "ArrowLeft", 4],
+      [4, "Home", 0],
     ];
     for (const [from, key, to] of steps) {
       fireEvent.keyDown(tabs[from], { key });
@@ -102,7 +108,7 @@ describe("Accessibility semantics, keyboard navigation, and live regions", () =>
     const tabpanel = screen.getByRole("tabpanel");
     expect(tabpanel).toHaveAttribute("id", MENU_PANEL_ID);
     expect(tabpanel).toHaveAttribute("tabIndex", "0");
-    expect(tabpanel).toHaveAttribute("aria-labelledby", getCategoryTabId("aperitivos"));
+    expect(tabpanel).toHaveAttribute("aria-labelledby", getCategoryTabId("all"));
 
     const fuertesTab = screen.getByRole("tab", { name: "Fuertes" });
     fireEvent.click(fuertesTab);

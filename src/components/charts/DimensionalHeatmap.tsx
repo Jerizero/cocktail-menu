@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useId, useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import { drinks } from "@/data/drinks";
-import type { DimensionalScores } from "@/data/types";
+import { DIMENSIONS, getAriaShortName, getShortName } from "@/lib/chart-data";
 import { getHeatmapColor, getHeatmapTextColor } from "@/lib/colors";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useIsMobile } from "@/hooks/useIsMobile";
@@ -13,38 +13,6 @@ interface Props {
   onSelectDrink?: (id: number) => void;
   onSelectDimension?: (index: number | null) => void;
 }
-
-const DIMENSIONS: { key: keyof DimensionalScores; label: string; initial: string }[] = [
-  { key: "boozy", label: "Boozy", initial: "B" },
-  { key: "refreshing", label: "Refreshing", initial: "R" },
-  { key: "sweet", label: "Sweet", initial: "S" },
-  { key: "dry", label: "Dry", initial: "D" },
-  { key: "bitter", label: "Bitter", initial: "Bi" },
-  { key: "tart", label: "Tart", initial: "T" },
-  { key: "weight", label: "Weight", initial: "W" },
-  { key: "complexity", label: "Complexity", initial: "C" },
-];
-
-const SHORT_NAMES: Record<number, string> = {
-  1: "Sueno",
-  2: "Chinola",
-  3: "Coco Concon",
-  4: "Mabi",
-  5: "Negroni",
-  6: "Mango",
-  7: "Cafecito",
-  8: "El Sazón",
-  9: "Habichuela",
-  10: "Tabaquero",
-  11: "Pina Colada",
-  12: "Malta Flip",
-  13: "Mamajuana",
-  14: "Mabí NA",
-  15: "Guarapo",
-};
-
-const getShortName = (drink: (typeof drinks)[0]): string =>
-  SHORT_NAMES[drink.id] ?? drink.name.split(" ")[0];
 
 // --- SVG Heatmap (Desktop) ---
 
@@ -58,6 +26,7 @@ const SVG_W = ROW_LABEL_W + DIMENSIONS.length * CELL_W + PADDING * 2;
 const SVG_H = COL_HEADER_H + drinks.length * CELL_H + PADDING * 2;
 
 const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: Props) => {
+  const idPrefix = useId();
   const shouldReduceMotion = useReducedMotion();
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
   const [focusedRow, setFocusedRow] = useState<number | null>(null);
@@ -168,6 +137,11 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
         const isHovered = hoveredRow === rowIdx;
         const isFocused = focusedRow === rowIdx;
         const isRowActive = isHovered || isFocused;
+        const labelId = `${idPrefix}-row-${drink.id}-label`;
+        const descId = `${idPrefix}-row-${drink.id}-desc`;
+        const rowDescription = DIMENSIONS.map(
+          (d) => `${d.label} ${drink.dimensions[d.key]}`
+        ).join(", ");
 
         return (
           <g
@@ -180,7 +154,8 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
             style={{ cursor: isInteractive ? "pointer" : "default" }}
             role={isInteractive ? "button" : undefined}
             tabIndex={isInteractive ? 0 : undefined}
-            aria-label={isInteractive ? `${getShortName(drink)}: ${DIMENSIONS.map((d) => `${d.label} ${drink.dimensions[d.key]}`).join(", ")}` : undefined}
+            aria-labelledby={isInteractive ? labelId : undefined}
+            aria-describedby={isInteractive ? descId : undefined}
             onKeyDown={isInteractive ? (e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
@@ -188,6 +163,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
               }
             } : undefined}
           >
+            <desc id={descId}>{rowDescription}</desc>
             {/* Row highlight background */}
             {isRowActive && (
               <motion.rect
@@ -205,6 +181,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
 
             {/* Row label */}
             <text
+              id={labelId}
               x={PADDING + 4}
               y={y + CELL_H / 2}
               dominantBaseline="middle"
@@ -247,6 +224,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
                     className="text-[11px] font-semibold tabular-nums"
                     fill={textColor}
                     opacity={isDimmed ? 0.4 : 1}
+                    aria-hidden="true"
                   >
                     {value}
                   </text>
@@ -364,7 +342,7 @@ const MobileHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: Pr
             ? {
                 type: "button" as const,
                 onClick: () => onSelectDrink?.(drink.id),
-                "aria-label": `${getShortName(drink)}: ${DIMENSIONS.map(
+                "aria-label": `${getAriaShortName(drink)}: ${DIMENSIONS.map(
                   (d) => `${d.label} ${drink.dimensions[d.key]}`
                 ).join(", ")}`,
               }

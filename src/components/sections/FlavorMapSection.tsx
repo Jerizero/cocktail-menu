@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import type { Variants } from "framer-motion";
+import { PopLayoutPanel, PopLayoutPresence, POP_ENTER_EASE_OUT, POP_EXIT } from "@/components/ui/PopLayoutPanel";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { FlavorScatter } from "@/components/charts/FlavorScatter";
@@ -30,16 +31,16 @@ const getTopScores = (dimensions: DimensionalScores) =>
     .sort(([, a], [, b]) => b - a)
     .slice(0, 3);
 
-const panelVariants = {
-  initial: { opacity: 0, x: 20 },
-  animate: { opacity: 1, x: 0 },
-  exit: { opacity: 0, x: 20 },
+const panelVariants: Variants = {
+  initial: { opacity: 0, x: 16 },
+  animate: { opacity: 1, x: 0, transition: POP_ENTER_EASE_OUT },
+  exit: { opacity: 0, x: -12, transition: POP_EXIT },
 };
 
-const mobilePanelVariants = {
-  initial: { opacity: 0, y: 20 },
-  animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: 20 },
+const mobilePanelVariants: Variants = {
+  initial: { opacity: 0, y: 16 },
+  animate: { opacity: 1, y: 0, transition: POP_ENTER_EASE_OUT },
+  exit: { opacity: 0, y: -12, transition: POP_EXIT },
 };
 
 export const FlavorMapSection = () => {
@@ -138,19 +139,16 @@ export const FlavorMapSection = () => {
             />
           </div>
 
-          <AnimatePresence mode="wait">
-            <motion.div
+          <PopLayoutPresence>
+            <PopLayoutPanel
               key={selectedDrinkId ?? "empty"}
-              variants={shouldReduceMotion ? undefined : panelVariants}
-              initial={shouldReduceMotion ? {} : "initial"}
-              animate={shouldReduceMotion ? {} : "animate"}
-              exit={shouldReduceMotion ? {} : "exit"}
-              transition={{ duration: 0.25, ease: [0, 0, 0.2, 1] }}
+              variants={panelVariants}
+              shouldReduceMotion={shouldReduceMotion}
               className="rounded-2xl border border-amber-200/40 bg-amber-50/30 p-6"
             >
               {detailContent}
-            </motion.div>
-          </AnimatePresence>
+            </PopLayoutPanel>
+          </PopLayoutPresence>
         </div>
       )}
 
@@ -165,19 +163,16 @@ export const FlavorMapSection = () => {
           </div>
 
           <div ref={detailRef}>
-            <AnimatePresence mode="wait">
-              <motion.div
+            <PopLayoutPresence>
+              <PopLayoutPanel
                 key={selectedDrinkId ?? "empty"}
-                variants={shouldReduceMotion ? undefined : mobilePanelVariants}
-                initial={shouldReduceMotion ? {} : "initial"}
-                animate={shouldReduceMotion ? {} : "animate"}
-                exit={shouldReduceMotion ? {} : "exit"}
-                transition={{ duration: 0.25, ease: [0, 0, 0.2, 1] }}
+                variants={mobilePanelVariants}
+                shouldReduceMotion={shouldReduceMotion}
                 className="rounded-2xl border border-amber-200/40 bg-amber-50/30 p-5"
               >
                 {detailContent}
-              </motion.div>
-            </AnimatePresence>
+              </PopLayoutPanel>
+            </PopLayoutPresence>
           </div>
         </div>
       )}

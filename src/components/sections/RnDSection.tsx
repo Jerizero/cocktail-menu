@@ -65,7 +65,7 @@ export const RnDSection = () => {
                       whileInView={{ opacity: 1 }}
                       viewport={{ once: true }}
                       transition={{ duration: 0.3 }}
-                      className="bg-cream-dark border border-border rounded-lg px-4 py-3"
+                      className="bg-cream-dark border border-border rounded-lg px-4 py-3 h-full flex flex-col"
                     >
                       <button
                         type="button"
@@ -77,15 +77,19 @@ export const RnDSection = () => {
                       <p className="text-text-muted text-xs mt-0.5">
                         {drink.subtitle}
                       </p>
-                      {drink.testedNotes && (
-                        <p className="text-text-secondary text-xs mt-2 leading-relaxed">
-                          {drink.testedNotes}
-                        </p>
-                      )}
-                      {drink.openQuestions && (
-                        <p className="text-amber/80 text-xs mt-1">
-                          Open: {drink.openQuestions}
-                        </p>
+                      {(drink.testedNotes || drink.openQuestions) && (
+                        <div className="mt-3 pt-2.5 border-t border-border/60 space-y-1.5">
+                          {drink.testedNotes && (
+                            <p className="text-text-secondary text-xs leading-relaxed">
+                              {drink.testedNotes}
+                            </p>
+                          )}
+                          {drink.openQuestions && (
+                            <p className="text-amber/80 text-xs leading-relaxed">
+                              Open: {drink.openQuestions}
+                            </p>
+                          )}
+                        </div>
                       )}
                     </motion.div>
                   ))}

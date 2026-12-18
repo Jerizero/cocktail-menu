@@ -409,3 +409,160 @@ describe("DrinkModal instructions", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("DrinkModal responsive navigation and focus trap", () => {
+  const mockMatchMedia = (mobileMatches: boolean) => {
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: query.includes("max-width") ? mobileMatches : true,
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    });
+  };
+
+  it("keeps pb-[env(safe-area-inset-bottom)] on the modal at every breakpoint, including single-item categories", () => {
+    mockMatchMedia(true);
+
+    render(
+      <DrinkModal
+        drink={drinks[0]}
+        onClose={vi.fn()}
+        hasPrev={false}
+        hasNext={false}
+      />
+    );
+
+    const dialog = screen.getByRole("dialog");
+    const scrollBody = within(dialog).getByRole("region", {
+      name: `${drinks[0].name} recipe details`,
+    });
+    expect(scrollBody.className).toContain("pb-[env(safe-area-inset-bottom)]");
+    expect(scrollBody.className).not.toContain("md:pb-[env(safe-area-inset-bottom)]");
+    expect(within(dialog).queryByRole("button", { name: "Previous drink" })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole("button", { name: "Next drink" })).not.toBeInTheDocument();
+  });
+
+  it("hides mobile sticky nav on desktop and keeps Tab trapped inside the dialog", () => {
+    mockMatchMedia(false);
+
+    render(
+      <DrinkModal
+        drink={drinks[1]}
+        onClose={vi.fn()}
+        onPrev={vi.fn()}
+        onNext={vi.fn()}
+        hasPrev={true}
+        hasNext={true}
+        currentIndex={1}
+        totalCount={5}
+      />
+    );
+
+    const dialog = screen.getByRole("dialog");
+    const closeButton = within(dialog).getByRole("button", { name: "Close" });
+    const footer = dialog.querySelector("footer");
+    expect(footer).not.toBeNull();
+    expect(footer!.className).toContain("md:hidden");
+
+    // Simulate desktop breakpoint where md:hidden hides the mobile footer
+    footer!.style.display = "none";
+
+    const desktopNextButton = within(dialog)
+      .getAllByRole("button", { name: "Next drink" })
+      .find((btn) => !footer!.contains(btn));
+    expect(desktopNextButton).toBeDefined();
+
+    expect(document.activeElement).toBe(closeButton);
+
+    const shiftTabEvent = new KeyboardEvent("keydown", {
+      key: "Tab",
+      shiftKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    document.dispatchEvent(shiftTabEvent);
+    expect(shiftTabEvent.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(desktopNextButton);
+
+    const tabEvent = new KeyboardEvent("keydown", {
+      key: "Tab",
+      bubbles: true,
+      cancelable: true,
+    });
+    document.dispatchEvent(tabEvent);
+    expect(tabEvent.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(closeButton);
+  });
+
+  it("renders mobile sticky nav buttons on mobile and traps Tab across visible enabled controls", () => {
+    mockMatchMedia(true);
+
+    render(
+      <DrinkModal
+        drink={drinks[1]}
+        onClose={vi.fn()}
+        onPrev={vi.fn()}
+        onNext={vi.fn()}
+        hasPrev={true}
+        hasNext={true}
+        currentIndex={1}
+        totalCount={5}
+      />
+    );
+
+    const dialog = screen.getByRole("dialog");
+    const closeButton = within(dialog).getByRole("button", { name: "Close" });
+    const footer = dialog.querySelector("footer");
+    expect(footer).not.toBeNull();
+
+    // Simulate mobile breakpoint where hidden md:flex hides desktop side arrows
+    within(dialog)
+      .getAllByRole("button", { name: /^(Previous|Next) drink$/ })
+      .filter((btn) => !footer!.contains(btn))
+      .forEach((btn) => {
+        btn.style.display = "none";
+      });
+
+    const prevButton = within(footer!).getByRole("button", { name: "Previous drink" });
+    const nextButton = within(footer!).getByRole("button", { name: "Next drink" });
+
+    expect(prevButton).toBeInTheDocument();
+    expect(nextButton).toBeInTheDocument();
+    expect(within(footer!).getByText("2 / 5")).toBeInTheDocument();
+
+    expect(footer!.className).toContain("md:hidden");
+    expect(footer!.className).toContain("shrink-0");
+    expect(footer!.className).toContain("pb-[calc(0.75rem+env(safe-area-inset-bottom))]");
+    expect(footer!.className).toContain("pt-3");
+    expect(footer!.className).not.toContain("py-2");
+
+    // Shift+Tab from first (Close) wraps to last (Next)
+    closeButton.focus();
+    const shiftTabEvent = new KeyboardEvent("keydown", {
+      key: "Tab",
+      shiftKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    document.dispatchEvent(shiftTabEvent);
+    expect(shiftTabEvent.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(nextButton);
+
+    // Tab from last (Next) wraps to first (Close)
+    const tabEvent = new KeyboardEvent("keydown", {
+      key: "Tab",
+      bubbles: true,
+      cancelable: true,
+    });
+    document.dispatchEvent(tabEvent);
+    expect(tabEvent.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(closeButton);
+  });
+});

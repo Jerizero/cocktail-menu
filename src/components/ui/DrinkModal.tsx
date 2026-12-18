@@ -364,13 +364,13 @@ export const DrinkModal = ({ drink, onClose, onRestoreFocus, onPrev, onNext, has
                     )}
 
                     {/* Service style + glass */}
-                    <div className="flex items-center justify-center md:justify-start gap-4 mt-4 text-sm text-text-secondary">
-                      <span className="capitalize">{drink.serviceStyle.replace(/-/g, " ")}</span>
-                      <span className="w-1 h-1 rounded-full bg-text-muted" />
-                      <span className="capitalize">{drink.visual.glassType.replace(/-/g, " ")} glass</span>
+                    <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-3 gap-y-1.5 mt-4 text-sm text-text-secondary">
+                      <span className="capitalize whitespace-nowrap">{drink.serviceStyle.replace(/-/g, " ")}</span>
+                      <span className="w-1 h-1 rounded-full bg-text-muted shrink-0" />
+                      <span className="capitalize whitespace-nowrap">{drink.visual.glassType.replace(/-/g, " ")} glass</span>
                       {drink.visual.garnish && (
                         <>
-                          <span className="w-1 h-1 rounded-full bg-text-muted" />
+                          <span className="w-1 h-1 rounded-full bg-text-muted shrink-0" />
                           <span className="text-text-muted text-xs">{drink.visual.garnish}</span>
                         </>
                       )}
@@ -540,7 +540,6 @@ export const DrinkModal = ({ drink, onClose, onRestoreFocus, onPrev, onNext, has
               </PopLayoutPanel>
             </PopLayoutPresence>
           </div>
-
           {/* Sticky mobile bottom navigation bar (< 768px) */}
           {hasNav && (
             <footer className="md:hidden shrink-0 bg-cream border-t border-border/60 px-3 sm:px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex items-center justify-between gap-2">

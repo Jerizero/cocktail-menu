@@ -133,6 +133,8 @@ const TechniqueCard = ({
   const shouldReduceMotion = useReducedMotion();
   const { openDrinkModal } = useDrinkNavigation();
   const meta = CATEGORY_META[technique.category];
+  const triggerId = `technique-trigger-${technique.id}`;
+  const panelId = `technique-panel-${technique.id}`;
 
   return (
     <div
@@ -143,9 +145,12 @@ const TechniqueCard = ({
       }`}
     >
       <button
+        type="button"
+        id={triggerId}
         onClick={onToggle}
-        className="w-full flex items-start gap-3 px-5 py-4 text-left cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50 focus-visible:ring-offset-2 rounded-xl"
+        className="w-full flex items-start gap-3 px-5 py-4 text-left cursor-pointer group rounded-xl interactive-focus interactive-press"
         aria-expanded={isOpen}
+        aria-controls={panelId}
       >
         <div className="flex-1 min-w-0">
           <span className="font-serif text-lg text-text-primary block leading-tight">
@@ -159,13 +164,18 @@ const TechniqueCard = ({
           </span>
         </div>
         <span className="flex-shrink-0 mt-1 px-2.5 py-0.5 bg-amber-50 text-amber-800 text-xs font-medium rounded-full tabular-nums">
-          {technique.usedIn.length} drink{technique.usedIn.length !== 1 && "s"}
+          {technique.usedIn.length > 0
+            ? `${technique.usedIn.length} drink${technique.usedIn.length !== 1 ? "s" : ""}`
+            : "Side project"}
         </span>
       </button>
 
       <AnimatePresence initial={false}>
         {isOpen && (
           <motion.div
+            id={panelId}
+            role="region"
+            aria-labelledby={triggerId}
             initial={shouldReduceMotion ? { opacity: 1 } : { height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={shouldReduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
@@ -186,7 +196,7 @@ const TechniqueCard = ({
                 </p>
               </div>
 
-              {drinkNames.length > 0 && (
+              {drinkNames.length > 0 ? (
                 <div>
                   <p className="text-text-muted text-xs uppercase tracking-wider mb-2">
                     Used in
@@ -197,13 +207,24 @@ const TechniqueCard = ({
                         key={id}
                         type="button"
                         onClick={() => openDrinkModal(id)}
-                        className="px-3 py-1 bg-cream border border-border rounded-full text-sm text-text-primary hover:border-amber-300 hover:bg-amber-50/50 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50"
+                        className="px-3 py-1 bg-cream border border-border rounded-full text-sm text-text-primary hover:border-amber-300 hover:bg-amber-50/50 cursor-pointer interactive-focus interactive-press"
                       >
                         {name}
                       </button>
                     ))}
                   </div>
                 </div>
+              ) : (
+                technique.sideProject && (
+                  <div>
+                    <p className="text-text-muted text-xs uppercase tracking-wider mb-2">
+                      Side Project
+                    </p>
+                    <span className="inline-block px-3 py-1 bg-cream border border-border rounded-full text-sm text-text-secondary">
+                      {technique.sideProject}
+                    </span>
+                  </div>
+                )
               )}
             </div>
           </motion.div>

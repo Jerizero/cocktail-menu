@@ -223,15 +223,21 @@ export const SpiritBars = ({
   const isInView = useInView(containerRef, { once: true, margin: "-50px" });
   const [hoveredSpirit, setHoveredSpirit] = useState<string | null>(null);
   const [focusedSpirit, setFocusedSpirit] = useState<string | null>(null);
-  const baseId = useId();
+  const baseId = `spirit-bars-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const captionId = `${baseId}-caption`;
 
   const getPatternId = (spirit: Spirit) => `${baseId}-pattern-${spirit}`;
+  const getLegendPatternId = (spirit: Spirit) =>
+    `${baseId}-legend-pattern-${spirit}`;
 
   const spiritCounts = useMemo(() => computeSpiritCounts(), []);
-  const totalDrinks = useMemo(
+  const totalSpiritOccurrences = useMemo(
     () => spiritCounts.reduce((sum, s) => sum + s.count, 0),
     [spiritCounts],
+  );
+  const alcoholicDrinkCount = useMemo(
+    () => drinks.filter((d) => d.spirits.length > 0).length,
+    [],
   );
   const uniqueSpirits = spiritCounts.length;
 
@@ -239,26 +245,28 @@ export const SpiritBars = ({
   const arcs = useMemo(() => {
     const totalGap = GAP_DEGREES * spiritCounts.length;
     const available = 360 - totalGap;
-    let cursor = 0;
-    const result = [];
 
-    for (const item of spiritCounts) {
-      const sweep = (item.count / totalDrinks) * available;
-      const startAngle = cursor;
-      const endAngle = cursor + sweep;
-      cursor = endAngle + GAP_DEGREES;
+    return spiritCounts.map((item, idx) => {
+      const prevCount = spiritCounts.slice(0, idx).reduce((s, x) => s + x.count, 0);
+      const startAngle =
+        totalSpiritOccurrences > 0
+          ? (prevCount / totalSpiritOccurrences) * available + idx * GAP_DEGREES
+          : idx * GAP_DEGREES;
+      const sweep =
+        totalSpiritOccurrences > 0
+          ? (item.count / totalSpiritOccurrences) * available
+          : 0;
+      const endAngle = startAngle + sweep;
 
-      result.push({
+      return {
         ...item,
         startAngle,
         endAngle,
         midAngle: startAngle + sweep / 2,
         path: describeArc(CX, CY, OUTER_RADIUS, startAngle, endAngle, THICKNESS),
-      });
-    }
-
-    return result;
-  }, [spiritCounts, totalDrinks]);
+      };
+    });
+  }, [spiritCounts, totalSpiritOccurrences]);
 
   // Compute collision-free callout label positions for all 10 arcs
   const callouts = useMemo<ArcCallout[]>(() => {
@@ -332,7 +340,7 @@ export const SpiritBars = ({
     }
   };
 
-  const captionText = `Donut chart showing spirit distribution across ${drinks.length} cocktails. ${spiritCounts
+  const captionText = `Donut chart showing spirit distribution across ${alcoholicDrinkCount} cocktails. ${spiritCounts
     .map(
       (s) =>
         `${SPIRIT_LABELS[s.spirit]}: ${s.count} drink${s.count !== 1 ? "s" : ""}`,
@@ -350,6 +358,7 @@ export const SpiritBars = ({
         className="w-full max-w-[420px] overflow-visible"
         role="group"
         aria-labelledby={captionId}
+        aria-label={captionText}
       >
         <defs>
           {arcs.map((arc) =>
@@ -386,7 +395,7 @@ export const SpiritBars = ({
               onBlur={() => setFocusedSpirit((prev) => (prev === arc.spirit ? null : prev))}
               onClick={() => handleArcClick(arc.spirit)}
               style={{ cursor: handleHighlight ? "pointer" : "default" }}
-              className="focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#92400E]"
+              className="focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2"
               role="button"
               tabIndex={0}
               aria-pressed={isHighlighted}
@@ -529,25 +538,27 @@ export const SpiritBars = ({
           className="text-[10px] font-medium tabular-nums"
           fill="#8C4310"
         >
-          {totalDrinks} Drinks
+          {alcoholicDrinkCount} Drinks
         </text>
       </svg>
 
       {/* Legend — patterned swatches matching each arc */}
-      <div className="flex flex-wrap justify-center gap-x-3 gap-y-1.5 mt-3 max-w-[360px]">
+      <div className="flex flex-wrap justify-center gap-x-2 gap-y-1.5 mt-4 max-w-[360px]">
         {arcs.map((arc) => {
+          const color = SPIRIT_COLORS[arc.spirit] ?? "#6E3A12";
           const isDimmed =
             highlightSpirit != null && highlightSpirit !== arc.spirit;
           const isHighlighted = highlightSpirit === arc.spirit;
-          const patternUrl = `url(#${getPatternId(arc.spirit)})`;
+          const legendPatternId = getLegendPatternId(arc.spirit);
+          const patternUrl = `url(#${legendPatternId})`;
 
           return (
             <button
               key={arc.spirit}
               type="button"
               aria-pressed={isHighlighted}
-              className={`flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium cursor-pointer transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#92400E] focus-visible:ring-offset-1 ${
-                isHighlighted ? "bg-amber-100/80 ring-1 ring-[#92400E]/40" : "hover:bg-amber-50/80"
+              className={`touch-target flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-md text-[11px] font-medium cursor-pointer interactive-focus interactive-press ${
+                isHighlighted ? "bg-amber/10" : "hover:bg-cream-dark/80"
               }`}
               style={{
                 color: isDimmed ? "#8C7B68" : "#6E3A12",
@@ -567,6 +578,9 @@ export const SpiritBars = ({
                   transform: isHighlighted ? "scale(1.15)" : "scale(1)",
                 }}
               >
+                <defs>
+                  {renderSpiritPatternDef(arc.spirit, legendPatternId, color)}
+                </defs>
                 <rect
                   x="0.75"
                   y="0.75"
@@ -579,7 +593,7 @@ export const SpiritBars = ({
                   strokeWidth="0.75"
                 />
               </svg>
-              <span>{SPIRIT_LABELS[arc.spirit]}</span>
+              {SPIRIT_LABELS[arc.spirit]}
               <span className="tabular-nums text-[10px] opacity-75">
                 {arc.count}
               </span>

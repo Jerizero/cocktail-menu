@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 import { motion } from "framer-motion";
 import type { Drink } from "@/data/types";
 import { StatusBadge } from "./StatusBadge";
 import { DrinkIllustration } from "./DrinkIllustration";
 import { SPIRIT_COLORS, CATEGORY_COLORS } from "@/lib/colors";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 interface Props {
   drink: Drink;
@@ -24,7 +25,15 @@ const DIMENSION_LABELS: Record<string, string> = {
   complexity: "complex",
 };
 
+export const stripParentheticals = (label: string): string =>
+  label
+    .replace(/\s*\([^)]*\)/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+
 export const DrinkCard = ({ drink, index, onClick }: Props) => {
+  const subtitleId = useId();
+  const shouldReduceMotion = useReducedMotion();
   const spiritColor = SPIRIT_COLORS[drink.spirits[0]] || CATEGORY_COLORS[drink.category];
 
   // Top 2 dimensions by score
@@ -40,20 +49,19 @@ export const DrinkCard = ({ drink, index, onClick }: Props) => {
     .join(" + ");
 
   return (
-    <motion.button
-      onClick={onClick}
-      initial={{ opacity: 0, y: 20 }}
+    <motion.article
+      tabIndex={-1}
+      initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-50px" }}
       transition={{
-        duration: 0.4,
-        delay: index * 0.05,
+        duration: shouldReduceMotion ? 0 : 0.4,
+        delay: shouldReduceMotion ? 0 : index * 0.05,
         ease: [0.22, 1, 0.36, 1],
       }}
-      whileHover={{ y: -4 }}
-      whileTap={{ scale: 0.98 }}
-      className="group text-left w-full bg-white/60 border border-border/50 rounded-lg overflow-hidden transition-shadow duration-300 hover:shadow-lg hover:shadow-amber/5 hover:border-amber/30 focus:outline-none focus:ring-2 focus:ring-amber/40 focus:ring-offset-2 focus:ring-offset-cream"
-      aria-label={`${drink.name} — ${drink.subtitle}. ${drink.visual.garnish}`}
+      whileHover={shouldReduceMotion ? undefined : { y: -4 }}
+      whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+      className="group relative text-left w-full bg-white/60 border border-border/50 rounded-lg overflow-hidden transition-shadow duration-300 hover:shadow-lg hover:shadow-amber/5 hover:border-amber/30 focus-within:ring-2 focus-within:ring-amber/40 focus-within:ring-offset-2 focus-within:ring-offset-cream"
     >
       {/* Illustration area with drink-color wash */}
       <div
@@ -81,15 +89,22 @@ export const DrinkCard = ({ drink, index, onClick }: Props) => {
         </div>
 
         <h3 className="font-serif text-lg text-text-primary mb-0.5 group-hover:text-amber transition-colors duration-200">
-          {drink.name}
+          <button
+            type="button"
+            onClick={onClick}
+            aria-describedby={subtitleId}
+            className="text-left cursor-pointer focus:outline-none after:content-[''] after:absolute after:inset-0"
+          >
+            {drink.name}
+          </button>
         </h3>
-        <p className="text-sm text-text-muted mb-1.5">{drink.subtitle}</p>
+        <p id={subtitleId} className="text-sm text-text-muted mb-1.5">{drink.subtitle}</p>
 
         {/* Ingredients */}
         <div className="mb-3 space-y-0.5">
-          <p className="text-xs text-text-primary font-medium truncate">{drink.base.split('(')[0].trim()}</p>
+          <p className="text-xs text-text-primary font-medium truncate">{stripParentheticals(drink.base)}</p>
           {drink.modifiers.slice(0, 3).map((mod) => (
-            <p key={mod} className="text-[11px] text-text-muted truncate">{mod.split('(')[0].trim()}</p>
+            <p key={mod} className="text-[11px] text-text-muted truncate">{stripParentheticals(mod)}</p>
           ))}
           {drink.modifiers.length > 3 && (
             <p className="text-[10px] text-text-muted">+{drink.modifiers.length - 3} more</p>
@@ -117,6 +132,6 @@ export const DrinkCard = ({ drink, index, onClick }: Props) => {
           ))}
         </div>
       </div>
-    </motion.button>
+    </motion.article>
   );
 };

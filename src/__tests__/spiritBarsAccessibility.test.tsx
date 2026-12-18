@@ -27,7 +27,15 @@ describe("SpiritBars accessibility and non-color encoding", () => {
     expect(svgGroup).not.toBeNull();
     expect(svgGroup?.getAttribute("aria-labelledby")).toBeTruthy();
 
-    expect(svgGroup?.querySelectorAll("defs pattern").length).toBe(10);
+    const donutPatterns = Array.from(svgGroup?.querySelectorAll("defs pattern") ?? []);
+    expect(donutPatterns).toHaveLength(10);
+    const seenPatternIds = new Set<string>();
+    for (const pattern of donutPatterns) {
+      const id = pattern.getAttribute("id") ?? "";
+      expect(id).toMatch(/^[a-zA-Z][a-zA-Z0-9_-]*$/);
+      expect(id).not.toContain(":");
+      seenPatternIds.add(id);
+    }
 
     const arcButtons = within(svgGroup as unknown as HTMLElement).getAllByRole("button");
     expect(arcButtons).toHaveLength(10);
@@ -39,9 +47,18 @@ describe("SpiritBars accessibility and non-color encoding", () => {
     const legendButtons = container.querySelectorAll("button");
     expect(legendButtons).toHaveLength(10);
     expect(legendButtons[0]).toHaveAttribute("aria-pressed", "true");
-    expect(legendButtons[0].querySelector("svg rect")?.getAttribute("fill")).toMatch(
-      /^url\(#/,
-    );
+    for (const btn of Array.from(legendButtons)) {
+      const swatchSvg = btn.querySelector("svg");
+      const localPattern = swatchSvg?.querySelector("defs pattern");
+      const localId = localPattern?.getAttribute("id") ?? "";
+      expect(localId).toMatch(/^[a-zA-Z][a-zA-Z0-9_-]*$/);
+      expect(localId).not.toContain(":");
+      expect(seenPatternIds.has(localId)).toBe(false);
+      seenPatternIds.add(localId);
+      expect(swatchSvg?.querySelector(":scope > rect")?.getAttribute("fill")).toBe(
+        `url(#${localId})`,
+      );
+    }
 
     fireEvent.keyDown(arcButtons[1], { key: "Enter" });
     expect(onHighlight).toHaveBeenCalled();

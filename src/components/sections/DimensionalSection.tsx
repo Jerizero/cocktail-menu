@@ -13,7 +13,7 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 const drinkById = (id: number) => drinks.find((d) => d.id === id);
 
-const DIMENSION_NARRATIVES = [
+export const DIMENSION_NARRATIVES = [
   {
     label: "Boozy",
     range: DIMENSION_STATS.boozy.rangeLabel,

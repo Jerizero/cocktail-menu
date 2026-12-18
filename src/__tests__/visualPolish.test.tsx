@@ -2,11 +2,10 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, cleanup } from "@testing-library/react";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { PhilosophySection } from "@/components/sections/PhilosophySection";
-import { DimensionalSection } from "@/components/sections/DimensionalSection";
+import { DimensionalSection, DIMENSION_NARRATIVES } from "@/components/sections/DimensionalSection";
 import { DrinkModal } from "@/components/ui/DrinkModal";
 import { Footer } from "@/components/ui/Footer";
 import { drinks } from "@/data/drinks";
-import { DIMENSIONS, DIMENSION_STATS } from "@/lib/chart-data";
 import { DrinkNavigationProvider } from "@/hooks/useDrinkNavigation";
 
 class MockIntersectionObserver implements IntersectionObserver {
@@ -105,25 +104,27 @@ describe("Visual polish: hairline dividers and typographic ranges", () => {
     expect(hairline).not.toBeNull();
   });
 
-  it("DimensionalSection renders computed ranges with tabular-nums and no left accent bars", () => {
+  it("DimensionalSection renders computed ranges with tabular-nums and top hairlines instead of left accent bars", () => {
     const { container } = render(
       <DrinkNavigationProvider>
         <DimensionalSection />
       </DrinkNavigationProvider>
     );
 
-    expect(container.querySelector(".section-accent-left")).toBeNull();
     expect(container.querySelector(".border-l-2")).toBeNull();
+    expect(container.querySelectorAll(".border-t.border-border\\/60")).toHaveLength(
+      DIMENSION_NARRATIVES.length
+    );
 
-    const expectedRanges = DIMENSIONS.map((d) => `(${DIMENSION_STATS[d.key].rangeLabel})`);
+    const expectedRanges = DIMENSION_NARRATIVES.map((step) => `(${step.range})`);
 
     const rangeSpans = Array.from(container.querySelectorAll("span.tabular-nums"));
-    // Both desktop and mobile blocks render all 8 dimension ranges
-    expect(rangeSpans).toHaveLength(16);
+    // Both desktop and mobile blocks render all dimension ranges
+    expect(rangeSpans).toHaveLength(DIMENSION_NARRATIVES.length * 2);
 
     const renderedRanges = rangeSpans.map((el) => el.textContent?.trim());
-    expect(renderedRanges.slice(0, 8)).toEqual(expectedRanges);
-    expect(renderedRanges.slice(8, 16)).toEqual(expectedRanges);
+    expect(renderedRanges.slice(0, DIMENSION_NARRATIVES.length)).toEqual(expectedRanges);
+    expect(renderedRanges.slice(DIMENSION_NARRATIVES.length)).toEqual(expectedRanges);
     expect(container.textContent).not.toContain("--");
   });
 });

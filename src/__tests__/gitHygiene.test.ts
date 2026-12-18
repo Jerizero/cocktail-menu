@@ -7,11 +7,36 @@ import { describe, expect, it } from "vitest";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
-function findTrackedIgnoredFiles(cwd: string): string[] {
+function cleanGitEnv(): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = { ...process.env };
+  for (const key of Object.keys(env)) {
+    if (key.startsWith("GIT_")) {
+      delete env[key];
+    }
+  }
+  return env;
+}
+
+function hasGitBinary(): boolean {
+  try {
+    execFileSync("git", ["--version"], {
+      env: cleanGitEnv(),
+      stdio: "ignore",
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function findTrackedIgnoredFiles(
+  cwd: string,
+  env?: NodeJS.ProcessEnv
+): string[] {
   const output = execFileSync(
     "git",
     ["ls-files", "--cached", "--ignored", "--exclude-standard"],
-    { cwd, encoding: "utf8" }
+    { cwd, encoding: "utf8", ...(env ? { env } : {}) }
   );
 
   return output
@@ -21,9 +46,10 @@ function findTrackedIgnoredFiles(cwd: string): string[] {
 }
 
 describe("git hygiene", () => {
+  const gitAvailable = hasGitBinary();
   const hasGitMetadata = existsSync(join(REPO_ROOT, ".git"));
 
-  it.skipIf(!hasGitMetadata)(
+  it.skipIf(!gitAvailable || !hasGitMetadata)(
     "does not track any files that match .gitignore",
     () => {
       const trackedIgnoredFiles = findTrackedIgnoredFiles(REPO_ROOT);
@@ -35,22 +61,29 @@ describe("git hygiene", () => {
     }
   );
 
-  it("detects tracked files that match .gitignore", () => {
-    const tempRepo = mkdtempSync(join(tmpdir(), "cocktail-menu-git-hygiene-"));
+  it.skipIf(!gitAvailable)(
+    "detects tracked files that match .gitignore",
+    () => {
+      const tempRepo = mkdtempSync(
+        join(tmpdir(), "cocktail-menu-git-hygiene-")
+      );
+      const env = cleanGitEnv();
 
-    try {
-      execFileSync("git", ["init", "-q"], { cwd: tempRepo });
-      writeFileSync(join(tempRepo, ".gitignore"), "claude-progress.json\n");
-      writeFileSync(join(tempRepo, "claude-progress.json"), "{}\n");
-      execFileSync("git", ["add", "-f", "claude-progress.json"], {
-        cwd: tempRepo,
-      });
+      try {
+        execFileSync("git", ["init", "-q"], { cwd: tempRepo, env });
+        writeFileSync(join(tempRepo, ".gitignore"), "claude-progress.json\n");
+        writeFileSync(join(tempRepo, "claude-progress.json"), "{}\n");
+        execFileSync("git", ["add", "-f", "claude-progress.json"], {
+          cwd: tempRepo,
+          env,
+        });
 
-      expect(findTrackedIgnoredFiles(tempRepo)).toEqual([
-        "claude-progress.json",
-      ]);
-    } finally {
-      rmSync(tempRepo, { recursive: true, force: true });
+        expect(findTrackedIgnoredFiles(tempRepo, env)).toEqual([
+          "claude-progress.json",
+        ]);
+      } finally {
+        rmSync(tempRepo, { recursive: true, force: true });
+      }
     }
-  });
+  );
 });

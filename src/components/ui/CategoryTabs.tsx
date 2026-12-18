@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type KeyboardEvent } from "react";
 import { motion } from "framer-motion";
 import type { Category } from "@/data/types";
 import { CATEGORY_COLORS } from "@/lib/colors";
@@ -8,17 +8,21 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 export const MENU_PANEL_ID = "menu-category-panel";
 
-export const getCategoryTabId = (category: Category): string =>
+/** "all" shows every drink; the menu opens on it so all 15 are visible. */
+export type MenuFilter = Category | "all";
+
+export const getCategoryTabId = (category: MenuFilter): string =>
   `category-tab-${category}`;
 
 interface Props {
-  active: Category;
-  onChange: (cat: Category) => void;
+  active: MenuFilter;
+  onChange: (cat: MenuFilter) => void;
   panelId?: string;
   ariaLabel?: string;
 }
 
-const TABS: { id: Category; label: string }[] = [
+const TABS: { id: MenuFilter; label: string }[] = [
+  { id: "all", label: "All" },
   { id: "aperitivos", label: "Aperitivos" },
   { id: "caracter", label: "Carácter" },
   { id: "fuertes", label: "Fuertes" },
@@ -35,7 +39,7 @@ export const CategoryTabs = ({
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const handleKeyDown = (
-    e: React.KeyboardEvent<HTMLButtonElement>,
+    e: KeyboardEvent<HTMLButtonElement>,
     index: number,
   ) => {
     let nextIndex: number | null = null;
@@ -80,17 +84,17 @@ export const CategoryTabs = ({
             tabIndex={isActive ? 0 : -1}
             onClick={() => onChange(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, index)}
-            className={`relative px-4 py-2.5 text-sm font-medium rounded-md cursor-pointer interactive-focus interactive-press ${
+            className={`${tab.id === "all" ? "col-span-2 md:col-span-1 " : ""}relative md:shrink-0 min-h-[44px] flex items-center justify-center px-4 py-2.5 text-sm rounded-md cursor-pointer interactive-focus interactive-press ${
               isActive
-                ? "text-white"
-                : "text-text-secondary hover:text-text-primary"
+                ? "text-white font-semibold"
+                : "text-text-secondary font-medium hover:text-text-primary"
             }`}
           >
             {isActive && (
               <motion.div
                 layoutId="categoryTab"
                 className="absolute inset-0 rounded-md"
-                style={{ backgroundColor: CATEGORY_COLORS[tab.id] }}
+                style={{ backgroundColor: tab.id === "all" ? "var(--text-primary)" : CATEGORY_COLORS[tab.id] }}
                 transition={
                   shouldReduceMotion
                     ? { duration: 0 }
@@ -98,7 +102,12 @@ export const CategoryTabs = ({
                 }
               />
             )}
-            <span className="relative z-10">{tab.label}</span>
+            <span
+              lang={tab.id === "all" ? undefined : "es"}
+              className={`relative z-10 ${isActive ? "underline decoration-2 underline-offset-4" : ""}`}
+            >
+              {tab.label}
+            </span>
           </button>
         );
       })}

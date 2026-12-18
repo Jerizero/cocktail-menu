@@ -61,11 +61,11 @@ export const DrinkCard = ({ drink, index, onClick }: Props) => {
       }}
       whileHover={shouldReduceMotion ? undefined : { y: -4 }}
       whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
-      className="group relative text-left w-full bg-white/60 border border-border/50 rounded-lg overflow-hidden transition-shadow duration-300 hover:shadow-lg hover:shadow-amber/5 hover:border-amber/30"
+      className="group relative text-left w-full bg-white/60 border border-border/50 rounded-lg transition-shadow duration-300 hover:shadow-lg hover:shadow-amber/5 hover:border-amber/30"
     >
       {/* Illustration area with drink-color wash */}
       <div
-        className="relative flex items-center justify-center py-6 transition-colors duration-300"
+        className="relative flex items-center justify-center py-6 overflow-hidden rounded-t-lg transition-colors duration-300"
         style={{ backgroundColor: `${drink.visual.liquidColor}05` }}
       >
         <div className="group-hover:scale-105 transition-transform duration-500 ease-out">

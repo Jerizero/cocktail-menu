@@ -164,9 +164,10 @@ describe("SpiritBars keyboard focus parity", () => {
 });
 
 describe("UI components remove outline-none and low-contrast focus rings", () => {
-  it("DrinkCard button uses global :focus-visible without outline-none or ring-amber", () => {
-    const { getByRole } = render(<DrinkCard drink={drinks[0]} index={0} onClick={vi.fn()} />);
+  it("DrinkCard button uses global :focus-visible without outline-none, ring-amber, or clipping overflow-hidden", () => {
+    const { container, getByRole } = render(<DrinkCard drink={drinks[0]} index={0} onClick={vi.fn()} />);
     expectCleanFocusClasses([getByRole("button")]);
+    expect(container.querySelector("article")?.className).not.toContain("overflow-hidden");
   });
 
   it("DrinkModal close button uses global :focus-visible without outline-none or ring-amber", () => {

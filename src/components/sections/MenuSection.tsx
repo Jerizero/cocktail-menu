@@ -104,6 +104,7 @@ export const MenuSection = () => {
         id={MENU_PANEL_ID}
         role="tabpanel"
         aria-labelledby={getCategoryTabId(activeCategory)}
+        tabIndex={0}
         className={
           filtered.length <= 2
             ? "grid sm:grid-cols-2 gap-4"

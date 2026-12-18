@@ -90,6 +90,7 @@ export function useDialogFocus({
       active instanceof HTMLElement &&
       active !== document.body &&
       container.contains(active) &&
+      !active.hasAttribute("disabled") &&
       isElementVisible(active);
 
     if (!isFocusInside) {

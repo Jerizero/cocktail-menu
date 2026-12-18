@@ -139,16 +139,18 @@ export const FlavorMapSection = () => {
             />
           </div>
 
-          <PopLayoutPresence>
-            <PopLayoutPanel
-              key={selectedDrinkId ?? "empty"}
-              variants={panelVariants}
-              shouldReduceMotion={shouldReduceMotion}
-              className={surfaceCardClasses({ tone: "tinted", padding: "spacious" })}
-            >
-              {detailContent}
-            </PopLayoutPanel>
-          </PopLayoutPresence>
+          <div aria-live="polite" aria-atomic="true">
+            <PopLayoutPresence>
+              <PopLayoutPanel
+                key={selectedDrinkId ?? "empty"}
+                variants={panelVariants}
+                shouldReduceMotion={shouldReduceMotion}
+                className={surfaceCardClasses({ tone: "tinted", padding: "spacious" })}
+              >
+                {detailContent}
+              </PopLayoutPanel>
+            </PopLayoutPresence>
+          </div>
         </div>
       )}
 
@@ -162,7 +164,7 @@ export const FlavorMapSection = () => {
             />
           </div>
 
-          <div ref={detailRef}>
+          <div ref={detailRef} aria-live="polite" aria-atomic="true">
             <PopLayoutPresence>
               <PopLayoutPanel
                 key={selectedDrinkId ?? "empty"}

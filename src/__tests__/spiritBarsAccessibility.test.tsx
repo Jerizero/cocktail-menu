@@ -44,10 +44,16 @@ describe("SpiritBars accessibility and non-color encoding", () => {
     );
     expect(rumArc).toHaveAttribute("aria-pressed", "true");
 
-    const legendButtons = container.querySelectorAll("button");
+    const legendButtons = Array.from(container.querySelectorAll("button"));
     expect(legendButtons).toHaveLength(10);
-    expect(legendButtons[0]).toHaveAttribute("aria-pressed", "true");
-    for (const btn of Array.from(legendButtons)) {
+    const rumLegendButton = legendButtons.find((btn) =>
+      /^Rum\s*\d+$/.test(btn.textContent?.trim() ?? ""),
+    );
+    expect(rumLegendButton).toHaveAttribute("aria-pressed", "true");
+    for (const btn of legendButtons) {
+      if (btn !== rumLegendButton) {
+        expect(btn).toHaveAttribute("aria-pressed", "false");
+      }
       const swatchSvg = btn.querySelector("svg");
       const localPattern = swatchSvg?.querySelector("defs pattern");
       const localId = localPattern?.getAttribute("id") ?? "";

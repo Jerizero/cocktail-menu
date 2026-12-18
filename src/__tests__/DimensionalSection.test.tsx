@@ -66,11 +66,11 @@ describe("DimensionalSection — desktop layout", () => {
   it("opens drink modal when clicking or pressing Enter/Space on a desktop heatmap row", () => {
     render(<DimensionalSection />);
 
-    fireEvent.click(screen.getAllByRole("button", { name: /^Sueno:/i })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: "Sueño" })[0]);
     expect(mockOpenDrinkModal).toHaveBeenCalledWith(1);
 
     mockOpenDrinkModal.mockClear();
-    const chinolaRow = screen.getAllByRole("button", { name: /^Chinola:/i })[0];
+    const chinolaRow = screen.getAllByRole("button", { name: "Chinola" })[0];
     fireEvent.keyDown(chinolaRow, { key: "Enter" });
     expect(mockOpenDrinkModal).toHaveBeenCalledWith(2);
 

@@ -168,11 +168,11 @@ describe("DrinkModal", () => {
       />,
     );
 
-    const prevButton = screen.getByRole("button", { name: "Previous drink" });
-    const nextButton = screen.getByRole("button", { name: "Next drink" });
+    const prevButtons = screen.getAllByRole("button", { name: "Previous drink" });
+    const nextButtons = screen.getAllByRole("button", { name: "Next drink" });
     const closeButton = screen.getByRole("button", { name: "Close" });
 
-    for (const button of [prevButton, nextButton, closeButton]) {
+    for (const button of [...prevButtons, ...nextButtons, closeButton]) {
       const svg = button.querySelector("svg");
       expect(svg).toBeInTheDocument();
       expect(svg).toHaveAttribute("aria-hidden", "true");
@@ -180,10 +180,10 @@ describe("DrinkModal", () => {
       expect(svg).toHaveAttribute("viewBox", "0 0 24 24");
     }
 
-    fireEvent.click(prevButton);
+    fireEvent.click(prevButtons[0]);
     expect(onPrev).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(nextButton);
+    fireEvent.click(nextButtons[0]);
     expect(onNext).toHaveBeenCalledTimes(1);
 
     fireEvent.click(closeButton);
@@ -207,5 +207,143 @@ describe("DrinkModal", () => {
       screen.queryByRole("button", { name: "Next drink" }),
     ).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
+  });
+});
+
+describe("DrinkModal responsive navigation and focus trap", () => {
+  const mockMatchMedia = (mobileMatches: boolean) => {
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: query.includes("max-width") ? mobileMatches : true,
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    });
+  };
+
+  it("keeps pb-[env(safe-area-inset-bottom)] on the modal at every breakpoint, including single-item categories", () => {
+    mockMatchMedia(true);
+
+    render(
+      <DrinkModal
+        drink={drinks[0]}
+        onClose={vi.fn()}
+        hasPrev={false}
+        hasNext={false}
+      />
+    );
+
+    const dialog = screen.getByRole("dialog");
+    expect(dialog.className).toContain("pb-[env(safe-area-inset-bottom)]");
+    expect(dialog.className).not.toContain("md:pb-[env(safe-area-inset-bottom)]");
+    expect(within(dialog).queryByRole("button", { name: "Previous drink" })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole("button", { name: "Next drink" })).not.toBeInTheDocument();
+  });
+
+  it("does not render mobile sticky nav buttons on desktop and keeps Tab trapped inside the dialog", () => {
+    mockMatchMedia(false);
+
+    render(
+      <DrinkModal
+        drink={drinks[1]}
+        onClose={vi.fn()}
+        onPrev={vi.fn()}
+        onNext={vi.fn()}
+        hasPrev={true}
+        hasNext={true}
+        currentIndex={1}
+        totalCount={5}
+      />
+    );
+
+    const dialog = screen.getByRole("dialog");
+    const closeButton = within(dialog).getByRole("button", { name: "Close" });
+
+    // Mobile sticky nav buttons must not be rendered inside the dialog on desktop
+    expect(within(dialog).queryByRole("button", { name: "Previous drink" })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole("button", { name: "Next drink" })).not.toBeInTheDocument();
+
+    expect(document.activeElement).toBe(closeButton);
+
+    const tabEvent = new KeyboardEvent("keydown", {
+      key: "Tab",
+      bubbles: true,
+      cancelable: true,
+    });
+    document.dispatchEvent(tabEvent);
+    expect(tabEvent.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(closeButton);
+
+    const shiftTabEvent = new KeyboardEvent("keydown", {
+      key: "Tab",
+      shiftKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    document.dispatchEvent(shiftTabEvent);
+    expect(shiftTabEvent.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(closeButton);
+  });
+
+  it("renders mobile sticky nav buttons on mobile and traps Tab across visible enabled controls", () => {
+    mockMatchMedia(true);
+
+    render(
+      <DrinkModal
+        drink={drinks[1]}
+        onClose={vi.fn()}
+        onPrev={vi.fn()}
+        onNext={vi.fn()}
+        hasPrev={true}
+        hasNext={true}
+        currentIndex={1}
+        totalCount={5}
+      />
+    );
+
+    const dialog = screen.getByRole("dialog");
+    const closeButton = within(dialog).getByRole("button", { name: "Close" });
+    const prevButton = within(dialog).getByRole("button", { name: "Previous drink" });
+    const nextButton = within(dialog).getByRole("button", { name: "Next drink" });
+
+    expect(prevButton).toBeInTheDocument();
+    expect(nextButton).toBeInTheDocument();
+    expect(within(dialog).getByText("2 / 5")).toBeInTheDocument();
+
+    const stickyBar = prevButton.parentElement;
+    expect(stickyBar).not.toBeNull();
+    expect(stickyBar!.className).toContain("sticky");
+    expect(stickyBar!.className).toContain("bottom-0");
+    expect(stickyBar!.className).toContain("pb-[calc(0.5rem+env(safe-area-inset-bottom))]");
+    expect(stickyBar!.className).toContain("pt-2");
+    expect(stickyBar!.className).not.toContain("py-2");
+
+    // Shift+Tab from first (Close) wraps to last (Next)
+    closeButton.focus();
+    const shiftTabEvent = new KeyboardEvent("keydown", {
+      key: "Tab",
+      shiftKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    document.dispatchEvent(shiftTabEvent);
+    expect(shiftTabEvent.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(nextButton);
+
+    // Tab from last (Next) wraps to first (Close)
+    const tabEvent = new KeyboardEvent("keydown", {
+      key: "Tab",
+      bubbles: true,
+      cancelable: true,
+    });
+    document.dispatchEvent(tabEvent);
+    expect(tabEvent.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(closeButton);
   });
 });

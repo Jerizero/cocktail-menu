@@ -56,6 +56,31 @@ const getPosition = (drink: (typeof drinks)[0]) => {
   return { x, y, r };
 };
 
+// Minimum SVG radius for desktop hit targets so smaller dots reach >= 24px CSS
+const MIN_DESKTOP_HIT_RADIUS = 13;
+
+// Compute spacing-aware hit radii so expanding small dots never overlaps neighbors
+export const computeDesktopHitRadii = (
+  positions: { x: number; y: number; r: number }[],
+  minRadius = MIN_DESKTOP_HIT_RADIUS,
+): number[] =>
+  positions.map((pos, i) => {
+    if (pos.r >= minRadius) return pos.r;
+    let hitR = minRadius;
+    for (let j = 0; j < positions.length; j++) {
+      if (i === j) continue;
+      const other = positions[j];
+      const dist = Math.hypot(pos.x - other.x, pos.y - other.y);
+      const neighborReserve = Math.max(
+        other.r,
+        Math.min(minRadius, dist / 2),
+      );
+      const maxAllowed = dist - neighborReserve;
+      hitR = Math.min(hitR, Math.max(pos.r, maxAllowed));
+    }
+    return hitR;
+  });
+
 // Simple label collision avoidance
 interface LabelPlacement {
   drinkId: number;
@@ -176,6 +201,11 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
   const shouldReduceMotion = useReducedMotion();
   const [hoveredId, setHoveredId] = useState<number | null>(null);
   const labelPlacements = useMemo(() => computeLabelPlacements(), []);
+  const drinkPositions = useMemo(() => drinks.map(getPosition), []);
+  const hitRadii = useMemo(
+    () => computeDesktopHitRadii(drinkPositions),
+    [drinkPositions],
+  );
 
   const centerX = PLOT_W / 2;
   const centerY = PLOT_H / 2;
@@ -222,7 +252,8 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
 
         {/* Dots */}
         {drinks.map((drink, i) => {
-          const pos = getPosition(drink);
+          const pos = drinkPositions[i];
+          const hitR = hitRadii[i];
           const color = CATEGORY_COLORS[drink.category];
           const isHovered = hoveredId === drink.id;
           const isSelected = selectedId === drink.id;
@@ -253,7 +284,7 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
               <circle
                 cx={pos.x}
                 cy={pos.y}
-                r={Math.max(pos.r, 13)}
+                r={hitR}
                 fill="transparent"
               />
               {/* Pulsing selection ring */}

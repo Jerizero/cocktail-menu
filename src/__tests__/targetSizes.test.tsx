@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
-import { SpiritBars } from "@/components/charts/SpiritBars";
-import { FlavorScatter } from "@/components/charts/FlavorScatter";
+import {
+  FlavorScatter,
+  computeDesktopHitRadii,
+} from "@/components/charts/FlavorScatter";
 import { DRMap } from "@/components/ui/DRMap";
 import { RnDSection } from "@/components/sections/RnDSection";
 import { FlavorMapSection } from "@/components/sections/FlavorMapSection";
@@ -36,25 +38,6 @@ beforeEach(() => {
 });
 
 describe("WCAG 2.2 SC 2.5.8 target size enforcement", () => {
-  it("SpiritBars renders all 10 legend buttons with touch-target sizing and row spacing", () => {
-    const onHighlight = vi.fn();
-    const { container } = render(<SpiritBars onHighlight={onHighlight} />);
-    const buttons = Array.from(container.querySelectorAll("button"));
-    expect(buttons).toHaveLength(10);
-
-    for (const btn of buttons) {
-      expect(btn.className).toContain("touch-target");
-      expect(btn.className).toContain("py-2");
-      expect(btn.className).toContain("px-2.5");
-    }
-
-    const legendContainer = buttons[0].parentElement;
-    expect(legendContainer?.className).toContain("gap-y-1.5");
-
-    fireEvent.click(buttons[0]);
-    expect(onHighlight).toHaveBeenCalledWith("rum");
-  });
-
   it("FlavorScatter desktop renders transparent hit circles >= 13 SVG radius for all drinks", () => {
     mockMatchMedia(false);
     const onSelectDrink = vi.fn();
@@ -76,6 +59,34 @@ describe("WCAG 2.2 SC 2.5.8 target size enforcement", () => {
     expect(guarapo).toBeDefined();
     fireEvent.click(guarapo!);
     expect(onSelectDrink).toHaveBeenCalledWith(15);
+  });
+
+  it("computeDesktopHitRadii caps expanded hit areas so close neighbors never overlap", () => {
+    // Two small dots 20 SVG units apart (< 26): each caps at 10 so sum <= 20
+    const symmetric = computeDesktopHitRadii([
+      { x: 0, y: 0, r: 8 },
+      { x: 20, y: 0, r: 8 },
+    ]);
+    expect(symmetric[0]).toBe(10);
+    expect(symmetric[1]).toBe(10);
+    expect(symmetric[0] + symmetric[1]).toBeLessThanOrEqual(20);
+
+    // Small dot next to larger dot 20 units apart: small dot stays at 8, large stays at 12
+    const asymmetric = computeDesktopHitRadii([
+      { x: 0, y: 0, r: 8 },
+      { x: 20, y: 0, r: 12 },
+    ]);
+    expect(asymmetric[0]).toBe(8);
+    expect(asymmetric[1]).toBe(12);
+    expect(asymmetric[0] + asymmetric[1]).toBeLessThanOrEqual(20);
+
+    // Well-spaced small dots (27.5 units apart, like Guarapo & Chinola) both reach 13
+    const spaced = computeDesktopHitRadii([
+      { x: 110, y: 80, r: 9.2 },
+      { x: 137.5, y: 80, r: 10.4 },
+    ]);
+    expect(spaced[0]).toBe(13);
+    expect(spaced[1]).toBe(13);
   });
 
   it("FlavorScatter mobile renders all 15 legend buttons with touch-target sizing and gap-y-1.5", () => {

@@ -133,6 +133,7 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
         onKeyDown={(e) => handleKeyDown(e, "samana")}
         whileHover="hover"
         whileFocus="focus"
+        variants={{ hover: {}, focus: {} }}
         initial={animate ? { opacity: 0 } : {}}
         animate={isInView ? { opacity: 1 } : {}}
         transition={{ delay: animate ? 1.3 : 0, duration: shouldReduceMotion ? 0 : 0.5 }}

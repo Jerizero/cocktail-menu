@@ -359,6 +359,59 @@ describe("MenuSection portal, hash sync, history, and toast", () => {
     replaceStateSpy.mockRestore();
   });
 
+  it("clears the hash with replaceState instead of history.back when returning to a drink landing entry", async () => {
+    window.history.replaceState(
+      { nextKey: "preserve" },
+      "",
+      "/#drink-negroni-dorado"
+    );
+
+    const backSpy = vi.spyOn(window.history, "back");
+    const replaceStateSpy = vi.spyOn(window.history, "replaceState");
+
+    render(
+      <DrinkNavigationProvider>
+        <MenuSection />
+      </DrinkNavigationProvider>
+    );
+
+    await screen.findByRole("dialog", { name: "Negroni Dorado" });
+    expect(window.history.state).toEqual({
+      nextKey: "preserve",
+      drinkLanding: true,
+    });
+
+    // Navigate to a second drink hash in-page
+    act(() => {
+      window.location.hash = "#drink-el-sazon";
+    });
+    await screen.findByRole("dialog", { name: "El Sazón" });
+    expect(window.location.hash).toBe("#drink-el-sazon");
+
+    // Closing the second drink pops back to the original landing drink
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(backSpy).toHaveBeenCalledTimes(1);
+    await screen.findByRole("dialog", { name: "Negroni Dorado" });
+    expect(window.location.hash).toBe("#drink-negroni-dorado");
+
+    // Closing the original landing drink must NOT call history.back() (would leave the site)
+    backSpy.mockClear();
+    replaceStateSpy.mockClear();
+
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+    expect(backSpy).not.toHaveBeenCalled();
+    expect(replaceStateSpy).toHaveBeenCalledWith(null, "", "/");
+    expect(window.location.hash).toBe("");
+    expect(document.body.style.position).toBe("");
+
+    backSpy.mockRestore();
+    replaceStateSpy.mockRestore();
+  });
+
   it("opens the target drink modal visibly when triggered via openDrinkModal", async () => {
     const ExternalTrigger = () => {
       const { openDrinkModal } = useDrinkNavigation();

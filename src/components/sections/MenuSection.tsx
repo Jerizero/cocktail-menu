@@ -97,7 +97,11 @@ export const MenuSection = () => {
     if (hasPrev) {
       const prev = filtered[currentIndex - 1];
       setSelectedDrink(prev);
-      window.history.replaceState(null, "", `${DRINK_HASH_PREFIX}${prev.slug}`);
+      window.history.replaceState(
+        window.history.state,
+        "",
+        `${DRINK_HASH_PREFIX}${prev.slug}`
+      );
     }
   }, [filtered, currentIndex, hasPrev]);
 
@@ -105,13 +109,29 @@ export const MenuSection = () => {
     if (hasNext) {
       const next = filtered[currentIndex + 1];
       setSelectedDrink(next);
-      window.history.replaceState(null, "", `${DRINK_HASH_PREFIX}${next.slug}`);
+      window.history.replaceState(
+        window.history.state,
+        "",
+        `${DRINK_HASH_PREFIX}${next.slug}`
+      );
     }
   }, [filtered, currentIndex, hasNext]);
 
   // Sync URL hash on initial mount, hashchange, and browser back/forward (popstate)
   useEffect(() => {
     let cancelled = false;
+
+    const initialMatch = parseDrinkHash(window.location.hash);
+    if (initialMatch.status === "found") {
+      const existingState =
+        window.history.state && typeof window.history.state === "object"
+          ? window.history.state
+          : {};
+      window.history.replaceState(
+        { ...existingState, drinkLanding: true },
+        ""
+      );
+    }
 
     const syncFromHash = (match = parseDrinkHash(window.location.hash)) => {
       if (cancelled) return;
@@ -145,8 +165,14 @@ export const MenuSection = () => {
 
     const handleHashChange = () => {
       const match = parseDrinkHash(window.location.hash);
+      const isDrinkLanding = Boolean(
+        window.history.state &&
+          typeof window.history.state === "object" &&
+          (window.history.state as { drinkLanding?: unknown }).drinkLanding
+      );
       pushedHistoryEntryRef.current =
-        match.status === "found" || match.status === "not-found";
+        !isDrinkLanding &&
+        (match.status === "found" || match.status === "not-found");
       syncFromHash(match);
     };
 

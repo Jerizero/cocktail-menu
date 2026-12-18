@@ -72,13 +72,18 @@ export const DrinkModal = ({ drink, onClose, onRestoreFocus, onPrev, onNext, has
   const scrollBodyRef = useRef<HTMLDivElement>(null);
   const liveRegionRef = useRef<HTMLDivElement>(null);
   const prevDrinkIdRef = useRef<number>(drink.id);
+  const drinkIdRef = useRef<number>(drink.id);
   const isPresent = useIsPresent();
   const isPresentRef = useRef(isPresent);
   const onRestoreFocusRef = useRef(onRestoreFocus);
   const shouldReduceMotion = useReducedMotion();
   const [direction, setDirection] = useState(0);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
-  useScrollLock(true);
+  useScrollLock(isPresent);
+
+  useEffect(() => {
+    drinkIdRef.current = drink.id;
+  }, [drink.id]);
 
   useEffect(() => {
     isPresentRef.current = isPresent;
@@ -91,21 +96,20 @@ export const DrinkModal = ({ drink, onClose, onRestoreFocus, onPrev, onNext, has
   const spiritColor =
     SPIRIT_COLORS[drink.spirits[0]] || CATEGORY_COLORS[drink.category];
 
-  const hasNav = Boolean(hasPrev || hasNext);
+  const canPrev = Boolean(hasPrev && onPrev);
+  const canNext = Boolean(hasNext && onNext);
+  const hasNav = canPrev || canNext;
   const hasPosition = currentIndex !== undefined && totalCount !== undefined && currentIndex >= 0 && totalCount > 0;
 
-  // Initial focus, dynamic Tab focus trap, and focus restoration on unmount
+  // Dynamic Tab focus trap and focus restoration on unmount
   useEffect(() => {
-    const modal = modalRef.current;
-    if (!modal) return;
-
     const handleTab = (e: KeyboardEvent) => {
       if (e.key !== "Tab" || !isPresentRef.current) return;
       const currentModal = modalRef.current;
       if (!currentModal) return;
 
       const active = document.activeElement as HTMLElement | null;
-      if (!active || !currentModal.contains(active)) return;
+      if (active && active !== document.body && !currentModal.contains(active)) return;
 
       const focusables = getVisibleFocusableElements(currentModal);
       if (focusables.length === 0) {
@@ -115,21 +119,20 @@ export const DrinkModal = ({ drink, onClose, onRestoreFocus, onPrev, onNext, has
 
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
+      const activeIndex = active ? focusables.indexOf(active) : -1;
 
-      if (e.shiftKey) {
-        if (active === first) {
-          e.preventDefault();
-          last.focus();
-        }
-      } else {
-        if (active === last) {
-          e.preventDefault();
-          first.focus();
-        }
+      if (activeIndex === -1) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      } else if (e.shiftKey && active === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
       }
     };
 
-    (closeButtonRef.current ?? getVisibleFocusableElements(modal)[0])?.focus();
     document.addEventListener("keydown", handleTab);
     return () => {
       document.removeEventListener("keydown", handleTab);
@@ -137,9 +140,18 @@ export const DrinkModal = ({ drink, onClose, onRestoreFocus, onPrev, onNext, has
     };
   }, []);
 
+  // Focus Close on initial mount and whenever an exiting modal is reopened
+  useEffect(() => {
+    if (!isPresent) return;
+    const modal = modalRef.current;
+    if (!modal) return;
+    prevDrinkIdRef.current = drinkIdRef.current;
+    (closeButtonRef.current ?? getVisibleFocusableElements(modal)[0])?.focus();
+  }, [isPresent]);
+
   // On drink change: announce new drink, reset scroll position, and preserve/recover focus
   useEffect(() => {
-    if (prevDrinkIdRef.current === drink.id) return;
+    if (!isPresent || prevDrinkIdRef.current === drink.id) return;
     prevDrinkIdRef.current = drink.id;
 
     const positionLabel = hasPosition ? `, ${(currentIndex ?? 0) + 1} of ${totalCount}` : "";
@@ -167,23 +179,23 @@ export const DrinkModal = ({ drink, onClose, onRestoreFocus, onPrev, onNext, has
       );
       (visibleNavButton ?? closeButtonRef.current)?.focus();
     }
-  }, [drink.id, drink.name, hasPosition, currentIndex, totalCount, hasPrev, hasNext]);
+  }, [isPresent, drink.id, drink.name, hasPosition, currentIndex, totalCount, canPrev, canNext]);
 
   // Keyboard navigation
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
       if (!isPresentRef.current) return;
       if (e.key === "Escape") onClose();
-      if (e.key === "ArrowLeft" && hasPrev && onPrev) {
+      if (e.key === "ArrowLeft" && canPrev && onPrev) {
         setDirection(-1);
         onPrev();
       }
-      if (e.key === "ArrowRight" && hasNext && onNext) {
+      if (e.key === "ArrowRight" && canNext && onNext) {
         setDirection(1);
         onNext();
       }
     },
-    [onClose, onPrev, onNext, hasPrev, hasNext]
+    [onClose, onPrev, onNext, canPrev, canNext]
   );
 
   useEffect(() => {
@@ -192,42 +204,45 @@ export const DrinkModal = ({ drink, onClose, onRestoreFocus, onPrev, onNext, has
   }, [handleKeyDown]);
 
   const handlePrev = () => {
-    if (hasPrev && onPrev) {
+    if (!isPresentRef.current) return;
+    if (canPrev && onPrev) {
       setDirection(-1);
       onPrev();
     }
   };
 
   const handleNext = () => {
-    if (hasNext && onNext) {
+    if (!isPresentRef.current) return;
+    if (canNext && onNext) {
       setDirection(1);
       onNext();
     }
   };
 
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    if (!isPresentRef.current) return;
     touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
   }, []);
 
   const handleTouchEnd = useCallback(
     (e: React.TouchEvent) => {
-      if (!touchStartRef.current) return;
+      if (!isPresentRef.current || !touchStartRef.current) return;
       const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
       const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
       touchStartRef.current = null;
 
       // Only trigger if horizontal swipe > 50px and more horizontal than vertical
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-        if (dx < 0 && hasNext && onNext) {
+        if (dx < 0 && canNext && onNext) {
           setDirection(1);
           onNext();
-        } else if (dx > 0 && hasPrev && onPrev) {
+        } else if (dx > 0 && canPrev && onPrev) {
           setDirection(-1);
           onPrev();
         }
       }
     },
-    [hasPrev, hasNext, onPrev, onNext]
+    [canPrev, canNext, onPrev, onNext]
   );
 
   return (
@@ -236,21 +251,27 @@ export const DrinkModal = ({ drink, onClose, onRestoreFocus, onPrev, onNext, has
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={shouldReduceMotion ? POP_REDUCED : { duration: 0.2 }}
-      className="fixed inset-0 z-50 flex items-center justify-center"
+      inert={!isPresent}
+      className={`fixed inset-0 z-50 flex items-center justify-center ${
+        isPresent ? "" : "pointer-events-none"
+      }`}
     >
       {/* Backdrop */}
       <div
         aria-hidden="true"
         className="absolute inset-0 bg-text-primary/60 backdrop-blur-md"
-        onClick={onClose}
+        onClick={() => {
+          if (isPresentRef.current) onClose();
+        }}
       />
 
       {/* Outer dialog wrapper — keeps Close, recipe body, mobile nav bar, and desktop side arrows inside dialog tree */}
       <div
         ref={modalRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label={drink.name}
+        role={isPresent ? "dialog" : undefined}
+        aria-modal={isPresent ? "true" : undefined}
+        aria-label={isPresent ? drink.name : undefined}
+        aria-hidden={!isPresent || undefined}
         className="relative z-20 flex items-center justify-center w-full h-full pointer-events-none"
       >
         {/* Screen reader announcement on drink change */}
@@ -509,7 +530,7 @@ export const DrinkModal = ({ drink, onClose, onRestoreFocus, onPrev, onNext, has
                   )}
 
                   {/* Desktop keyboard hint */}
-                  {(hasPrev || hasNext) && (
+                  {hasNav && (
                     <p className="hidden md:block text-center text-text-muted text-xs pt-2">
                       Use <kbd className="px-1.5 py-0.5 bg-cream-dark rounded text-[10px] font-mono">←</kbd>{" "}
                       <kbd className="px-1.5 py-0.5 bg-cream-dark rounded text-[10px] font-mono">→</kbd> to browse drinks
@@ -526,7 +547,7 @@ export const DrinkModal = ({ drink, onClose, onRestoreFocus, onPrev, onNext, has
               <button
                 type="button"
                 onClick={handlePrev}
-                disabled={!hasPrev || !onPrev}
+                disabled={!canPrev}
                 aria-label="Previous drink"
                 className="min-h-[44px] min-w-[44px] px-3.5 sm:px-4 py-2 rounded-full border border-border bg-white/80 text-text-primary text-sm font-medium inline-flex items-center justify-center gap-1.5 shadow-sm hover:bg-cream-dark active:scale-[0.97] transition-all focus:outline-none focus:ring-2 focus:ring-amber/40 disabled:opacity-40 disabled:cursor-not-allowed"
               >
@@ -548,7 +569,7 @@ export const DrinkModal = ({ drink, onClose, onRestoreFocus, onPrev, onNext, has
               <button
                 type="button"
                 onClick={handleNext}
-                disabled={!hasNext || !onNext}
+                disabled={!canNext}
                 aria-label="Next drink"
                 className="min-h-[44px] min-w-[44px] px-3.5 sm:px-4 py-2 rounded-full border border-border bg-white/80 text-text-primary text-sm font-medium inline-flex items-center justify-center gap-1.5 shadow-sm hover:bg-cream-dark active:scale-[0.97] transition-all focus:outline-none focus:ring-2 focus:ring-amber/40 disabled:opacity-40 disabled:cursor-not-allowed"
               >
@@ -562,7 +583,7 @@ export const DrinkModal = ({ drink, onClose, onRestoreFocus, onPrev, onNext, has
         </div>
 
         {/* Desktop navigation arrows (>= 768px) — inside dialog wrapper, after card in DOM order */}
-        {hasPrev && onPrev && (
+        {canPrev && (
           <button
             type="button"
             onClick={handlePrev}
@@ -574,7 +595,7 @@ export const DrinkModal = ({ drink, onClose, onRestoreFocus, onPrev, onNext, has
             </svg>
           </button>
         )}
-        {hasNext && onNext && (
+        {canNext && (
           <button
             type="button"
             onClick={handleNext}

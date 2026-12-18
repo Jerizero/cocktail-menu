@@ -8,6 +8,8 @@ import type { Drink } from "@/data/types";
 
 const MOTION_PROPS = new Set(["initial", "animate", "exit", "transition", "variants", "custom", "whileInView", "whileHover", "whileTap", "viewport", "layoutId"]);
 
+let mockIsPresent = true;
+
 vi.mock("framer-motion", async (importOriginal) => {
   const actual = await importOriginal<typeof import("framer-motion")>();
   const React = await import("react");
@@ -25,10 +27,11 @@ vi.mock("framer-motion", async (importOriginal) => {
       return cache.get(prop);
     },
   });
-  return { ...actual, motion, AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>, useInView: () => true };
+  return { ...actual, motion, AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>, useInView: () => true, useIsPresent: () => mockIsPresent };
 });
 
 beforeEach(() => {
+  mockIsPresent = true;
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
   Element.prototype.scrollIntoView = vi.fn();
   class MockIntersectionObserver {
@@ -194,6 +197,39 @@ describe("DrinkModal", () => {
     expect(footer?.className).toContain("pb-[calc(0.75rem+env(safe-area-inset-bottom))]");
     expect(scrollBody.className.split(/\s+/)).toContain("md:pb-[env(safe-area-inset-bottom)]");
     expect(scrollBody.className.split(/\s+/)).not.toContain("pb-[env(safe-area-inset-bottom)]");
+  });
+
+  it("re-traps Tab when focus drops to document.body while open, and omits footer when nav callbacks are missing", () => {
+    render(<DrinkModal drink={aperitivos[0]} onClose={vi.fn()} hasPrev={true} hasNext={true} />);
+    const dialog = screen.getByRole("dialog", { name: aperitivos[0].name });
+    expect(dialog.querySelector("footer")).toBeNull();
+    expect(screen.getByRole("region", { name: `${aperitivos[0].name} recipe details` }).className.split(/\s+/)).toContain("pb-[env(safe-area-inset-bottom)]");
+
+    const closeBtn = screen.getByRole("button", { name: "Close" });
+    closeBtn.blur();
+    expect(document.activeElement).toBe(document.body);
+    fireEvent.keyDown(document, { key: "Tab" });
+    expect(document.activeElement).toBe(closeBtn);
+  });
+
+  it("marks exiting modal inert and re-focuses Close if reopened before unmount", () => {
+    const onClose = vi.fn();
+    const { rerender, container } = render(<DrinkModal {...modalProps({ onClose })} />);
+    const closeBtn = screen.getByRole("button", { name: "Close" });
+    expect(document.activeElement).toBe(closeBtn);
+
+    mockIsPresent = false;
+    rerender(<DrinkModal {...modalProps({ onClose })} />);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(container.firstElementChild).toHaveAttribute("inert");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(onClose).not.toHaveBeenCalled();
+
+    closeBtn.blur();
+    mockIsPresent = true;
+    rerender(<DrinkModal {...modalProps({ onClose })} />);
+    expect(screen.getByRole("dialog", { name: aperitivos[1].name })).toBeInTheDocument();
+    expect(document.activeElement).toBe(closeBtn);
   });
 });
 

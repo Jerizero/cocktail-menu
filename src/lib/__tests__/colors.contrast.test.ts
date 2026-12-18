@@ -1,3 +1,5 @@
+import { readFileSync } from "fs";
+import { resolve } from "path";
 import { describe, expect, it } from "vitest";
 import {
   CATEGORY_COLORS,
@@ -7,8 +9,25 @@ import {
   getHeatmapTextColor,
 } from "@/lib/colors";
 
-const CREAM = "#FDFCFA";
-const CREAM_DARK = "#F5F0E8";
+const GLOBALS_CSS_PATH = resolve(__dirname, "../../app/globals.css");
+
+function parseRootHexTokens(css: string): Record<string, string> {
+  const rootMatch = css.match(/:root\s*\{([\s\S]*?)\}/);
+  if (!rootMatch) {
+    throw new Error("Could not find :root block in src/app/globals.css");
+  }
+
+  const tokens: Record<string, string> = {};
+  const tokenRegex = /(--[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{6})\s*;/g;
+  for (const match of rootMatch[1].matchAll(tokenRegex)) {
+    tokens[match[1]] = match[2];
+  }
+  return tokens;
+}
+
+const cssTokens = parseRootHexTokens(readFileSync(GLOBALS_CSS_PATH, "utf-8"));
+const CREAM = cssTokens["--cream"];
+const CREAM_DARK = cssTokens["--cream-dark"];
 
 function hexToRgb(hex: string): [number, number, number] {
   const clean = hex.replace("#", "");
@@ -135,6 +154,31 @@ describe("WCAG 2.2 color contrast compliance", () => {
           `HEATMAP_SCALE[${i}] (${HEATMAP_SCALE[i]}) should be darker than HEATMAP_SCALE[${i - 1}] (${HEATMAP_SCALE[i - 1]})`
         ).toBeLessThan(luminances[i - 1]);
       }
+    });
+  });
+
+  describe("globals.css contrast tokens", () => {
+    it("reads --cream, --cream-dark, --chart-grid, --amber, and --amber-text from globals.css", () => {
+      expect(CREAM).toMatch(/^#[0-9a-fA-F]{6}$/);
+      expect(CREAM_DARK).toMatch(/^#[0-9a-fA-F]{6}$/);
+      expect(cssTokens["--chart-grid"]).toMatch(/^#[0-9a-fA-F]{6}$/);
+      expect(cssTokens["--amber"]).toMatch(/^#[0-9a-fA-F]{6}$/);
+      expect(cssTokens["--amber-text"]).toMatch(/^#[0-9a-fA-F]{6}$/);
+    });
+
+    it("meets >= 3:1 non-text contrast for --chart-grid on both --cream and --cream-dark", () => {
+      const chartGrid = cssTokens["--chart-grid"];
+      expect(contrastRatio(chartGrid, CREAM)).toBeGreaterThanOrEqual(3.0);
+      expect(contrastRatio(chartGrid, CREAM_DARK)).toBeGreaterThanOrEqual(3.0);
+    });
+
+    it("meets >= 4.5:1 text contrast for --amber-text on bg-amber/10 over --cream and --cream-dark", () => {
+      const amber = cssTokens["--amber"];
+      const amberText = cssTokens["--amber-text"];
+      const badgeOnCream = compositeOver(amber, CREAM, 0.1);
+      const badgeOnCreamDark = compositeOver(amber, CREAM_DARK, 0.1);
+      expect(contrastRatio(amberText, badgeOnCream)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(amberText, badgeOnCreamDark)).toBeGreaterThanOrEqual(4.5);
     });
   });
 });

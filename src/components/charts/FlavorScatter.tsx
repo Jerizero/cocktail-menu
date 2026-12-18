@@ -170,22 +170,22 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
     >
       <g transform={`translate(${MARGIN.left}, ${MARGIN.top})`}>
         {/* Quadrant labels */}
-        <text x={PLOT_W * 0.15} y={24} textAnchor="middle" className="text-[11px]" fill="#6B6560">
+        <text x={PLOT_W * 0.15} y={24} textAnchor="middle" className="text-[11px]" fill="var(--text-muted)">
           Sweet &amp; Light
         </text>
-        <text x={PLOT_W * 0.85} y={24} textAnchor="middle" className="text-[11px]" fill="#6B6560">
+        <text x={PLOT_W * 0.85} y={24} textAnchor="middle" className="text-[11px]" fill="var(--text-muted)">
           Dry &amp; Light
         </text>
-        <text x={PLOT_W * 0.15} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="#6B6560">
+        <text x={PLOT_W * 0.15} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="var(--text-muted)">
           Sweet &amp; Heavy
         </text>
-        <text x={PLOT_W * 0.85} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="#6B6560">
+        <text x={PLOT_W * 0.85} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="var(--text-muted)">
           Dry &amp; Heavy
         </text>
 
         {/* Axis lines through center */}
-        <line x1={0} y1={centerY} x2={PLOT_W} y2={centerY} stroke="#8C857F" strokeWidth={0.75} opacity={1} />
-        <line x1={centerX} y1={0} x2={centerX} y2={PLOT_H} stroke="#8C857F" strokeWidth={0.75} opacity={1} />
+        <line x1={0} y1={centerY} x2={PLOT_W} y2={centerY} stroke="var(--chart-grid)" strokeWidth={0.75} opacity={1} />
+        <line x1={centerX} y1={0} x2={centerX} y2={PLOT_H} stroke="var(--chart-grid)" strokeWidth={0.75} opacity={1} />
 
         {/* Axis labels */}
         <text x={0} y={centerY - 8} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310">
@@ -370,8 +370,8 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
       >
         <g transform={`translate(${M_MARGIN.left}, ${M_MARGIN.top})`}>
           {/* Axis lines */}
-          <line x1={0} y1={centerY} x2={M_PLOT_W} y2={centerY} stroke="#8C857F" strokeWidth={0.75} opacity={1} />
-          <line x1={centerX} y1={0} x2={centerX} y2={M_PLOT_H} stroke="#8C857F" strokeWidth={0.75} opacity={1} />
+          <line x1={0} y1={centerY} x2={M_PLOT_W} y2={centerY} stroke="var(--chart-grid)" strokeWidth={0.75} opacity={1} />
+          <line x1={centerX} y1={0} x2={centerX} y2={M_PLOT_H} stroke="var(--chart-grid)" strokeWidth={0.75} opacity={1} />
 
           {/* Axis labels */}
           <text x={0} y={-8} className="text-[9px] font-semibold" fill="#8C4310">Sweet</text>

@@ -59,7 +59,7 @@ export const DrinkRadar = ({ dimensions, color, animate = true }: Props) => {
             return `${p.x},${p.y}`;
           }).join(" ")}
           fill="none"
-          stroke="#8C857F"
+          stroke="var(--chart-grid)"
           strokeWidth={ring === 10 ? 1 : 0.5}
           opacity={1}
         />
@@ -75,7 +75,7 @@ export const DrinkRadar = ({ dimensions, color, animate = true }: Props) => {
             y1={CENTER}
             x2={end.x}
             y2={end.y}
-            stroke="#8C857F"
+            stroke="var(--chart-grid)"
             strokeWidth={0.5}
             opacity={1}
           />

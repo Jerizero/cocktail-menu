@@ -75,12 +75,39 @@ describe("FlavorScatter", () => {
     expect(screen.getByRole("button", { name: /Mabí NA/ })).toHaveTextContent("14");
     expect(Array.from(container.querySelectorAll("svg text")).map((el) => el.textContent)).toEqual(expect.arrayContaining(["15", "14"]));
   });
+
+  it("keeps labels readable on selection and uses --chart-grid for axis lines", () => {
+    const { container: desktopContainer, unmount } = render(<FlavorScatter selectedId={1} />);
+    const desktopLines = Array.from(desktopContainer.querySelectorAll("svg > g > line"));
+    expect(desktopLines.length).toBeGreaterThanOrEqual(2);
+    for (const line of desktopLines) expect(line).toHaveAttribute("stroke", "var(--chart-grid)");
+    const desktopTexts = Array.from(desktopContainer.querySelectorAll("svg text"));
+    expect(desktopTexts.every((t) => t.getAttribute("fill") !== "#FFFBEB")).toBe(true);
+    unmount();
+
+    mockIsMobile = true;
+    const { container: mobileContainer } = render(<FlavorScatter selectedId={1} />);
+    const mobileLines = Array.from(mobileContainer.querySelectorAll("svg > g > line"));
+    expect(mobileLines.length).toBeGreaterThanOrEqual(2);
+    for (const line of mobileLines) expect(line).toHaveAttribute("stroke", "var(--chart-grid)");
+    const idTexts = Array.from(mobileContainer.querySelectorAll("svg g > text"));
+    const selectedLabel = idTexts.find((t) => t.textContent === "1");
+    const unselectedLabel = idTexts.find((t) => t.textContent === "2");
+    expect(selectedLabel).toHaveAttribute("fill", "#FFFBEB");
+    expect(unselectedLabel?.getAttribute("fill")).not.toBe("#FFFBEB");
+  });
 });
 
 describe("DrinkRadar & DimensionalHeatmap", () => {
   it("renders 340x340 DrinkRadar with all 8 labels and monotonic score radii clear of axis labels", () => {
     const { container } = render(<DrinkRadar dimensions={{ ...drinks.find((d) => d.id === 1)!.dimensions, sweet: 8 }} color="#C45C26" animate={false} />);
     expect(container.querySelector("svg")).toHaveAttribute("viewBox", "0 0 340 340");
+    for (const poly of Array.from(container.querySelectorAll("svg polygon"))) {
+      expect(poly).toHaveAttribute("stroke", "var(--chart-grid)");
+    }
+    for (const line of Array.from(container.querySelectorAll("svg line"))) {
+      expect(line).toHaveAttribute("stroke", "var(--chart-grid)");
+    }
     for (const d of DIMENSIONS) expect(screen.getByText(d.label)).toBeInTheDocument();
     const [label, score10, score8] = [screen.getByText("Complexity"), screen.getByText("10"), screen.getByText("8")];
     const [lx, ly, sx, sy, s8x, s8y] = [label.getAttribute("x"), label.getAttribute("y"), score10.getAttribute("x"), score10.getAttribute("y"), score8.getAttribute("x"), score8.getAttribute("y")].map(Number);

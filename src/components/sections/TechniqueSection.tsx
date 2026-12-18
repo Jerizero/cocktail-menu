@@ -60,6 +60,8 @@ const TechniqueCard = ({
 }: TechniqueCardProps) => {
   const shouldReduceMotion = useReducedMotion();
   const { openDrinkModal } = useDrinkNavigation();
+  const triggerId = `technique-trigger-${technique.id}`;
+  const panelId = `technique-panel-${technique.id}`;
 
   return (
     <div
@@ -71,9 +73,11 @@ const TechniqueCard = ({
     >
       <button
         type="button"
+        id={triggerId}
         onClick={onToggle}
         className="w-full flex items-center justify-between gap-3 px-5 py-4 text-left cursor-pointer group rounded-xl interactive-focus interactive-press"
         aria-expanded={isOpen}
+        aria-controls={panelId}
       >
         <span className="font-serif text-lg text-text-primary leading-tight">
           {technique.name}
@@ -97,6 +101,9 @@ const TechniqueCard = ({
       <AnimatePresence initial={false}>
         {isOpen && (
           <motion.div
+            id={panelId}
+            role="region"
+            aria-labelledby={triggerId}
             initial={shouldReduceMotion ? { opacity: 1 } : { height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={shouldReduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}

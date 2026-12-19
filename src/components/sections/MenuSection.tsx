@@ -37,11 +37,26 @@ export const MenuSection = () => {
   useEffect(() => {
     if (pendingDrinkId === null) return;
     const drink = drinks.find((d) => d.id === pendingDrinkId);
-    if (drink) {
-      setActiveCategory(drink.category);
-      openDrink(drink);
+    if (!drink) {
+      clearPendingDrink();
+      return;
     }
-    clearPendingDrink();
+
+    setActiveCategory(drink.category);
+
+    let outerFrameId = 0;
+    let innerFrameId = 0;
+    outerFrameId = window.requestAnimationFrame(() => {
+      innerFrameId = window.requestAnimationFrame(() => {
+        openDrink(drink);
+        clearPendingDrink();
+      });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(outerFrameId);
+      window.cancelAnimationFrame(innerFrameId);
+    };
   }, [pendingDrinkId, clearPendingDrink, openDrink]);
 
   // Navigate between drinks within the same category

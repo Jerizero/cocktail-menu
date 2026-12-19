@@ -11,7 +11,7 @@ import { useDrinkNavigation } from "@/hooks/useDrinkNavigation";
 
 const drinkById = (id: number) => drinks.find((d) => d.id === id);
 
-const DIMENSION_NARRATIVES = [
+export const DIMENSION_NARRATIVES = [
   {
     label: "Boozy",
     range: DIMENSION_STATS.boozy.rangeLabel,
@@ -121,15 +121,15 @@ export const DimensionalSection = () => {
               <div
                 key={step.label}
                 ref={setStepRef(i)}
-                className={`pt-8 pb-4 pl-4 pr-3 rounded-r-lg border-l-2 transition-colors duration-200 ${
+                className={`pt-8 pb-4 px-4 rounded-lg transition-colors duration-200 ${
                   isActive
-                    ? "border-amber bg-cream-dark/50"
-                    : "border-transparent"
+                    ? "bg-cream-dark/50 ring-1 ring-amber/40"
+                    : ""
                 }`}
               >
                 <p className="font-serif text-xl text-amber font-semibold mb-1">
                   {step.label}
-                  <span className="text-text-muted text-sm font-sans font-normal ml-2">
+                  <span className="text-text-muted text-sm font-sans font-normal ml-2 tabular-nums">
                     ({step.range})
                   </span>
                 </p>
@@ -185,11 +185,11 @@ export const DimensionalSection = () => {
           {DIMENSION_NARRATIVES.map((step) => (
             <div
               key={step.label}
-              className="border-l-2 border-amber/30 pl-4"
+              className="border-t border-border/60 pt-4 first:border-t-0 first:pt-0"
             >
               <p className="font-serif text-lg text-amber font-semibold mb-1">
                 {step.label}
-                <span className="text-text-muted text-sm font-sans font-normal ml-2">
+                <span className="text-text-muted text-sm font-sans font-normal ml-2 tabular-nums">
                   ({step.range})
                 </span>
               </p>

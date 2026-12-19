@@ -20,17 +20,23 @@ export function isElementVisible(el: HTMLElement): boolean {
     return false;
   }
 
-  let current: HTMLElement | null = el;
-  while (current) {
-    const style = window.getComputedStyle(current);
-    if (style.display === "none" || style.visibility === "hidden") {
-      return false;
-    }
-    current = current.parentElement;
-  }
-
   if (typeof el.checkVisibility === "function") {
     return el.checkVisibility({ checkOpacity: false, checkVisibilityCSS: true });
+  }
+
+  const hasStylesheets = document.styleSheets.length > 0;
+  let current: HTMLElement | null = el;
+  while (current) {
+    if (current.style.display === "none" || current.style.visibility === "hidden") {
+      return false;
+    }
+    if (hasStylesheets) {
+      const style = window.getComputedStyle(current);
+      if (style.display === "none" || style.visibility === "hidden") {
+        return false;
+      }
+    }
+    current = current.parentElement;
   }
 
   return true;

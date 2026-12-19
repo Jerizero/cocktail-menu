@@ -113,6 +113,7 @@ export const MenuSection = () => {
   const hasNext = currentIndex >= 0 && currentIndex < filtered.length - 1;
 
   const goToPrev = useCallback(() => {
+    if (selectedDrinkRef.current === null) return;
     if (hasPrev) {
       const prev = filtered[currentIndex - 1];
       selectedDrinkRef.current = prev;
@@ -122,6 +123,7 @@ export const MenuSection = () => {
   }, [filtered, currentIndex, hasPrev]);
 
   const goToNext = useCallback(() => {
+    if (selectedDrinkRef.current === null) return;
     if (hasNext) {
       const next = filtered[currentIndex + 1];
       selectedDrinkRef.current = next;

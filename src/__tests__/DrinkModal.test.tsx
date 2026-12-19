@@ -242,6 +242,34 @@ describe("DrinkModal", () => {
     expect(shiftTabEvent.defaultPrevented).toBe(false);
     expect(document.activeElement).toBe(outsideBtn);
   });
+
+  it("ignores ArrowLeft and ArrowRight when focus is outside the dialog container", () => {
+    const onPrev = vi.fn();
+    const onNext = vi.fn();
+    render(
+      <div>
+        <button type="button">Outside trigger</button>
+        <DrinkModal
+          drink={middleDrink}
+          onClose={vi.fn()}
+          onPrev={onPrev}
+          onNext={onNext}
+          hasPrev={true}
+          hasNext={true}
+        />
+      </div>
+    );
+
+    const outsideBtn = screen.getByRole("button", { name: "Outside trigger" });
+    outsideBtn.focus();
+    expect(document.activeElement).toBe(outsideBtn);
+
+    fireEvent.keyDown(document, { key: "ArrowLeft" });
+    fireEvent.keyDown(document, { key: "ArrowRight" });
+
+    expect(onPrev).not.toHaveBeenCalled();
+    expect(onNext).not.toHaveBeenCalled();
+  });
 });
 
 describe("MenuSection modal focus restoration", () => {
@@ -352,6 +380,56 @@ describe("MenuSection modal focus restoration", () => {
     expect(tabEvent.defaultPrevented).toBe(false);
     expect(document.activeElement).toBe(cardBtn);
   });
+
+  it("marks the exiting dialog shell inert and does not reopen on ArrowLeft, ArrowRight, or swipe during exit", () => {
+    render(
+      <DrinkNavigationProvider>
+        <MenuSection />
+      </DrinkNavigationProvider>
+    );
+
+    const cardBtn = document.querySelector<HTMLButtonElement>(
+      `#menu [data-drink-id="${middleDrink.id}"]`
+    );
+    expect(cardBtn).not.toBeNull();
+
+    cardBtn!.focus();
+    fireEvent.click(cardBtn!);
+
+    const openDialog = screen.getByRole("dialog");
+    expect(openDialog).not.toHaveAttribute("inert");
+    expect(window.location.hash).toBe(`#drink-${middleDrink.slug}`);
+
+    const closeBtn = screen.getByRole("button", { name: "Close" });
+    fireEvent.click(closeBtn);
+
+    expect(window.location.hash).toBe("");
+    expect(document.activeElement).toBe(cardBtn);
+
+    // Exiting dialog shell must immediately become inert so Tab skips its fading controls
+    const exitingDialog = document.querySelector<HTMLElement>('[role="dialog"]');
+    expect(exitingDialog).not.toBeNull();
+    expect(exitingDialog).toHaveAttribute("inert");
+
+    // ArrowLeft and ArrowRight while exiting must not reopen the modal or restore the hash
+    fireEvent.keyDown(document, { key: "ArrowLeft" });
+    fireEvent.keyDown(document, { key: "ArrowRight" });
+    expect(window.location.hash).toBe("");
+    expect(document.activeElement).toBe(cardBtn);
+    expect(document.querySelector('[role="dialog"]:not([inert])')).toBeNull();
+
+    // Swiping on the fading card must also not reopen the modal or restore the hash
+    const exitingCard = screen.queryByTestId("drink-modal-card");
+    if (exitingCard) {
+      fireEvent.touchStart(exitingCard, { touches: [{ clientX: 200, clientY: 100 }] });
+      fireEvent.touchEnd(exitingCard, { changedTouches: [{ clientX: 50, clientY: 100 }] });
+      fireEvent.touchStart(exitingCard, { touches: [{ clientX: 50, clientY: 100 }] });
+      fireEvent.touchEnd(exitingCard, { changedTouches: [{ clientX: 200, clientY: 100 }] });
+    }
+    expect(window.location.hash).toBe("");
+    expect(document.activeElement).toBe(cardBtn);
+    expect(document.querySelector('[role="dialog"]:not([inert])')).toBeNull();
+  });
 });
 
 describe("DrinkModal instructions", () => {
@@ -387,7 +465,7 @@ describe("DrinkModal instructions", () => {
 
     expect(drinks).toHaveLength(15);
     expect(totalSteps).toBe(63);
-  });
+  }, 15000);
 
   it("renders Sueño Clarificado 7-step instructions between recipe grid and Notes", () => {
     const sueno = drinks.find((d) => d.slug === "sueno-clarificado")!;

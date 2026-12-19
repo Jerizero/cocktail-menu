@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useCallback, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useIsPresent } from "framer-motion";
 import { PopLayoutPanel, PopLayoutPresence, POP_ENTER_EASE_SMOOTH, POP_EXIT, POP_REDUCED } from "./PopLayoutPanel";
 import type { Drink } from "@/data/types";
 import { DrinkRadar } from "@/components/charts/DrinkRadar";
@@ -54,6 +54,7 @@ export const DrinkModal = ({
   const dialogRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const isPresent = useIsPresent();
   const shouldReduceMotion = useReducedMotion();
   const isMobile = useIsMobile();
   const [direction, setDirection] = useState(0);
@@ -81,7 +82,10 @@ export const DrinkModal = ({
   // Keyboard navigation
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
+      if (!isPresent) return;
       if (e.key === "Escape") onClose();
+      const dialog = dialogRef.current;
+      if (!dialog || !dialog.contains(document.activeElement)) return;
       if (e.key === "ArrowLeft" && hasPrev && onPrev) {
         setDirection(-1);
         setHasSwitchedDrink(true);
@@ -93,7 +97,7 @@ export const DrinkModal = ({
         onNext();
       }
     },
-    [onClose, onPrev, onNext, hasPrev, hasNext]
+    [isPresent, onClose, onPrev, onNext, hasPrev, hasNext]
   );
 
   useEffect(() => {
@@ -123,7 +127,7 @@ export const DrinkModal = ({
 
   const handleTouchEnd = useCallback(
     (e: React.TouchEvent) => {
-      if (!touchStartRef.current) return;
+      if (!isPresent || !touchStartRef.current) return;
       const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
       const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
       touchStartRef.current = null;
@@ -141,7 +145,7 @@ export const DrinkModal = ({
         }
       }
     },
-    [hasPrev, hasNext, onPrev, onNext]
+    [isPresent, hasPrev, hasNext, onPrev, onNext]
   );
 
   const liveAnnouncement =
@@ -153,6 +157,7 @@ export const DrinkModal = ({
       role="dialog"
       aria-modal="true"
       aria-label={drink.name}
+      inert={!isPresent}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}

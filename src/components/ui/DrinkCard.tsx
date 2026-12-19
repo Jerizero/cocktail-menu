@@ -11,7 +11,7 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 interface Props {
   drink: Drink;
   index: number;
-  onClick: () => void;
+  onClick: (e: React.MouseEvent<HTMLButtonElement>) => void;
 }
 
 const DIMENSION_LABELS: Record<string, string> = {
@@ -79,6 +79,7 @@ export const DrinkCard = ({ drink, onClick }: Props) => {
         <h3 className="font-serif text-lg text-text-primary mb-0.5 group-hover:text-amber transition-colors duration-200">
           <button
             type="button"
+            data-drink-id={drink.id}
             onClick={onClick}
             aria-describedby={subtitleId}
             className="text-left cursor-pointer focus:outline-none after:content-[''] after:absolute after:inset-0"

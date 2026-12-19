@@ -231,6 +231,7 @@ export const SpiritBars = ({
     `${baseId}-legend-pattern-${spirit}`;
 
   const spiritCounts = useMemo(() => computeSpiritCounts(), []);
+  // Total spirit occurrences across drinks (used for arc proportions and center subtitle)
   const totalSpiritOccurrences = useMemo(
     () => spiritCounts.reduce((sum, s) => sum + s.count, 0),
     [spiritCounts],

@@ -4,6 +4,7 @@ import {
   FlavorScatter,
   computeDesktopHitRadii,
 } from "@/components/charts/FlavorScatter";
+import { drinks } from "@/data/drinks";
 import { DRMap } from "@/components/ui/DRMap";
 import { RnDSection } from "@/components/sections/RnDSection";
 import { FlavorMapSection } from "@/components/sections/FlavorMapSection";
@@ -38,36 +39,51 @@ beforeEach(() => {
 });
 
 describe("WCAG 2.2 SC 2.5.8 target size enforcement", () => {
-  it("FlavorScatter desktop renders non-overlapping transparent hit circles >= 13 SVG radius for all drinks", () => {
+  it("FlavorScatter desktop ensures clickable >= 13 SVG radius targets without overlapping neighbors", () => {
     mockMatchMedia(false);
     const onSelectDrink = vi.fn();
     const { container } = render(
       <FlavorScatter onSelectDrink={onSelectDrink} selectedId={null} />,
     );
     const dotGroups = Array.from(container.querySelectorAll('g[role="button"]'));
-    expect(dotGroups).toHaveLength(15);
+    expect(dotGroups).toHaveLength(drinks.length);
 
-    const renderedCircles: { cx: number; cy: number; r: number }[] = [];
-    for (const group of dotGroups) {
-      const hitCircle = group.querySelector('circle[fill="transparent"]');
-      expect(hitCircle).not.toBeNull();
-      const cx = Number(hitCircle?.getAttribute("cx"));
-      const cy = Number(hitCircle?.getAttribute("cy"));
-      const r = Number(hitCircle?.getAttribute("r"));
-      expect(r).toBeGreaterThanOrEqual(13);
-      renderedCircles.push({ cx, cy, r });
+    const renderedTargets: { cx: number; cy: number; r: number }[] = [];
+    let expandedCount = 0;
+    for (let i = 0; i < dotGroups.length; i++) {
+      const group = dotGroups[i];
+      const drink = drinks[i];
+      const visibleR = 8 + (drink.dimensions.complexity / 10) * 12;
 
       const visibleCircle = group.querySelector('circle:not([fill="transparent"])');
-      expect(visibleCircle?.getAttribute("pointer-events")).toBe("none");
-    }
+      expect(visibleCircle).not.toBeNull();
+      expect(visibleCircle?.getAttribute("pointer-events")).not.toBe("none");
 
-    for (let i = 0; i < renderedCircles.length; i++) {
-      for (let j = i + 1; j < renderedCircles.length; j++) {
+      const hitCircle = group.querySelector('circle[fill="transparent"]');
+
+      if (visibleR < 13) {
+        expect(hitCircle).not.toBeNull();
+        expandedCount++;
+      } else {
+        expect(hitCircle).toBeNull();
+      }
+
+      const cx = Number(visibleCircle?.getAttribute("cx"));
+      const cy = Number(visibleCircle?.getAttribute("cy"));
+      const effectiveR = hitCircle ? Number(hitCircle.getAttribute("r")) : visibleR;
+      expect(effectiveR).toBeGreaterThanOrEqual(13);
+      expect(effectiveR).toBeGreaterThanOrEqual(visibleR);
+      renderedTargets.push({ cx, cy, r: effectiveR });
+    }
+    expect(expandedCount).toBeGreaterThan(0);
+
+    for (let i = 0; i < renderedTargets.length; i++) {
+      for (let j = i + 1; j < renderedTargets.length; j++) {
         const dist = Math.hypot(
-          renderedCircles[i].cx - renderedCircles[j].cx,
-          renderedCircles[i].cy - renderedCircles[j].cy,
+          renderedTargets[i].cx - renderedTargets[j].cx,
+          renderedTargets[i].cy - renderedTargets[j].cy,
         );
-        expect(renderedCircles[i].r + renderedCircles[j].r).toBeLessThanOrEqual(dist);
+        expect(renderedTargets[i].r + renderedTargets[j].r).toBeLessThanOrEqual(dist);
       }
     }
 
@@ -79,7 +95,7 @@ describe("WCAG 2.2 SC 2.5.8 target size enforcement", () => {
     expect(onSelectDrink).toHaveBeenCalledWith(15);
   });
 
-  it("computeDesktopHitRadii caps all dots (including large dots) to prevent overlap while meeting minRadius when geometry allows", () => {
+  it("computeDesktopHitRadii expands small dots without shrinking any dot below its visible radius or overlapping neighbors", () => {
     // Two small dots 20 SVG units apart (< 26): each caps at 10 so sum <= 20
     const symmetric = computeDesktopHitRadii([
       { x: 0, y: 0, r: 8 },
@@ -89,22 +105,23 @@ describe("WCAG 2.2 SC 2.5.8 target size enforcement", () => {
     expect(symmetric[1]).toBe(10);
     expect(symmetric[0] + symmetric[1]).toBeLessThanOrEqual(20);
 
-    // Small dot next to large dot (r >= 13) 21 units apart: both shrink symmetrically to 10.5 so sum <= 21
+    // Small dot next to large dot (r >= 13) 21 units apart (visually overlapping by 1 unit):
+    // neither dot shrinks below its visible radius and small dot does not expand into the large dot
     const closeLargePair = computeDesktopHitRadii([
       { x: 0, y: 0, r: 8 },
       { x: 21, y: 0, r: 14 },
     ]);
-    expect(closeLargePair[0]).toBe(10.5);
-    expect(closeLargePair[1]).toBe(10.5);
-    expect(closeLargePair[0] + closeLargePair[1]).toBeLessThanOrEqual(21);
+    expect(closeLargePair[0]).toBe(8);
+    expect(closeLargePair[1]).toBe(14);
 
-    // Small dot next to large dot 28 units apart (>= 26): geometry allows both >= 13 (13 and 15) with no overlap
+    // Small dot next to large dot 28 units apart (2-unit visual gap):
+    // large dot keeps its full visible radius 18; small dot expands to 10 without overlapping
     const spacedLargePair = computeDesktopHitRadii([
       { x: 0, y: 0, r: 8 },
       { x: 28, y: 0, r: 18 },
     ]);
-    expect(spacedLargePair[0]).toBe(13);
-    expect(spacedLargePair[1]).toBe(15);
+    expect(spacedLargePair[0]).toBe(10);
+    expect(spacedLargePair[1]).toBe(18);
     expect(spacedLargePair[0] + spacedLargePair[1]).toBeLessThanOrEqual(28);
 
     // Well-spaced small dots (27.5 units apart, like Guarapo & Chinola) both reach 13

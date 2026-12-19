@@ -18,7 +18,7 @@ export const Footer = () => (
         <span aria-hidden="true" className="hidden sm:block h-3.5 w-px bg-border" />
         <span>Family roots: Samaná &amp; Tenares</span>
       </div>
-      <nav aria-label="Footer navigation" className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-text-secondary">
+      <nav aria-label="Footer navigation" className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-text-secondary mb-5">
         {FOOTER_LINKS.map((link, index) => (
           <Fragment key={link.href}>
             {index > 0 && <span aria-hidden="true" className="hidden sm:block h-3.5 w-px bg-border" />}
@@ -28,6 +28,22 @@ export const Footer = () => (
           </Fragment>
         ))}
       </nav>
+      <div aria-hidden="true" className="flex items-center justify-center gap-1">
+        {drinks.map((drink, i) => {
+          const ratio = i / Math.max(drinks.length - 1, 1);
+          return (
+            <div
+              key={drink.id}
+              data-footer-dot
+              className="w-1.5 h-1.5 rounded-full"
+              style={{
+                backgroundColor: `hsl(${30 + Math.round(ratio * 88)}, 70%, ${45 + Math.round(ratio * 33)}%)`,
+                opacity: 0.4,
+              }}
+            />
+          );
+        })}
+      </div>
     </div>
   </footer>
 );

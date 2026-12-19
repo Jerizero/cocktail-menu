@@ -72,10 +72,11 @@ describe("SiteHeader brand lockup", () => {
 });
 
 describe("Footer branding and section links", () => {
-  it("renders El Campo heading, dynamic drink count, and five working section anchor links", () => {
-    render(<Footer />);
+  it("renders El Campo heading, dynamic drink count and dots, and five working section anchor links", () => {
+    const { container } = render(<Footer />);
     expect(screen.getByText("El Campo")).toBeInTheDocument();
     expect(screen.getByText(new RegExp(`${drinks.length}-Drink R&D Collection`))).toBeInTheDocument();
+    expect(container.querySelectorAll("[data-footer-dot]")).toHaveLength(drinks.length);
     const nav = screen.getByRole("navigation", { name: /footer navigation/i });
     expect(within(nav).getAllByRole("link")).toHaveLength(5);
     for (const [label, href] of [

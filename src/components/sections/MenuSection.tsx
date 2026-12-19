@@ -62,19 +62,25 @@ export const MenuSection = () => {
   useEffect(() => {
     if (pendingDrinkId === null) return;
     const drink = drinks.find((d) => d.id === pendingDrinkId);
+    if (!drink) {
+      clearPendingDrink();
+      return;
+    }
     const crossSectionTrigger =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    if (drink) {
+    let openTimer: ReturnType<typeof setTimeout> | undefined;
+    const switchTimer = setTimeout(() => {
       setActiveCategory(drink.category);
       // Small delay so category switch renders before modal opens
-      const timer = setTimeout(() => {
+      openTimer = setTimeout(() => {
         openDrink(drink, crossSectionTrigger);
         clearPendingDrink();
       }, 100);
-      return () => clearTimeout(timer);
-    } else {
-      clearPendingDrink();
-    }
+    }, 0);
+    return () => {
+      clearTimeout(switchTimer);
+      if (openTimer !== undefined) clearTimeout(openTimer);
+    };
   }, [pendingDrinkId, clearPendingDrink, openDrink]);
 
   // Navigate between drinks within the same category
@@ -100,16 +106,25 @@ export const MenuSection = () => {
 
   // URL hash → open modal on load
   useEffect(() => {
-    const hash = window.location.hash;
-    if (hash.startsWith("#drink-")) {
-      const slug = hash.replace("#drink-", "");
-      const drink = drinks.find((d) => d.slug === slug || slugify(d.name) === slug);
-      if (drink) {
-        isModalOpenRef.current = true;
-        setActiveCategory(drink.category);
-        setSelectedDrink(drink);
+    const syncFromHash = () => {
+      const hash = window.location.hash;
+      if (hash.startsWith("#drink-")) {
+        const slug = hash.replace("#drink-", "");
+        const drink = drinks.find((d) => d.slug === slug || slugify(d.name) === slug);
+        if (drink) {
+          isModalOpenRef.current = true;
+          setActiveCategory(drink.category);
+          setSelectedDrink(drink);
+        }
       }
-    }
+    };
+
+    const rafId = requestAnimationFrame(syncFromHash);
+    window.addEventListener("hashchange", syncFromHash);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("hashchange", syncFromHash);
+    };
   }, []);
 
   return (

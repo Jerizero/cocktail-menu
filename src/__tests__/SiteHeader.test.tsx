@@ -138,6 +138,7 @@ describe("SiteHeader", () => {
       "Spirits",
       "Techniques",
       "R&D Lab",
+      "Influences",
     ];
 
     const desktopNav = screen.getByRole("navigation");
@@ -201,7 +202,7 @@ describe("SiteHeader mobile navigation dialog", () => {
     fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
     const dialog = document.getElementById("mobile-nav-dialog")!;
     const buttons = Array.from(dialog.querySelectorAll("button"));
-    expect(buttons).toHaveLength(9);
+    expect(buttons).toHaveLength(10);
 
     // Shift+Tab from first wraps to last
     expect(document.activeElement).toBe(buttons[0]);

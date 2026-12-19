@@ -13,12 +13,12 @@ export const PhilosophySection = () => {
     <section
       id="philosophy"
       tabIndex={-1}
-      className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 focus:outline-none"
+      className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 scroll-mt-14 lg:scroll-mt-16 focus:outline-none"
     >
       <motion.div
         ref={ref}
-        initial={shouldReduceMotion ? {} : { opacity: 0, y: 16 }}
-        animate={isInView ? { opacity: 1, y: 0 } : {}}
+        initial={false}
+        animate={isInView || shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         className="text-center"
       >

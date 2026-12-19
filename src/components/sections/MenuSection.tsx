@@ -6,6 +6,7 @@ import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import {
   CategoryTabs,
+  type MenuFilter,
   MENU_PANEL_ID,
   getCategoryTabId,
 } from "@/components/ui/CategoryTabs";
@@ -17,11 +18,11 @@ import { slugify } from "@/lib/utils";
 import { useDrinkNavigation } from "@/hooks/useDrinkNavigation";
 
 export const MenuSection = () => {
-  const [activeCategory, setActiveCategory] = useState<Category>("aperitivos");
+  const [activeCategory, setActiveCategory] = useState<MenuFilter>("all");
   const [selectedDrink, setSelectedDrink] = useState<Drink | null>(null);
   const { pendingDrinkId, clearPendingDrink } = useDrinkNavigation();
 
-  const filtered = drinks.filter((d) => d.category === activeCategory);
+  const filtered = activeCategory === "all" ? drinks : drinks.filter((d) => d.category === activeCategory);
 
   const openDrink = useCallback((drink: Drink) => {
     setSelectedDrink(drink);
@@ -37,16 +38,23 @@ export const MenuSection = () => {
   useEffect(() => {
     if (pendingDrinkId === null) return;
     const drink = drinks.find((d) => d.id === pendingDrinkId);
-    if (drink) {
+    if (!drink) {
+      clearPendingDrink();
+      return;
+    }
+    let openTimer: ReturnType<typeof setTimeout> | undefined;
+    const switchTimer = setTimeout(() => {
       setActiveCategory(drink.category);
       // Small delay so category switch renders before modal opens
-      setTimeout(() => {
+      openTimer = setTimeout(() => {
         openDrink(drink);
         clearPendingDrink();
       }, 100);
-    } else {
-      clearPendingDrink();
-    }
+    }, 0);
+    return () => {
+      clearTimeout(switchTimer);
+      if (openTimer !== undefined) clearTimeout(openTimer);
+    };
   }, [pendingDrinkId, clearPendingDrink, openDrink]);
 
   // Navigate between drinks within the same category
@@ -72,15 +80,24 @@ export const MenuSection = () => {
 
   // URL hash → open modal on load
   useEffect(() => {
-    const hash = window.location.hash;
-    if (hash.startsWith("#drink-")) {
-      const slug = hash.replace("#drink-", "");
-      const drink = drinks.find((d) => d.slug === slug || slugify(d.name) === slug);
-      if (drink) {
-        setActiveCategory(drink.category);
-        setSelectedDrink(drink);
+    const syncFromHash = () => {
+      const hash = window.location.hash;
+      if (hash.startsWith("#drink-")) {
+        const slug = hash.replace("#drink-", "");
+        const drink = drinks.find((d) => d.slug === slug || slugify(d.name) === slug);
+        if (drink) {
+          setActiveCategory(drink.category);
+          setSelectedDrink(drink);
+        }
       }
-    }
+    };
+
+    const rafId = requestAnimationFrame(syncFromHash);
+    window.addEventListener("hashchange", syncFromHash);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("hashchange", syncFromHash);
+    };
   }, []);
 
   return (
@@ -91,7 +108,7 @@ export const MenuSection = () => {
       />
 
       {/* Sticky tabs — stays below fixed header on mobile so you don't have to scroll up to switch categories */}
-      <div className="sticky top-[calc(3rem+env(safe-area-inset-top))] lg:static z-20 bg-cream -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 py-2 lg:py-0">
+      <div className="sticky top-[calc(3rem+env(safe-area-inset-top))] lg:static z-20 bg-cream -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 py-2 lg:py-0 mb-6 lg:mb-8">
         <CategoryTabs
           active={activeCategory}
           onChange={setActiveCategory}
@@ -103,7 +120,16 @@ export const MenuSection = () => {
         id={MENU_PANEL_ID}
         role="tabpanel"
         aria-labelledby={getCategoryTabId(activeCategory)}
-        className="mt-6 lg:mt-8 grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+        tabIndex={0}
+        className={
+          filtered.length <= 2
+            ? "grid sm:grid-cols-2 gap-4"
+            : filtered.length === 4
+              ? "grid sm:grid-cols-2 xl:grid-cols-4 gap-4"
+              : filtered.length === 5
+                ? "grid sm:grid-cols-2 lg:grid-cols-3 gap-4"
+                : "grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+        }
       >
         {filtered.map((drink, i) => (
           <DrinkCard
@@ -124,6 +150,8 @@ export const MenuSection = () => {
             onNext={goToNext}
             hasPrev={hasPrev}
             hasNext={hasNext}
+            currentIndex={currentIndex}
+            totalCount={filtered.length}
           />
         )}
       </AnimatePresence>

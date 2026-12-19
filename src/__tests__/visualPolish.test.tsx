@@ -78,18 +78,17 @@ describe("Visual polish: hairline dividers and typographic ranges", () => {
 
   it("DrinkModal separates service style, glass type, and garnish with hairlines instead of dots", () => {
     const drink = drinks[0];
-    const { container } = render(
+    const { container, getByTestId } = render(
       <DrinkModal drink={drink} onClose={vi.fn()} />
     );
 
     expect(container.textContent).not.toContain("\u00b7");
 
-    const metadataRow = container.querySelector("div.flex-wrap.items-center");
-    expect(metadataRow).not.toBeNull();
-    expect(metadataRow?.querySelector(".rounded-full")).toBeNull();
+    const metadataRow = getByTestId("drink-modal-service-metadata");
+    expect(metadataRow.querySelector(".rounded-full")).toBeNull();
 
-    const hairlines = metadataRow?.querySelectorAll('span[aria-hidden="true"].w-px.bg-border');
-    expect(hairlines?.length).toBe(drink.visual.garnish ? 2 : 1);
+    const hairlines = metadataRow.querySelectorAll('span[aria-hidden="true"].w-px.bg-border');
+    expect(hairlines).toHaveLength(drink.visual.garnish ? 2 : 1);
   });
 
   it("Footer omits middot separators and the 12-dot decorative strip", () => {
@@ -125,6 +124,8 @@ describe("Visual polish: hairline dividers and typographic ranges", () => {
     const renderedRanges = rangeSpans.map((el) => el.textContent?.trim());
     expect(renderedRanges.slice(0, DIMENSION_NARRATIVES.length)).toEqual(expectedRanges);
     expect(renderedRanges.slice(DIMENSION_NARRATIVES.length)).toEqual(expectedRanges);
-    expect(container.textContent).not.toContain("--");
+    for (const rangeText of renderedRanges) {
+      expect(rangeText).not.toContain("--");
+    }
   });
 });

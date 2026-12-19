@@ -263,7 +263,11 @@ describe("MenuSection focus capture and restoration", () => {
     expect(document.activeElement).toBe(cardButton);
 
     fireEvent.click(cardButton);
-    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    const closeBtn = screen.getByRole("button", { name: "Close" });
+    expect(document.activeElement).toBe(closeBtn);
+    const activeSpy = vi.spyOn(document, "activeElement", "get").mockReturnValue(closeBtn);
+    const connectedSpy = vi.spyOn(closeBtn, "isConnected", "get").mockReturnValue(true);
+    try { fireEvent.click(closeBtn); } finally { activeSpy.mockRestore(); connectedSpy.mockRestore(); }
     expect(document.activeElement).toBe(cardButton);
   });
 

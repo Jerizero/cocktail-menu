@@ -45,12 +45,12 @@ export const MenuSection = () => {
     window.history.replaceState(null, "", window.location.pathname);
   }, []);
 
-  const restoreFocus = useCallback(() => {
+  const restoreFocus = useCallback((modalNode?: HTMLElement | null) => {
     if (isModalOpenRef.current) return;
     const trigger = triggerRef.current;
     triggerRef.current = null;
     const active = document.activeElement;
-    if (active && active !== document.body && active !== document.documentElement && active.isConnected) {
+    if (active && active !== document.body && active !== document.documentElement && active.isConnected && !modalNode?.contains(active)) {
       return;
     }
     if (trigger && trigger.isConnected) {

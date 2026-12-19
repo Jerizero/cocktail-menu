@@ -14,7 +14,7 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 interface Props {
   drink: Drink;
   onClose: () => void;
-  onRestoreFocus?: () => void;
+  onRestoreFocus?: (modalNode?: HTMLElement | null) => void;
   onPrev?: () => void;
   onNext?: () => void;
   hasPrev?: boolean;
@@ -103,6 +103,7 @@ export const DrinkModal = ({ drink, onClose, onRestoreFocus, onPrev, onNext, has
 
   // Dynamic Tab focus trap and focus restoration on unmount
   useEffect(() => {
+    const modalNode = modalRef.current;
     const handleTab = (e: KeyboardEvent) => {
       if (e.key !== "Tab") return;
       const currentModal = modalRef.current;
@@ -136,7 +137,7 @@ export const DrinkModal = ({ drink, onClose, onRestoreFocus, onPrev, onNext, has
     document.addEventListener("keydown", handleTab);
     return () => {
       document.removeEventListener("keydown", handleTab);
-      onRestoreFocusRef.current?.();
+      onRestoreFocusRef.current?.(modalNode);
     };
   }, []);
 

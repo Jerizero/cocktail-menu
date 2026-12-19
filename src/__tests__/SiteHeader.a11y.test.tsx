@@ -156,9 +156,9 @@ describe("SiteHeader accessibility", () => {
       within(mobileNav).getByRole("button", { name: "Philosophy" })
     ).not.toHaveAttribute("aria-current");
 
-    // Shift+Tab from Close menu wraps to last nav item ("R&D Lab")
+    // Shift+Tab from Close menu wraps to last nav item ("Influences")
     const lastNavButton = within(mobileNav).getByRole("button", {
-      name: "R&D Lab",
+      name: "Influences",
     });
     fireEvent.keyDown(document, { key: "Tab", shiftKey: true });
     expect(document.activeElement).toBe(lastNavButton);

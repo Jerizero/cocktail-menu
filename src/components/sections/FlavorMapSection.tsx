@@ -116,7 +116,7 @@ export const FlavorMapSection = () => {
   );
 
   return (
-    <SectionWrapper id="flavor-map" padding="md" entrance="scale-up" drift="right">
+    <SectionWrapper id="flavor-map" padding="md" entrance="scale-up">
       <SectionHeading
         title="Flavor Map"
         subtitle="Where each drink lives on the sweet-dry and light-heavy spectrum"
@@ -139,16 +139,18 @@ export const FlavorMapSection = () => {
             />
           </div>
 
-          <PopLayoutPresence>
-            <PopLayoutPanel
-              key={selectedDrinkId ?? "empty"}
-              variants={panelVariants}
-              shouldReduceMotion={shouldReduceMotion}
-              className="rounded-2xl border border-amber-200/40 bg-amber-50/30 p-6"
-            >
-              {detailContent}
-            </PopLayoutPanel>
-          </PopLayoutPresence>
+          <div aria-live="polite" aria-atomic="true">
+            <PopLayoutPresence>
+              <PopLayoutPanel
+                key={selectedDrinkId ?? "empty"}
+                variants={panelVariants}
+                shouldReduceMotion={shouldReduceMotion}
+                className="rounded-2xl border border-amber-200/40 bg-amber-50/30 p-6"
+              >
+                {detailContent}
+              </PopLayoutPanel>
+            </PopLayoutPresence>
+          </div>
         </div>
       )}
 
@@ -162,7 +164,7 @@ export const FlavorMapSection = () => {
             />
           </div>
 
-          <div ref={detailRef}>
+          <div ref={detailRef} aria-live="polite" aria-atomic="true">
             <PopLayoutPresence>
               <PopLayoutPanel
                 key={selectedDrinkId ?? "empty"}

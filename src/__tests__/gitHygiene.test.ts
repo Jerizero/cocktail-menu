@@ -31,12 +31,12 @@ function hasGitBinary(): boolean {
 
 function findTrackedIgnoredFiles(
   cwd: string,
-  env?: NodeJS.ProcessEnv
+  env: NodeJS.ProcessEnv = cleanGitEnv()
 ): string[] {
   const output = execFileSync(
     "git",
     ["ls-files", "--cached", "--ignored", "--exclude-standard"],
-    { cwd, encoding: "utf8", ...(env ? { env } : {}) }
+    { cwd, encoding: "utf8", env }
   );
 
   return output
@@ -52,7 +52,10 @@ describe("git hygiene", () => {
   it.skipIf(!gitAvailable || !hasGitMetadata)(
     "does not track any files that match .gitignore",
     () => {
-      const trackedIgnoredFiles = findTrackedIgnoredFiles(REPO_ROOT);
+      const trackedIgnoredFiles = findTrackedIgnoredFiles(
+        REPO_ROOT,
+        cleanGitEnv()
+      );
 
       expect(
         trackedIgnoredFiles,

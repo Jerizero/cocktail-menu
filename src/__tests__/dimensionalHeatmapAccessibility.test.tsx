@@ -21,24 +21,45 @@ beforeEach(() => {
 });
 
 describe("DimensionalHeatmap accessibility", () => {
-  it("renders a semantic HTML table with caption, col/row headers, composite aria-labels, and no role=img on desktop", () => {
+  it("renders a semantic HTML table with concise th accessible names, row aria-describedby, and no role=img on desktop", () => {
     const onSelectDrink = vi.fn();
-    const { container } = render(<DimensionalHeatmap onSelectDrink={onSelectDrink} />);
+    const onSelectDimension = vi.fn();
+    const { container } = render(
+      <DimensionalHeatmap
+        activeDimension={2}
+        onSelectDrink={onSelectDrink}
+        onSelectDimension={onSelectDimension}
+      />
+    );
 
     expect(container.querySelector('[role="img"]')).toBeNull();
     const table = screen.getByRole("table");
     expect(table.querySelector("caption")).not.toBeNull();
-    expect(table.querySelectorAll('th[scope="col"]').length).toBe(9);
-    expect(table.querySelectorAll('th[scope="row"]').length).toBe(15);
 
-    const rowButtons = within(table).getAllByRole("button");
-    expect(rowButtons).toHaveLength(15);
-    expect(rowButtons[0].getAttribute("aria-label")).toMatch(
-      /^Sueno: Boozy \d+, Refreshing \d+, Sweet \d+, Dry \d+, Bitter \d+, Tart \d+, Weight \d+, Complexity \d+$/
+    const colHeaders = table.querySelectorAll('th[scope="col"]');
+    expect(colHeaders).toHaveLength(9);
+    // Column header keeps dimension name ("Sweet"), while its button keeps the highlight action
+    expect(colHeaders[3]).toHaveAccessibleName("Sweet");
+    const sweetColButton = within(colHeaders[3] as HTMLElement).getByRole("button", {
+      name: "Highlight Sweet dimension",
+    });
+    expect(sweetColButton).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(sweetColButton);
+    expect(onSelectDimension).toHaveBeenCalledWith(null);
+
+    const rowHeaders = table.querySelectorAll('th[scope="row"]');
+    expect(rowHeaders).toHaveLength(15);
+    // Row header keeps short drink name, while its button exposes scores via aria-describedby
+    expect(rowHeaders[0]).toHaveAccessibleName("Sueño");
+    const firstRowButton = within(rowHeaders[0] as HTMLElement).getByRole("button", {
+      name: "Sueño",
+    });
+    expect(firstRowButton).toHaveAccessibleDescription(
+      /^Boozy \d+, Refreshing \d+, Sweet \d+, Dry \d+, Bitter \d+, Tart \d+, Weight \d+, Complexity \d+$/
     );
-    expect(rowButtons[0].className).not.toContain("transition-colors");
+    expect(firstRowButton.className).not.toContain("transition-colors");
 
-    fireEvent.click(rowButtons[0]);
+    fireEvent.click(firstRowButton);
     expect(onSelectDrink).toHaveBeenCalledWith(1);
   });
 

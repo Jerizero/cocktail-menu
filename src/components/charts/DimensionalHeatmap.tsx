@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useId, useState, useCallback } from "react";
 import { drinks } from "@/data/drinks";
 import { DIMENSIONS, getAriaShortName, getShortName } from "@/lib/chart-data";
 import { getHeatmapColor, getHeatmapTextColor } from "@/lib/colors";
@@ -13,14 +13,16 @@ interface Props {
   onSelectDimension?: (index: number | null) => void;
 }
 
+const getDrinkDimensionsDescription = (drink: (typeof drinks)[0]): string =>
+  DIMENSIONS.map((d) => `${d.label} ${drink.dimensions[d.key]}`).join(", ");
+
 const getDrinkAriaLabel = (drink: (typeof drinks)[0]): string =>
-  `${getAriaShortName(drink)}: ${DIMENSIONS.map(
-    (d) => `${d.label} ${drink.dimensions[d.key]}`
-  ).join(", ")}`;
+  `${getAriaShortName(drink)}: ${getDrinkDimensionsDescription(drink)}`;
 
 // --- Semantic Table Heatmap (Desktop) ---
 
 const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: Props) => {
+  const idPrefix = useId();
   const shouldReduceMotion = useReducedMotion();
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
   const [hoveredCol, setHoveredCol] = useState<number | null>(null);
@@ -57,6 +59,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
                 <th
                   key={dim.key}
                   scope="col"
+                  aria-label={dim.label}
                   className="py-1.5 px-0 text-center text-[10.5px] font-semibold leading-tight"
                   style={{
                     color: isActive || isColHovered ? "#8C4310" : "#6E3A12",
@@ -104,6 +107,8 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
           {drinks.map((drink, rowIdx) => {
             const isHovered = hoveredRow === rowIdx;
             const shortName = getShortName(drink);
+            const descId = `${idPrefix}-row-${drink.id}-desc`;
+            const rowDescription = getDrinkDimensionsDescription(drink);
 
             return (
               <tr
@@ -117,30 +122,39 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
                   transition: shouldReduceMotion ? "none" : "background-color 150ms ease",
                 }}
               >
-                <th scope="row" className="p-0 text-left font-medium align-middle">
+                <th
+                  scope="row"
+                  aria-label={shortName}
+                  className="p-0 text-left font-medium align-middle"
+                >
                   {onSelectDrink ? (
-                    <button
-                      type="button"
-                      aria-label={getDrinkAriaLabel(drink)}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleRowClick(drink.id);
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
+                    <>
+                      <button
+                        type="button"
+                        aria-describedby={descId}
+                        onClick={(e) => {
+                          e.stopPropagation();
                           handleRowClick(drink.id);
-                        }
-                      }}
-                      className={`w-full text-left px-1.5 py-1.5 rounded text-[12px] font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#92400E] focus-visible:ring-offset-1${
-                        shouldReduceMotion ? "" : " transition-colors"
-                      }`}
-                      style={{
-                        color: isHovered ? "#8C4310" : "#6E3A12",
-                      }}
-                    >
-                      {shortName}
-                    </button>
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            handleRowClick(drink.id);
+                          }
+                        }}
+                        className={`w-full text-left px-1.5 py-1.5 rounded text-[12px] font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#92400E] focus-visible:ring-offset-1${
+                          shouldReduceMotion ? "" : " transition-colors"
+                        }`}
+                        style={{
+                          color: isHovered ? "#8C4310" : "#6E3A12",
+                        }}
+                      >
+                        {shortName}
+                      </button>
+                      <span id={descId} className="sr-only">
+                        {rowDescription}
+                      </span>
+                    </>
                   ) : (
                     <span
                       className="block px-1.5 py-1.5 text-[12px] font-medium"

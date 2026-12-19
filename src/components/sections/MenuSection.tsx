@@ -129,6 +129,7 @@ export const MenuSection = () => {
   // Sync URL hash on initial mount, hashchange, and browser back/forward (popstate)
   useEffect(() => {
     let cancelled = false;
+    let preserveToastOnBack = false;
 
     const initialMatch = parseDrinkHash(window.location.hash);
     if (initialMatch.status === "found") {
@@ -146,6 +147,7 @@ export const MenuSection = () => {
       if (cancelled) return;
 
       if (match.status === "found") {
+        preserveToastOnBack = false;
         setActiveCategory(match.drink.category);
         setSelectedDrink(match.drink);
         setNotFoundSlug(null);
@@ -153,6 +155,7 @@ export const MenuSection = () => {
         setSelectedDrink(null);
         if (pushedHistoryEntryRef.current) {
           pushedHistoryEntryRef.current = false;
+          preserveToastOnBack = true;
           window.history.back();
         } else {
           clearDrinkHash();
@@ -160,6 +163,9 @@ export const MenuSection = () => {
         setNotFoundSlug(match.slug || "unknown");
       } else {
         setSelectedDrink(null);
+        if (!preserveToastOnBack) {
+          setNotFoundSlug(null);
+        }
       }
     };
 
@@ -183,6 +189,9 @@ export const MenuSection = () => {
         !isDrinkLanding &&
         (match.status === "found" || match.status === "not-found");
       syncFromHash(match);
+      if (match.status === "none" && preserveToastOnBack) {
+        preserveToastOnBack = false;
+      }
     };
 
     queueMicrotask(() => syncFromHash());

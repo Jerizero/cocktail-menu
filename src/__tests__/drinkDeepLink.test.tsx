@@ -58,6 +58,7 @@ afterEach(() => {
   document.body.style.top = "";
   document.body.style.width = "";
   window.history.replaceState(null, "", "/");
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -148,10 +149,10 @@ describe("MenuSection portal, hash sync, history, and toast", () => {
 
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(document.body.style.position).toBe("");
     });
 
     expect(window.location.hash).toBe("");
-    expect(document.body.style.position).toBe("");
     expect(mockScrollTo).toHaveBeenCalledWith({
       top: 420,
       left: 0,
@@ -275,9 +276,9 @@ describe("MenuSection portal, hash sync, history, and toast", () => {
     expect(backSpy).toHaveBeenCalledTimes(1);
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(document.body.style.position).toBe("");
     });
     expect(window.location.hash).toBe("");
-    expect(document.body.style.position).toBe("");
 
     // Open and close second drink -> reuses the same forward slot instead of accumulating dead entries
     fireEvent.click(screen.getByText("Chinola Eléctrica"));
@@ -317,9 +318,9 @@ describe("MenuSection portal, hash sync, history, and toast", () => {
     expect(backSpy).toHaveBeenCalledTimes(1);
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(document.body.style.position).toBe("");
     });
     expect(window.location.hash).toBe("");
-    expect(document.body.style.position).toBe("");
 
     backSpy.mockRestore();
   });
@@ -355,8 +356,37 @@ describe("MenuSection portal, hash sync, history, and toast", () => {
     });
     expect(screen.getByRole("status")).toBeInTheDocument();
 
+    // Navigating later to a non-drink section hash dismisses the toast
+    act(() => {
+      window.location.hash = "#menu";
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    });
+
     backSpy.mockRestore();
     replaceStateSpy.mockRestore();
+  });
+
+  it("dismisses the not-found toast when the hash changes to a non-drink section like #menu", async () => {
+    window.history.replaceState(null, "", "/#drink-does-not-exist");
+
+    render(
+      <DrinkNavigationProvider>
+        <MenuSection />
+      </DrinkNavigationProvider>
+    );
+
+    expect(await screen.findByRole("status")).toBeInTheDocument();
+
+    act(() => {
+      window.location.hash = "#menu";
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    });
   });
 
   it("clears the hash with replaceState instead of history.back when returning to a drink landing entry", async () => {
@@ -402,11 +432,11 @@ describe("MenuSection portal, hash sync, history, and toast", () => {
 
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(document.body.style.position).toBe("");
     });
     expect(backSpy).not.toHaveBeenCalled();
     expect(replaceStateSpy).toHaveBeenCalledWith(null, "", "/");
     expect(window.location.hash).toBe("");
-    expect(document.body.style.position).toBe("");
 
     backSpy.mockRestore();
     replaceStateSpy.mockRestore();

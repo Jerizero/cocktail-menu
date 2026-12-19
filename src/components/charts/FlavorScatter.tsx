@@ -14,7 +14,7 @@ interface Props {
 }
 
 // WCAG-compliant scatter dot opacity & label constants
-export const SCATTER_UNSELECTED_OPACITY = 0.7;
+export const SCATTER_UNSELECTED_OPACITY = 0.71;
 export const SCATTER_MOBILE_DEFAULT_OPACITY = 0.95;
 export const SCATTER_UNSELECTED_MOBILE_TEXT = "#0C0A09";
 

@@ -108,7 +108,7 @@ describe("DrinkRadar & DimensionalHeatmap", () => {
     expect(screen.getAllByText(/Guarapo y Lima/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByRole("button", { name: "View Guarapo y Lima" })[0].querySelector("span")).toHaveClass("truncate", "min-w-0");
     expect(screen.queryByText(/Piña Colada/)).not.toBeInTheDocument();
-    fireEvent.click(screen.getAllByRole("button", { name: /^Sueno:/i })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: "Sueño" })[0]);
     expect(mockOpenDrinkModal).toHaveBeenCalledWith(1);
   });
 });

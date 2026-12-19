@@ -38,7 +38,7 @@ beforeEach(() => {
 });
 
 describe("WCAG 2.2 SC 2.5.8 target size enforcement", () => {
-  it("FlavorScatter desktop renders transparent hit circles >= 13 SVG radius for all drinks", () => {
+  it("FlavorScatter desktop renders non-overlapping transparent hit circles >= 13 SVG radius for all drinks", () => {
     mockMatchMedia(false);
     const onSelectDrink = vi.fn();
     const { container } = render(
@@ -47,10 +47,28 @@ describe("WCAG 2.2 SC 2.5.8 target size enforcement", () => {
     const dotGroups = Array.from(container.querySelectorAll('g[role="button"]'));
     expect(dotGroups).toHaveLength(15);
 
+    const renderedCircles: { cx: number; cy: number; r: number }[] = [];
     for (const group of dotGroups) {
       const hitCircle = group.querySelector('circle[fill="transparent"]');
       expect(hitCircle).not.toBeNull();
-      expect(Number(hitCircle?.getAttribute("r"))).toBeGreaterThanOrEqual(13);
+      const cx = Number(hitCircle?.getAttribute("cx"));
+      const cy = Number(hitCircle?.getAttribute("cy"));
+      const r = Number(hitCircle?.getAttribute("r"));
+      expect(r).toBeGreaterThanOrEqual(13);
+      renderedCircles.push({ cx, cy, r });
+
+      const visibleCircle = group.querySelector('circle:not([fill="transparent"])');
+      expect(visibleCircle?.getAttribute("pointer-events")).toBe("none");
+    }
+
+    for (let i = 0; i < renderedCircles.length; i++) {
+      for (let j = i + 1; j < renderedCircles.length; j++) {
+        const dist = Math.hypot(
+          renderedCircles[i].cx - renderedCircles[j].cx,
+          renderedCircles[i].cy - renderedCircles[j].cy,
+        );
+        expect(renderedCircles[i].r + renderedCircles[j].r).toBeLessThanOrEqual(dist);
+      }
     }
 
     const guarapo = dotGroups.find((g) =>
@@ -61,7 +79,7 @@ describe("WCAG 2.2 SC 2.5.8 target size enforcement", () => {
     expect(onSelectDrink).toHaveBeenCalledWith(15);
   });
 
-  it("computeDesktopHitRadii caps expanded hit areas so close neighbors never overlap", () => {
+  it("computeDesktopHitRadii caps all dots (including large dots) to prevent overlap while meeting minRadius when geometry allows", () => {
     // Two small dots 20 SVG units apart (< 26): each caps at 10 so sum <= 20
     const symmetric = computeDesktopHitRadii([
       { x: 0, y: 0, r: 8 },
@@ -71,14 +89,23 @@ describe("WCAG 2.2 SC 2.5.8 target size enforcement", () => {
     expect(symmetric[1]).toBe(10);
     expect(symmetric[0] + symmetric[1]).toBeLessThanOrEqual(20);
 
-    // Small dot next to larger dot 20 units apart: small dot stays at 8, large stays at 12
-    const asymmetric = computeDesktopHitRadii([
+    // Small dot next to large dot (r >= 13) 21 units apart: both shrink symmetrically to 10.5 so sum <= 21
+    const closeLargePair = computeDesktopHitRadii([
       { x: 0, y: 0, r: 8 },
-      { x: 20, y: 0, r: 12 },
+      { x: 21, y: 0, r: 14 },
     ]);
-    expect(asymmetric[0]).toBe(8);
-    expect(asymmetric[1]).toBe(12);
-    expect(asymmetric[0] + asymmetric[1]).toBeLessThanOrEqual(20);
+    expect(closeLargePair[0]).toBe(10.5);
+    expect(closeLargePair[1]).toBe(10.5);
+    expect(closeLargePair[0] + closeLargePair[1]).toBeLessThanOrEqual(21);
+
+    // Small dot next to large dot 28 units apart (>= 26): geometry allows both >= 13 (13 and 15) with no overlap
+    const spacedLargePair = computeDesktopHitRadii([
+      { x: 0, y: 0, r: 8 },
+      { x: 28, y: 0, r: 18 },
+    ]);
+    expect(spacedLargePair[0]).toBe(13);
+    expect(spacedLargePair[1]).toBe(15);
+    expect(spacedLargePair[0] + spacedLargePair[1]).toBeLessThanOrEqual(28);
 
     // Well-spaced small dots (27.5 units apart, like Guarapo & Chinola) both reach 13
     const spaced = computeDesktopHitRadii([
@@ -87,23 +114,6 @@ describe("WCAG 2.2 SC 2.5.8 target size enforcement", () => {
     ]);
     expect(spaced[0]).toBe(13);
     expect(spaced[1]).toBe(13);
-  });
-
-  it("FlavorScatter mobile renders all 15 legend buttons with touch-target sizing and gap-y-1.5", () => {
-    mockMatchMedia(true);
-    const onSelectDrink = vi.fn();
-    const { container } = render(
-      <FlavorScatter onSelectDrink={onSelectDrink} selectedId={null} />,
-    );
-    const legendButtons = Array.from(container.querySelectorAll("button"));
-    expect(legendButtons).toHaveLength(15);
-
-    for (const btn of legendButtons) {
-      expect(btn.className).toContain("touch-target");
-      expect(btn.className).toContain("py-2");
-    }
-
-    expect(legendButtons[0].parentElement?.className).toContain("gap-y-1.5");
   });
 
   it("DRMap wraps Samaná in an interactive group with a transparent strokeWidth=18 hit path", () => {

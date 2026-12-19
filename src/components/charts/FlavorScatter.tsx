@@ -59,24 +59,23 @@ const getPosition = (drink: (typeof drinks)[0]) => {
 // Minimum SVG radius for desktop hit targets so smaller dots reach >= 24px CSS
 const MIN_DESKTOP_HIT_RADIUS = 13;
 
-// Compute spacing-aware hit radii so expanding small dots never overlaps neighbors
+// Compute spacing-aware hit radii so hit circles never overlap neighbors
+// while reaching >= minRadius whenever pairwise spacing allows (dist >= 2 * minRadius)
 export const computeDesktopHitRadii = (
   positions: { x: number; y: number; r: number }[],
   minRadius = MIN_DESKTOP_HIT_RADIUS,
 ): number[] =>
   positions.map((pos, i) => {
-    if (pos.r >= minRadius) return pos.r;
-    let hitR = minRadius;
+    const targetR = Math.max(pos.r, minRadius);
+    let hitR = targetR;
     for (let j = 0; j < positions.length; j++) {
       if (i === j) continue;
       const other = positions[j];
+      const otherTargetR = Math.max(other.r, minRadius);
       const dist = Math.hypot(pos.x - other.x, pos.y - other.y);
-      const neighborReserve = Math.max(
-        other.r,
-        Math.min(minRadius, dist / 2),
-      );
-      const maxAllowed = dist - neighborReserve;
-      hitR = Math.min(hitR, Math.max(pos.r, maxAllowed));
+      const neighborReserve = Math.min(otherTargetR, dist / 2);
+      const maxAllowed = Math.max(0, dist - neighborReserve);
+      hitR = Math.min(hitR, maxAllowed);
     }
     return hitR;
   });
@@ -296,6 +295,7 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
                   fill="none"
                   stroke={color}
                   strokeWidth={2}
+                  pointerEvents="none"
                   initial={{ opacity: 0.8, scale: 1 }}
                   animate={{ opacity: [0.8, 0.3, 0.8], scale: [1, 1.15, 1] }}
                   transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
@@ -310,6 +310,7 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
                   stroke={color}
                   strokeWidth={2}
                   opacity={0.8}
+                  pointerEvents="none"
                 />
               )}
               <motion.circle
@@ -320,6 +321,7 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
                 fillOpacity={baseOpacity}
                 stroke={isSelected ? "#6E3A12" : isHovered ? "#6E3A12" : color}
                 strokeWidth={isSelected || isHovered ? 2 : 1}
+                pointerEvents="none"
                 initial={
                   shouldReduceMotion
                     ? {}

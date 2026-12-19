@@ -55,16 +55,17 @@ describe("MenuSection cross-section drink navigation", () => {
 
     expect(document.getElementById(getCategoryTabId("all"))).toHaveAttribute("aria-selected", "true");
     fireEvent.click(screen.getByRole("button", { name: "First" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    // First rAF commits category switch and schedules second rAF; rapid re-selection cancels pending frames for first drink
+    act(() => flushNextFrame());
     expect(document.getElementById(getCategoryTabId("fuertes"))).toHaveAttribute("aria-selected", "true");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-
-    // First rAF schedules second rAF; rapid re-selection cancels pending frames for first drink
-    act(() => flushNextFrame());
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Second" }));
-    expect(document.getElementById(getCategoryTabId("refrescantes"))).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     act(() => flushNextFrame());
+    expect(document.getElementById(getCategoryTabId("refrescantes"))).toHaveAttribute("aria-selected", "true");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     act(() => flushNextFrame());
     expect(screen.getByRole("dialog")).toHaveTextContent(second.name);

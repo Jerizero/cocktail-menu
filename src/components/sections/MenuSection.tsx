@@ -42,12 +42,10 @@ export const MenuSection = () => {
       clearPendingDrink();
       return;
     }
-
-    setActiveCategory(drink.category);
-
     let outerFrameId = 0;
     let innerFrameId = 0;
     outerFrameId = window.requestAnimationFrame(() => {
+      setActiveCategory(drink.category);
       innerFrameId = window.requestAnimationFrame(() => {
         openDrink(drink);
         clearPendingDrink();
@@ -83,15 +81,24 @@ export const MenuSection = () => {
 
   // URL hash → open modal on load
   useEffect(() => {
-    const hash = window.location.hash;
-    if (hash.startsWith("#drink-")) {
-      const slug = hash.replace("#drink-", "");
-      const drink = drinks.find((d) => d.slug === slug || slugify(d.name) === slug);
-      if (drink) {
-        setActiveCategory(drink.category);
-        setSelectedDrink(drink);
+    const syncFromHash = () => {
+      const hash = window.location.hash;
+      if (hash.startsWith("#drink-")) {
+        const slug = hash.replace("#drink-", "");
+        const drink = drinks.find((d) => d.slug === slug || slugify(d.name) === slug);
+        if (drink) {
+          setActiveCategory(drink.category);
+          setSelectedDrink(drink);
+        }
       }
-    }
+    };
+
+    const rafId = requestAnimationFrame(syncFromHash);
+    window.addEventListener("hashchange", syncFromHash);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("hashchange", syncFromHash);
+    };
   }, []);
 
   return (

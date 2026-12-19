@@ -161,7 +161,7 @@ describe("SiteHeader NAV_ITEMS and scroll-spy lifecycle", () => {
     render(<SiteHeader />);
 
     const header = screen.getByRole("banner");
-    const desktopButtons = Array.from(header.querySelectorAll("button"))
+    const desktopButtons = Array.from(header.querySelectorAll("button:not([aria-label])"))
       .map((btn) => btn.textContent?.trim())
       .filter(Boolean);
 

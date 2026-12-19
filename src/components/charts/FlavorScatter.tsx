@@ -13,6 +13,11 @@ interface Props {
   selectedId?: number | null;
 }
 
+// WCAG-compliant scatter dot opacity & label constants
+export const SCATTER_UNSELECTED_OPACITY = 0.7;
+export const SCATTER_MOBILE_DEFAULT_OPACITY = 0.95;
+export const SCATTER_UNSELECTED_MOBILE_TEXT = "#0C0A09";
+
 // Layout constants
 const MARGIN = { top: 50, right: 40, bottom: 50, left: 50 };
 const FULL_W = 640;
@@ -209,7 +214,7 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
           const isSelected = selectedId === drink.id;
           const hasSelection = selectedId != null;
           const isUnselected = hasSelection && !isSelected && !isHovered;
-          const baseOpacity = isUnselected ? 0.12 : isHovered || isSelected ? 0.9 : 0.75;
+          const baseOpacity = isUnselected ? SCATTER_UNSELECTED_OPACITY : isHovered || isSelected ? 1 : 0.75;
 
           return (
             <g
@@ -387,7 +392,7 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
             const isSelected = selectedId === drink.id;
             const hasSelection = selectedId != null;
             const isUnselected = hasSelection && !isSelected;
-            const dotOpacity = isUnselected ? 0.12 : isSelected ? 0.9 : 0.75;
+            const dotOpacity = isUnselected ? SCATTER_UNSELECTED_OPACITY : isSelected ? 1 : SCATTER_MOBILE_DEFAULT_OPACITY;
 
             return (
               <g
@@ -436,7 +441,7 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
                   textAnchor="middle"
                   dominantBaseline="central"
                   className="text-[9px] font-bold pointer-events-none"
-                  fill={isUnselected ? color : "#FFFBEB"}
+                  fill={isUnselected ? SCATTER_UNSELECTED_MOBILE_TEXT : "#FFFBEB"}
                 >
                   {drink.id}
                 </text>

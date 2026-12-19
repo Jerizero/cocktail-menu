@@ -3,7 +3,14 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { drinks } from "@/data/drinks";
 import { DIMENSIONS, SHORT_NAMES, DIMENSION_STATS, getShortName, getDimensionStats, getHighestComplexityDrink, getLightestRefreshingDrink } from "@/lib/chart-data";
 import { DrinkRadar } from "@/components/charts/DrinkRadar";
-import { FlavorScatter, computeLabelPlacements, getPosition, estimateLabelRect } from "@/components/charts/FlavorScatter";
+import {
+  FlavorScatter,
+  SCATTER_UNSELECTED_MOBILE_TEXT,
+  SCATTER_UNSELECTED_OPACITY,
+  computeLabelPlacements,
+  getPosition,
+  estimateLabelRect,
+} from "@/components/charts/FlavorScatter";
 import { DimensionalHeatmap } from "@/components/charts/DimensionalHeatmap";
 import { DimensionalSection } from "@/components/sections/DimensionalSection";
 
@@ -83,6 +90,11 @@ describe("FlavorScatter", () => {
     for (const line of desktopLines) expect(line).toHaveAttribute("stroke", "var(--chart-grid)");
     const desktopDotTexts = Array.from(desktopContainer.querySelectorAll('svg g[role="button"] text'));
     expect(desktopDotTexts).toHaveLength(0);
+    const desktopUnselectedDots = Array.from(desktopContainer.querySelectorAll('svg g[role="button"][aria-pressed="false"] circle'));
+    expect(desktopUnselectedDots.length).toBeGreaterThan(0);
+    for (const circle of desktopUnselectedDots) {
+      expect(circle).toHaveAttribute("fill-opacity", String(SCATTER_UNSELECTED_OPACITY));
+    }
     const desktopTexts = Array.from(desktopContainer.querySelectorAll("svg text"));
     expect(desktopTexts.length).toBeGreaterThan(0);
     expect(desktopTexts.every((t) => t.getAttribute("fill") !== "#FFFBEB")).toBe(true);
@@ -93,11 +105,18 @@ describe("FlavorScatter", () => {
     const mobileLines = Array.from(mobileContainer.querySelectorAll("svg > g > line"));
     expect(mobileLines.length).toBeGreaterThanOrEqual(2);
     for (const line of mobileLines) expect(line).toHaveAttribute("stroke", "var(--chart-grid)");
+    const mobileUnselectedDots = Array.from(mobileContainer.querySelectorAll('svg g circle[fill-opacity]')).filter(
+      (c) => c.getAttribute("fill-opacity") !== "1"
+    );
+    expect(mobileUnselectedDots.length).toBe(drinks.length - 1);
+    for (const circle of mobileUnselectedDots) {
+      expect(circle).toHaveAttribute("fill-opacity", String(SCATTER_UNSELECTED_OPACITY));
+    }
     const idTexts = Array.from(mobileContainer.querySelectorAll("svg g > text"));
     const selectedLabel = idTexts.find((t) => t.textContent === "1");
     const unselectedLabel = idTexts.find((t) => t.textContent === "2");
     expect(selectedLabel).toHaveAttribute("fill", "#FFFBEB");
-    expect(unselectedLabel?.getAttribute("fill")).not.toBe("#FFFBEB");
+    expect(unselectedLabel).toHaveAttribute("fill", SCATTER_UNSELECTED_MOBILE_TEXT);
   });
 });
 

@@ -8,6 +8,11 @@ import {
   getHeatmapColor,
   getHeatmapTextColor,
 } from "@/lib/colors";
+import {
+  SCATTER_MOBILE_DEFAULT_OPACITY,
+  SCATTER_UNSELECTED_MOBILE_TEXT,
+  SCATTER_UNSELECTED_OPACITY,
+} from "@/components/charts/FlavorScatter";
 
 const GLOBALS_CSS_PATH = resolve(__dirname, "../../app/globals.css");
 
@@ -113,6 +118,35 @@ describe("WCAG 2.2 color contrast compliance", () => {
           ratio,
           `CATEGORY_COLORS.${category} @ 0.75 (${composited}) on ${CREAM} = ${ratio.toFixed(2)}:1`
         ).toBeGreaterThanOrEqual(3.0);
+      }
+    });
+
+    it("meets >= 3:1 non-text contrast at SCATTER_UNSELECTED_OPACITY over --cream", () => {
+      for (const [category, color] of Object.entries(CATEGORY_COLORS)) {
+        const composited = compositeOver(color, CREAM, SCATTER_UNSELECTED_OPACITY);
+        const ratio = contrastRatio(composited, CREAM);
+        expect(
+          ratio,
+          `CATEGORY_COLORS.${category} @ ${SCATTER_UNSELECTED_OPACITY} (${composited}) on ${CREAM} = ${ratio.toFixed(2)}:1`
+        ).toBeGreaterThanOrEqual(3.0);
+      }
+    });
+
+    it("meets >= 4.5:1 text contrast for mobile scatter in-dot labels in unselected and default states", () => {
+      for (const [category, color] of Object.entries(CATEGORY_COLORS)) {
+        const unselectedDot = compositeOver(color, CREAM, SCATTER_UNSELECTED_OPACITY);
+        const unselectedRatio = contrastRatio(SCATTER_UNSELECTED_MOBILE_TEXT, unselectedDot);
+        expect(
+          unselectedRatio,
+          `Mobile unselected text ${SCATTER_UNSELECTED_MOBILE_TEXT} on ${category} @ ${SCATTER_UNSELECTED_OPACITY} (${unselectedDot}) = ${unselectedRatio.toFixed(2)}:1`
+        ).toBeGreaterThanOrEqual(4.5);
+
+        const defaultDot = compositeOver(color, CREAM, SCATTER_MOBILE_DEFAULT_OPACITY);
+        const defaultRatio = contrastRatio("#FFFBEB", defaultDot);
+        expect(
+          defaultRatio,
+          `Mobile default text #FFFBEB on ${category} @ ${SCATTER_MOBILE_DEFAULT_OPACITY} (${defaultDot}) = ${defaultRatio.toFixed(2)}:1`
+        ).toBeGreaterThanOrEqual(4.5);
       }
     });
   });

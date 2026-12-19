@@ -145,8 +145,10 @@ describe("SpiritBars", () => {
     expect(usesLabel).toBeInTheDocument();
     expect(Number(usesLabel.getAttribute("y"))).toBeGreaterThan(Number(drinksLabel.getAttribute("y")));
     expect(screen.queryByText(/16 Drinks/)).not.toBeInTheDocument();
-    const centerTexts = Array.from(screen.getByTestId("spirit-donut-center").querySelectorAll("text")).map((el) => el.textContent ?? "");
-    expect(centerTexts.length).toBeGreaterThan(0);
-    expect(centerTexts.every((text) => !text.includes("·"))).toBe(true);
+    const centerGroup = screen.getByTestId("spirit-donut-center");
+    const centerTexts = Array.from(centerGroup.querySelectorAll("text")).map((el) => el.textContent?.trim() ?? "");
+    expect(centerTexts).toEqual(["10", "Spirits", "13 Drinks", "16 spirit uses"]);
+    expect(drinksLabel.textContent).not.toContain("·");
+    expect(usesLabel.textContent).not.toContain("·");
   });
 });

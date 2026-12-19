@@ -16,21 +16,35 @@ import {
 
 const GLOBALS_CSS_PATH = resolve(__dirname, "../../app/globals.css");
 
-function parseRootHexTokens(css: string): Record<string, string> {
-  const rootMatch = css.match(/:root\s*\{([\s\S]*?)\}/);
-  if (!rootMatch) {
-    throw new Error("Could not find :root block in src/app/globals.css");
+function parseHexTokensFromBlock(
+  css: string,
+  pattern: RegExp,
+  blockLabel: string
+): Record<string, string> {
+  const blockMatch = css.match(pattern);
+  if (!blockMatch) {
+    throw new Error(`Could not find ${blockLabel} block in src/app/globals.css`);
   }
 
   const tokens: Record<string, string> = {};
   const tokenRegex = /(--[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{6})\s*;/g;
-  for (const match of rootMatch[1].matchAll(tokenRegex)) {
+  for (const match of blockMatch[1].matchAll(tokenRegex)) {
     tokens[match[1]] = match[2];
   }
   return tokens;
 }
 
-const cssTokens = parseRootHexTokens(readFileSync(GLOBALS_CSS_PATH, "utf-8"));
+const globalsCss = readFileSync(GLOBALS_CSS_PATH, "utf-8");
+const cssTokens = parseHexTokensFromBlock(
+  globalsCss,
+  /:root\s*\{([\s\S]*?)\}/,
+  ":root"
+);
+const darkCssTokens = parseHexTokensFromBlock(
+  globalsCss,
+  /@utility\s+dark-theme-tokens\s*\{([\s\S]*?)\}/,
+  "@utility dark-theme-tokens"
+);
 const CREAM = cssTokens["--cream"];
 const CREAM_DARK = cssTokens["--cream-dark"];
 
@@ -213,6 +227,23 @@ describe("WCAG 2.2 color contrast compliance", () => {
       const badgeOnCreamDark = compositeOver(amber, CREAM_DARK, 0.1);
       expect(contrastRatio(amberText, badgeOnCream)).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(amberText, badgeOnCreamDark)).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it("meets >= 4.5:1 text contrast for dark-theme --amber-text on bg-amber/10 over dark --cream and --cream-dark", () => {
+      const darkCream = darkCssTokens["--cream"];
+      const darkCreamDark = darkCssTokens["--cream-dark"];
+      const darkAmber = darkCssTokens["--amber"];
+      const darkAmberText = darkCssTokens["--amber-text"];
+
+      expect(darkCream).toMatch(/^#[0-9a-fA-F]{6}$/);
+      expect(darkCreamDark).toMatch(/^#[0-9a-fA-F]{6}$/);
+      expect(darkAmber).toMatch(/^#[0-9a-fA-F]{6}$/);
+      expect(darkAmberText).toMatch(/^#[0-9a-fA-F]{6}$/);
+
+      const badgeOnDarkCream = compositeOver(darkAmber, darkCream, 0.1);
+      const badgeOnDarkCreamDark = compositeOver(darkAmber, darkCreamDark, 0.1);
+      expect(contrastRatio(darkAmberText, badgeOnDarkCream)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(darkAmberText, badgeOnDarkCreamDark)).toBeGreaterThanOrEqual(4.5);
     });
   });
 });

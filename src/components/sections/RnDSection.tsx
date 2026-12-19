@@ -35,7 +35,7 @@ export const RnDSection = () => {
   }, []);
 
   return (
-    <SectionWrapper id="rnd" drift="left">
+    <SectionWrapper id="rnd">
       <SectionHeading
         title="R&D Lab"
         subtitle="Where each drink stands in development"

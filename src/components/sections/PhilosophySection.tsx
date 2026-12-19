@@ -15,8 +15,8 @@ export const PhilosophySection = () => {
     <SectionWrapper id="philosophy" variant="narrow" padding="compact" entrance="none">
       <motion.div
         ref={ref}
-        initial={shouldReduceMotion ? {} : { opacity: 0, y: 16 }}
-        animate={isInView ? { opacity: 1, y: 0 } : {}}
+        initial={false}
+        animate={isInView || shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         className="max-w-3xl mx-auto text-center"
       >

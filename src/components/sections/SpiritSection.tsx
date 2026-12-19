@@ -44,7 +44,7 @@ export const SpiritSection = () => {
     : [];
 
   return (
-    <SectionWrapper id="spirits" variant="contained" padding="standard" drift="left" bg="bg-[#F5F0E8]/60">
+    <SectionWrapper id="spirits" variant="contained" padding="standard" bg="bg-[#F5F0E8]/60">
       <SectionHeading
         title="Spirit Distribution"
         subtitle="The base spirits that anchor each drink"

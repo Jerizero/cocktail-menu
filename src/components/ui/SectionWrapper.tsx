@@ -8,7 +8,6 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 type Variant = "contained" | "wide" | "full-bleed" | "narrow";
 type Padding = "compact" | "standard" | "feature";
 type Entrance = "fade-up" | "fade-left" | "scale-up" | "none";
-type Drift = "none" | "left" | "right";
 
 interface SectionWrapperProps {
   id: string;
@@ -17,7 +16,6 @@ interface SectionWrapperProps {
   variant?: Variant;
   padding?: Padding;
   entrance?: Entrance;
-  drift?: Drift;
   bg?: string;
 }
 
@@ -28,30 +26,10 @@ const VARIANT_CLASSES: Record<Variant, string> = {
   narrow: "max-w-4xl mx-auto px-4 sm:px-6 lg:px-8",
 };
 
-const DRIFT_CLASSES: Record<Drift, string> = {
-  none: "",
-  left: "lg:pr-[15%] lg:pl-[2%]",
-  right: "lg:pl-[15%] lg:pr-[2%]",
-};
-
 const PADDING_CLASSES: Record<Padding, string> = {
   compact: "py-section-compact",
   standard: "py-section-standard",
   feature: "py-section-feature",
-};
-
-const ENTRANCE_INITIAL: Record<Entrance, Record<string, number>> = {
-  "fade-up": { opacity: 0, y: 24 },
-  "fade-left": { opacity: 0, x: -24 },
-  "scale-up": { opacity: 0, scale: 0.97 },
-  none: {},
-};
-
-const ENTRANCE_ANIMATE: Record<Entrance, Record<string, number>> = {
-  "fade-up": { opacity: 1, y: 0 },
-  "fade-left": { opacity: 1, x: 0 },
-  "scale-up": { opacity: 1, scale: 1 },
-  none: { opacity: 1 },
 };
 
 export const SectionWrapper = ({
@@ -61,7 +39,6 @@ export const SectionWrapper = ({
   variant = "contained",
   padding = "standard",
   entrance = "fade-up",
-  drift = "none",
   bg,
 }: SectionWrapperProps) => {
   const shouldReduceMotion = useReducedMotion();
@@ -70,15 +47,14 @@ export const SectionWrapper = ({
   const inner = (
     <motion.section
       id={id}
-      initial={noAnimate ? {} : ENTRANCE_INITIAL[entrance]}
-      whileInView={noAnimate ? {} : ENTRANCE_ANIMATE[entrance]}
-      viewport={{ once: true, margin: "-100px" }}
-      transition={noAnimate ? {} : { duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      initial={false}
+      animate={{ opacity: 1 }}
+      transition={noAnimate ? { duration: 0 } : { duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
         "relative",
         VARIANT_CLASSES[variant],
         PADDING_CLASSES[padding],
-        DRIFT_CLASSES[drift],
+        "scroll-mt-14 lg:scroll-mt-16",
         className
       )}
     >

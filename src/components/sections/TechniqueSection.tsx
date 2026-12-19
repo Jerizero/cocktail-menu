@@ -261,7 +261,7 @@ export const TechniqueSection = () => {
   }, []);
 
   return (
-    <SectionWrapper id="techniques" variant="contained" padding="standard" drift="right">
+    <SectionWrapper id="techniques" variant="contained" padding="standard">
       <SectionHeading
         title="Technique Library"
         subtitle="The methods behind the menu"

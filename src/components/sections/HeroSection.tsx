@@ -3,14 +3,12 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { motion, useMotionValue, useScroll, useTransform } from "framer-motion";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { useIsMobile } from "@/hooks/useIsMobile";
 
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 export const HeroSection = () => {
   const shouldReduceMotion = useReducedMotion();
-  const isMobile = useIsMobile();
   const sectionRef = useRef<HTMLDivElement>(null);
   const metricsRef = useRef({ start: 0, height: 0 });
 

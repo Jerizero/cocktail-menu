@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useId, useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import { drinks } from "@/data/drinks";
 import { DIMENSIONS, getAriaShortName, getShortName } from "@/lib/chart-data";
@@ -26,6 +26,7 @@ const SVG_W = ROW_LABEL_W + DIMENSIONS.length * CELL_W + PADDING * 2;
 const SVG_H = COL_HEADER_H + drinks.length * CELL_H + PADDING * 2;
 
 const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: Props) => {
+  const idPrefix = useId();
   const shouldReduceMotion = useReducedMotion();
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
   const [hoveredCol, setHoveredCol] = useState<number | null>(null);
@@ -133,6 +134,11 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
       {drinks.map((drink, rowIdx) => {
         const y = COL_HEADER_H + rowIdx * CELL_H + PADDING;
         const isHovered = hoveredRow === rowIdx;
+        const labelId = `${idPrefix}-row-${drink.id}-label`;
+        const descId = `${idPrefix}-row-${drink.id}-desc`;
+        const rowDescription = DIMENSIONS.map(
+          (d) => `${d.label} ${drink.dimensions[d.key]}`
+        ).join(", ");
 
         return (
           <g
@@ -144,7 +150,8 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
             className={isInteractive ? "focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2" : undefined}
             role={isInteractive ? "button" : undefined}
             tabIndex={isInteractive ? 0 : undefined}
-            aria-label={isInteractive ? `${getAriaShortName(drink)}: ${DIMENSIONS.map((d) => `${d.label} ${drink.dimensions[d.key]}`).join(", ")}` : undefined}
+            aria-labelledby={isInteractive ? labelId : undefined}
+            aria-describedby={isInteractive ? descId : undefined}
             onKeyDown={isInteractive ? (e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
@@ -152,6 +159,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
               }
             } : undefined}
           >
+            <desc id={descId}>{rowDescription}</desc>
             {/* Row highlight background */}
             {isHovered && (
               <motion.rect
@@ -169,6 +177,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
 
             {/* Row label */}
             <text
+              id={labelId}
               x={PADDING + 4}
               y={y + CELL_H / 2}
               dominantBaseline="middle"
@@ -211,6 +220,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
                     className="text-[11px] font-semibold tabular-nums"
                     fill={textColor}
                     opacity={isDimmed ? 0.4 : 1}
+                    aria-hidden="true"
                   >
                     {value}
                   </text>

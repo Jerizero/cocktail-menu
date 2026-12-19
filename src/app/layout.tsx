@@ -22,6 +22,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "El Campo — Dominican-Inspired Cocktail Menu",
   description: `${drinks.length} cocktails rooted in Dominican food culture, family heritage from Samaná & Tenares. Technique-forward, story-driven.`,
+  referrer: "strict-origin-when-cross-origin",
 };
 
 export default function RootLayout({

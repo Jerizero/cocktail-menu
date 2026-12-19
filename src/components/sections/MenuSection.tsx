@@ -147,7 +147,12 @@ export const MenuSection = () => {
       if (cancelled) return;
 
       if (match.status === "found") {
-        preserveToastOnBack = false;
+        if (preserveToastOnBack) {
+          pushedHistoryEntryRef.current = false;
+          setSelectedDrink(null);
+          clearDrinkHash();
+          return;
+        }
         setActiveCategory(match.drink.category);
         setSelectedDrink(match.drink);
         setNotFoundSlug(null);
@@ -189,7 +194,7 @@ export const MenuSection = () => {
         !isDrinkLanding &&
         (match.status === "found" || match.status === "not-found");
       syncFromHash(match);
-      if (match.status === "none" && preserveToastOnBack) {
+      if (preserveToastOnBack && match.status !== "not-found") {
         preserveToastOnBack = false;
       }
     };

@@ -389,6 +389,43 @@ describe("MenuSection portal, hash sync, history, and toast", () => {
     });
   });
 
+  it("closes the modal, clears the hash, and shows the toast on in-page invalid #drink- over a valid drink", async () => {
+    window.history.replaceState(null, "", "/#drink-negroni-dorado");
+
+    render(
+      <DrinkNavigationProvider>
+        <MenuSection />
+      </DrinkNavigationProvider>
+    );
+
+    await screen.findByRole("dialog", { name: "Negroni Dorado" });
+
+    // Paste / navigate in-page to an invalid drink hash over the open drink
+    act(() => {
+      window.location.hash = "#drink-does-not-exist";
+    });
+
+    const toast = await screen.findByRole("status");
+    expect(toast).toHaveTextContent(/cocktail not found/i);
+
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(document.body.style.position).toBe("");
+      expect(window.location.hash).toBe("");
+    });
+    expect(screen.getByRole("status")).toBeInTheDocument();
+
+    // Navigating to a valid drink afterward must open it and clear the toast
+    act(() => {
+      window.location.hash = "#drink-el-sazon";
+    });
+
+    await screen.findByRole("dialog", { name: "El Sazón" });
+    await waitFor(() => {
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    });
+  });
+
   it("clears the hash with replaceState instead of history.back when returning to a drink landing entry", async () => {
     window.history.replaceState(
       { nextKey: "preserve" },

@@ -22,13 +22,17 @@ export default function Home() {
         <HeroSection />
         <NarrativeSection />
         <PhilosophySection />
-        <hr className="border-t border-border" aria-hidden="true" />
+        <div className="px-6 sm:px-8 py-4 md:py-6">
+          <hr className="border-t border-border/50 max-w-5xl mx-auto" aria-hidden="true" />
+        </div>
 
         <div className="relative overflow-x-clip">
           {/* Act II: The Menu */}
           <MenuSection />
 
-          <hr className="border-t border-border" aria-hidden="true" />
+          <div className="px-6 sm:px-8 py-4 md:py-6">
+            <hr className="border-t border-border/50 max-w-5xl mx-auto" aria-hidden="true" />
+          </div>
 
           {/* Act III: The Story — why these drinks exist */}
           <RegionalSection />
@@ -38,7 +42,9 @@ export default function Home() {
             The land shapes the ingredient. Now see what those ingredients taste like.
           </p>
 
-          <hr className="border-t border-border" aria-hidden="true" />
+          <div className="px-6 sm:px-8 py-4 md:py-6">
+            <hr className="border-t border-border/50 max-w-5xl mx-auto" aria-hidden="true" />
+          </div>
 
           {/* Act IV: The Craft — analysis and depth */}
           <DimensionalSection />
@@ -67,7 +73,9 @@ export default function Home() {
           <RnDSection />
         </div>
 
-        <hr className="border-t border-border" aria-hidden="true" />
+        <div className="px-6 sm:px-8 py-4 md:py-6">
+          <hr className="border-t border-border/50 max-w-5xl mx-auto" aria-hidden="true" />
+        </div>
 
         {/* Act VI: The Credits */}
         <InspirationSection />

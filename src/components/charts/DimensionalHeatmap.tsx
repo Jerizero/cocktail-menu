@@ -16,9 +16,6 @@ interface Props {
 const getDrinkDimensionsDescription = (drink: (typeof drinks)[0]): string =>
   DIMENSIONS.map((d) => `${d.label} ${drink.dimensions[d.key]}`).join(", ");
 
-const getDrinkAriaLabel = (drink: (typeof drinks)[0]): string =>
-  `${getAriaShortName(drink)}: ${getDrinkDimensionsDescription(drink)}`;
-
 // --- Semantic Table Heatmap (Desktop) ---
 
 const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: Props) => {
@@ -43,7 +40,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
   const captionText = `Heatmap of dimensional scores for ${drinks.length} cocktails across ${DIMENSIONS.length} flavor dimensions: ${DIMENSIONS.map((d) => d.label).join(", ")}. Scores range from 0 to 10.`;
 
   return (
-    <div className="w-full max-w-[700px]" role="group" aria-label={captionText}>
+    <div className="w-full max-w-[700px]" role="group">
       <table className="w-full border-separate border-spacing-[2px] table-fixed">
         <caption className="sr-only">{captionText}</caption>
         <thead>
@@ -331,7 +328,7 @@ const MobileHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: Pr
                 <button
                   type="button"
                   onClick={() => onSelectDrink?.(drink.id)}
-                  aria-label={getDrinkAriaLabel(drink)}
+                  aria-label={`${getAriaShortName(drink)}: ${getDrinkDimensionsDescription(drink)}`}
                   className={`w-full text-left p-3 rounded-lg bg-amber-50/50 border border-amber-100 hover:bg-amber-100/60 active:bg-amber-100${
                     shouldReduceMotion ? "" : " transition-colors"
                   } cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#92400E] focus-visible:ring-offset-2`}

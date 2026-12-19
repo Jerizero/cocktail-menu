@@ -33,7 +33,12 @@ describe("DimensionalHeatmap accessibility", () => {
     );
 
     expect(container.querySelector('[role="img"]')).toBeNull();
-    const table = screen.getByRole("table");
+    const group = container.querySelector('[role="group"]');
+    expect(group).not.toBeNull();
+    expect(group).not.toHaveAttribute("aria-label");
+    const table = screen.getByRole("table", {
+      name: /Heatmap of dimensional scores for 15 cocktails/i,
+    });
     expect(table.querySelector("caption")).not.toBeNull();
 
     const colHeaders = table.querySelectorAll('th[scope="col"]');

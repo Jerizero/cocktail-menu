@@ -4,6 +4,7 @@ import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Subheading } from "@/components/ui/Subheading";
 import { SurfaceCard } from "@/components/ui/SurfaceCard";
 import { DrinkModal } from "@/components/ui/DrinkModal";
+import { PhilosophySection } from "@/components/sections/PhilosophySection";
 import { drinks } from "@/data/drinks";
 
 beforeEach(() => {
@@ -32,7 +33,6 @@ describe("UI primitives", () => {
     expect(screen.getByRole("heading", { level: 3, name: "Card Title" })).toHaveClass("font-serif", "text-card-title", "text-amber-900");
     expect(screen.getByRole("heading", { level: 3, name: "Card Title" })).not.toHaveClass("text-text-primary");
   });
-
   it("SurfaceCard renders tokenized radii and padding variants", () => {
     const { rerender, container } = render(<SurfaceCard padding="compact">A</SurfaceCard>);
     expect(container.firstChild).toHaveClass("rounded-card", "px-4", "py-3");
@@ -57,5 +57,8 @@ describe("UI primitives", () => {
     const batchCard = screen.getByText("Batch Specs").parentElement;
     expect(batchCard).toHaveClass("bg-cream-dark/60", "border-border/30", "p-4");
     expect(batchCard).not.toHaveClass("bg-cream-dark", "border-border");
+  });
+  it("PhilosophySection preserves fixed-header scroll-margin via SectionWrapper", () => {
+    expect(render(<PhilosophySection />).container.querySelector("section#philosophy")).toHaveClass("scroll-mt-14", "lg:scroll-mt-16");
   });
 });

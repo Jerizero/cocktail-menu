@@ -54,6 +54,7 @@ export const SectionWrapper = ({
         "relative",
         VARIANT_CLASSES[variant],
         PADDING_CLASSES[padding],
+        // Preserve fixed-header anchor offset on every wrapped section (e.g. #philosophy)
         "scroll-mt-14 lg:scroll-mt-16",
         className
       )}

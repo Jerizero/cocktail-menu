@@ -95,86 +95,7 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --background: #111113;
-    --surface: #1A1A1E;
-    --surface-elevated: #242429;
-    --cream: #111113;
-    --cream-dark: #242429;
-    --foreground: #F4F4F5;
-    --text-primary: #F4F4F5;
-    --text-secondary: #B4B4BC;
-    --text-muted: #8E8E98;
-    --border: #2E2E35;
-    --border-strong: #3F3F48;
-    --overlay: rgba(0, 0, 0, 0.78);
-
-    --amber: #F59E42;
-    --accent-hover: #FBBF68;
-    --accent-subtle: #2A1F16;
-    --accent-border: #5C3A1E;
-    --accent-foreground: #FDBA74;
-    --on-accent: #111113;
-    --forest: #4ADE80;
-    --warm-brown: #D99B66;
-    --slate-spirit: #94A3B8;
-    --gold: #EAB308;
-    --coral: #F87171;
-
-    --spirit-rum: #F59E42;
-    --spirit-gin: #4ADE80;
-    --spirit-cognac: #D99B66;
-    --spirit-whiskey: #D99B66;
-    --spirit-vodka: #94A3B8;
-    --spirit-aquavit: #94A3B8;
-    --spirit-scotch: #EAB308;
-    --spirit-rye: #EA7B3C;
-    --spirit-bourbon: #D9A036;
-    --spirit-mezcal: #F59E42;
-    --spirit-clairin: #FBBF24;
-
-    --category-aperitivos: #F59E42;
-    --category-caracter: #4ADE80;
-    --category-fuertes: #D99B66;
-    --category-refrescantes: #38BDF8;
-    --highlight: #F87171;
-
-    --chart-grid: #2E2E35;
-    --chart-axis: #A1A1AA;
-    --chart-label: #D4D4D8;
-    --chart-label-active: #FAFAFA;
-    --chart-label-muted: #8E8E98;
-    --chart-quadrant: #8E8E98;
-    --chart-annotation: #D99B66;
-    --chart-hover: #F59E42;
-    --chart-stroke-active: #FAFAFA;
-
-    --heatmap-0: #26201A;
-    --heatmap-1: #382A1A;
-    --heatmap-2: #4D3519;
-    --heatmap-3: #6B4518;
-    --heatmap-4: #8F5714;
-    --heatmap-5: #D98520;
-    --heatmap-6: #EA962E;
-    --heatmap-7: #F5AB48;
-    --heatmap-text-low: #FDE68A;
-    --heatmap-text-high: #18110A;
-
-    --map-context: #2E2E35;
-    --map-land: #1F1F24;
-    --map-stroke: #52525B;
-    --map-label: #A1A1AA;
-    --glass-outline: #A1A1AA;
-    --glass-straw: #A1A1AA;
-    --glass-straw-inner: #D4D4D8;
-    --glass-smoke: #A1A1AA;
-  }
-}
-
-[data-theme="dark"] {
-  color-scheme: dark;
-
+@utility dark-theme-tokens {
   --background: #111113;
   --surface: #1A1A1E;
   --surface-elevated: #242429;
@@ -244,9 +165,25 @@
   --map-stroke: #52525B;
   --map-label: #A1A1AA;
   --glass-outline: #A1A1AA;
+  --glass-highlight: #E4E4E7;
   --glass-straw: #A1A1AA;
   --glass-straw-inner: #D4D4D8;
   --glass-smoke: #A1A1AA;
+  --foam-light: #F5EDE0;
+  --foam-salt: #E4E4E7;
+  --foam-speck: #B8AFA0;
+  --ice-fill: #E4E4E7;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    @apply dark-theme-tokens;
+  }
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  @apply dark-theme-tokens;
 }
 
 @theme inline {

@@ -75,7 +75,7 @@ export const HeroSection = () => {
       ref={sectionRef}
       id="hero"
       style={shouldReduceMotion ? {} : { marginBottom: heroMargin }}
-      className="relative min-h-[75vh] flex items-center justify-center overflow-hidden px-4"
+      className="relative min-h-[75vh] flex items-center justify-center overflow-hidden px-4 scroll-mt-14 lg:scroll-mt-16"
     >
       <motion.div
         style={contentStyle}

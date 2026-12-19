@@ -85,7 +85,8 @@ describe("DimensionalSection heatmap wiring", () => {
 describe("DimensionalHeatmap accessibility and conditional interactivity", () => {
   it("uses role=group on desktop and omits button semantics when onSelectDrink is not provided", () => {
     const { container } = render(<DimensionalHeatmap />);
-    expect(container.querySelector("svg")).toHaveAttribute("role", "group");
+    expect(container.querySelector('[role="group"]')).toBeInTheDocument();
+    expect(container.querySelector("table")).toBeInTheDocument();
     expect(container.querySelector('[role="img"]')).toBeNull();
     expect(screen.queryAllByRole("button")).toHaveLength(0);
     expect(container.querySelectorAll('[tabindex="0"]')).toHaveLength(0);
@@ -94,7 +95,8 @@ describe("DimensionalHeatmap accessibility and conditional interactivity", () =>
   it("exposes 15 focusable button rows on desktop when onSelectDrink is provided", () => {
     const onSelectDrink = vi.fn();
     const { container } = render(<DimensionalHeatmap onSelectDrink={onSelectDrink} />);
-    expect(container.querySelector("svg")).toHaveAttribute("role", "group");
+    expect(container.querySelector('[role="group"]')).toBeInTheDocument();
+    expect(container.querySelector("table")).toBeInTheDocument();
     const buttons = screen.getAllByRole("button");
     expect(buttons).toHaveLength(drinks.length);
     fireEvent.keyDown(buttons[0], { key: "Enter" });

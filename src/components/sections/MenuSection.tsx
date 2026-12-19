@@ -38,16 +38,24 @@ export const MenuSection = () => {
   useEffect(() => {
     if (pendingDrinkId === null) return;
     const drink = drinks.find((d) => d.id === pendingDrinkId);
-    if (drink) {
+    if (!drink) {
+      clearPendingDrink();
+      return;
+    }
+    let outerFrameId = 0;
+    let innerFrameId = 0;
+    outerFrameId = window.requestAnimationFrame(() => {
       setActiveCategory(drink.category);
-      // Small delay so category switch renders before modal opens
-      setTimeout(() => {
+      innerFrameId = window.requestAnimationFrame(() => {
         openDrink(drink);
         clearPendingDrink();
-      }, 100);
-    } else {
-      clearPendingDrink();
-    }
+      });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(outerFrameId);
+      window.cancelAnimationFrame(innerFrameId);
+    };
   }, [pendingDrinkId, clearPendingDrink, openDrink]);
 
   // Navigate between drinks within the same category
@@ -73,15 +81,24 @@ export const MenuSection = () => {
 
   // URL hash → open modal on load
   useEffect(() => {
-    const hash = window.location.hash;
-    if (hash.startsWith("#drink-")) {
-      const slug = hash.replace("#drink-", "");
-      const drink = drinks.find((d) => d.slug === slug || slugify(d.name) === slug);
-      if (drink) {
-        setActiveCategory(drink.category);
-        setSelectedDrink(drink);
+    const syncFromHash = () => {
+      const hash = window.location.hash;
+      if (hash.startsWith("#drink-")) {
+        const slug = hash.replace("#drink-", "");
+        const drink = drinks.find((d) => d.slug === slug || slugify(d.name) === slug);
+        if (drink) {
+          setActiveCategory(drink.category);
+          setSelectedDrink(drink);
+        }
       }
-    }
+    };
+
+    const rafId = requestAnimationFrame(syncFromHash);
+    window.addEventListener("hashchange", syncFromHash);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("hashchange", syncFromHash);
+    };
   }, []);
 
   return (

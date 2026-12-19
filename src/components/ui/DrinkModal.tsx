@@ -271,13 +271,16 @@ export const DrinkModal = ({
               )}
 
               {/* Service style + glass */}
-              <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-3 gap-y-1.5 mt-4 text-sm text-text-secondary">
+              <div
+                data-testid="drink-modal-service-metadata"
+                className="flex flex-wrap items-center justify-center md:justify-start gap-x-4 gap-y-2 mt-4 text-sm text-text-secondary"
+              >
                 <span className="capitalize whitespace-nowrap">{drink.serviceStyle.replace(/-/g, ' ')}</span>
-                <span className="w-1 h-1 rounded-full bg-text-muted shrink-0" />
+                <span aria-hidden="true" className="h-3.5 w-px bg-border shrink-0" />
                 <span className="capitalize whitespace-nowrap">{drink.visual.glassType.replace(/-/g, ' ')} glass</span>
                 {drink.visual.garnish && (
                   <>
-                    <span className="w-1 h-1 rounded-full bg-text-muted shrink-0" />
+                    <span aria-hidden="true" className="hidden sm:block h-3.5 w-px bg-border shrink-0" />
                     <span className="text-text-muted text-xs">{drink.visual.garnish}</span>
                   </>
                 )}

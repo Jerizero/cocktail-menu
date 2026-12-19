@@ -9,6 +9,7 @@ import type { Drink } from "@/data/types";
 const MOTION_PROPS = new Set(["initial", "animate", "exit", "transition", "variants", "custom", "whileInView", "whileHover", "whileTap", "viewport", "layoutId"]);
 
 let mockIsPresent = true;
+let holdExit = false;
 
 vi.mock("framer-motion", async (importOriginal) => {
   const actual = await importOriginal<typeof import("framer-motion")>();
@@ -27,11 +28,17 @@ vi.mock("framer-motion", async (importOriginal) => {
       return cache.get(prop);
     },
   });
-  return { ...actual, motion, AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>, useInView: () => true, useIsPresent: () => mockIsPresent };
+  const AnimatePresence = ({ children }: { children: React.ReactNode }) => {
+    const [held, setHeld] = React.useState<React.ReactNode>(null);
+    if (children && children !== held) setHeld(children);
+    return <>{children || (holdExit ? held : null)}</>;
+  };
+  return { ...actual, motion, AnimatePresence, useInView: () => true, useIsPresent: () => mockIsPresent };
 });
 
 beforeEach(() => {
   mockIsPresent = true;
+  holdExit = false;
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
   Element.prototype.scrollIntoView = vi.fn();
   class MockIntersectionObserver {
@@ -212,16 +219,21 @@ describe("DrinkModal", () => {
     expect(document.activeElement).toBe(closeBtn);
   });
 
-  it("marks exiting modal inert and re-focuses Close if reopened before unmount", () => {
+  it("marks exiting modal inert, keeps scroll locked and Tab trapped until unmount, and re-focuses Close if reopened", () => {
     const onClose = vi.fn();
-    const { rerender, container } = render(<DrinkModal {...modalProps({ onClose })} />);
+    const { rerender, container, unmount } = render(<DrinkModal {...modalProps({ onClose })} />);
     const closeBtn = screen.getByRole("button", { name: "Close" });
     expect(document.activeElement).toBe(closeBtn);
+    expect(document.body.style.position).toBe("fixed");
 
     mockIsPresent = false;
     rerender(<DrinkModal {...modalProps({ onClose })} />);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(container.firstElementChild).toHaveAttribute("inert");
+    expect(document.body.style.position).toBe("fixed");
+    const exitTab = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+    document.dispatchEvent(exitTab);
+    expect(exitTab.defaultPrevented).toBe(true);
     fireEvent.keyDown(document, { key: "Escape" });
     expect(onClose).not.toHaveBeenCalled();
 
@@ -230,6 +242,9 @@ describe("DrinkModal", () => {
     rerender(<DrinkModal {...modalProps({ onClose })} />);
     expect(screen.getByRole("dialog", { name: aperitivos[1].name })).toBeInTheDocument();
     expect(document.activeElement).toBe(closeBtn);
+
+    unmount();
+    expect(document.body.style.position).toBe("");
   });
 });
 
@@ -293,6 +308,26 @@ describe("MenuSection focus capture and restoration", () => {
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(document.activeElement).toBe(triggerBtn);
+  });
+
+  it("does not pull focus back to the original card if user focuses another control during exit", () => {
+    holdExit = true;
+    const { rerender } = render(<DrinkNavigationProvider><MenuSection /></DrinkNavigationProvider>);
+    const cardButton = screen.getByRole("button", { name: new RegExp(aperitivos[0].name, "i") });
+    cardButton.focus();
+    fireEvent.click(cardButton);
+    expect(screen.getByRole("dialog", { name: aperitivos[0].name })).toBeInTheDocument();
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    const otherTab = screen.getByRole("tab", { name: /aperitivos/i });
+    otherTab.focus();
+    fireEvent.click(otherTab);
+    expect(document.activeElement).toBe(otherTab);
+
+    holdExit = false;
+    rerender(<DrinkNavigationProvider><MenuSection /></DrinkNavigationProvider>);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(otherTab);
   });
 });
 

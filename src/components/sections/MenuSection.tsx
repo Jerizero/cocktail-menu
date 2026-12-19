@@ -49,6 +49,10 @@ export const MenuSection = () => {
     if (isModalOpenRef.current) return;
     const trigger = triggerRef.current;
     triggerRef.current = null;
+    const active = document.activeElement;
+    if (active && active !== document.body && active !== document.documentElement && active.isConnected) {
+      return;
+    }
     if (trigger && trigger.isConnected) {
       trigger.focus();
     }

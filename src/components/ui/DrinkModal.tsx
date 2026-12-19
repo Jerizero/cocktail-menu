@@ -79,7 +79,7 @@ export const DrinkModal = ({ drink, onClose, onRestoreFocus, onPrev, onNext, has
   const shouldReduceMotion = useReducedMotion();
   const [direction, setDirection] = useState(0);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
-  useScrollLock(isPresent);
+  useScrollLock(true);
 
   useEffect(() => {
     drinkIdRef.current = drink.id;
@@ -104,12 +104,12 @@ export const DrinkModal = ({ drink, onClose, onRestoreFocus, onPrev, onNext, has
   // Dynamic Tab focus trap and focus restoration on unmount
   useEffect(() => {
     const handleTab = (e: KeyboardEvent) => {
-      if (e.key !== "Tab" || !isPresentRef.current) return;
+      if (e.key !== "Tab") return;
       const currentModal = modalRef.current;
       if (!currentModal) return;
 
       const active = document.activeElement as HTMLElement | null;
-      if (active && active !== document.body && !currentModal.contains(active)) return;
+      if (active && active !== document.body && active !== document.documentElement && !currentModal.contains(active)) return;
 
       const focusables = getVisibleFocusableElements(currentModal);
       if (focusables.length === 0) {

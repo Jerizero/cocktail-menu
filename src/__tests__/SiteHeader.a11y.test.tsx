@@ -250,6 +250,28 @@ describe("SiteHeader accessibility", () => {
     expect(scrollToCallCountDuringScroll).toBe(1);
   });
 
+  it("keeps the header menu trigger open-only to match its static Open menu label", () => {
+    renderPageWithHeader();
+
+    const trigger = screen.getByRole("button", { name: "Open menu" });
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.click(trigger);
+    expect(screen.getByRole("dialog", { name: "Menu navigation" })).toBeInTheDocument();
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    expect(trigger).toHaveAttribute("aria-label", "Open menu");
+
+    // Clicking the header trigger again does not close the dialog
+    fireEvent.click(trigger);
+    expect(screen.getByRole("dialog", { name: "Menu navigation" })).toBeInTheDocument();
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+
+    // Closing via the in-dialog Close menu button resets aria-expanded
+    fireEvent.click(screen.getByRole("button", { name: "Close menu" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+  });
+
   it("scrolls directly to the target section from desktop navigation", () => {
     renderPageWithHeader();
 

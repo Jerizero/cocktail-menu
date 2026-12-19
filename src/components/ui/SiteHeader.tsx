@@ -124,7 +124,7 @@ export const SiteHeader = () => {
             <button
               ref={triggerRef}
               type="button"
-              onClick={() => setMobileOpen(!mobileOpen)}
+              onClick={() => setMobileOpen(true)}
               className="p-2.5 text-text-secondary rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
               aria-label="Open menu"
               aria-expanded={mobileOpen}
@@ -139,11 +139,7 @@ export const SiteHeader = () => {
                 stroke="currentColor"
                 strokeWidth="2"
               >
-                {mobileOpen ? (
-                  <path d="M6 6l12 12M6 18L18 6" />
-                ) : (
-                  <path d="M4 6h16M4 12h16M4 18h16" />
-                )}
+                <path d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             </button>
           </div>

@@ -21,6 +21,7 @@
 
   /* Semantic accents */
   --amber: #A94E0F;
+  --amber-text: #8C3F0A;
   --accent-hover: #8C3F0B;
   --accent-subtle: #FDF2E9;
   --accent-border: #F3D1B0;
@@ -53,7 +54,7 @@
   --highlight: #C93038;
 
   /* Chart tokens */
-  --chart-grid: #E4E4E7;
+  --chart-grid: #8C857F;
   --chart-axis: #52525B;
   --chart-label: #3F3F46;
   --chart-label-active: #18181B;
@@ -113,6 +114,7 @@
   --overlay: rgba(0, 0, 0, 0.78);
 
   --amber: #F59E42;
+  --amber-text: #FDBA74;
   --accent-hover: #FBBF68;
   --accent-subtle: #2A1F16;
   --accent-border: #5C3A1E;
@@ -196,6 +198,7 @@
   --color-cream: var(--cream);
   --color-cream-dark: var(--cream-dark);
   --color-amber: var(--amber);
+  --color-amber-text: var(--amber-text);
   --color-accent-hover: var(--accent-hover);
   --color-accent-subtle: var(--accent-subtle);
   --color-accent-border: var(--accent-border);
@@ -212,6 +215,7 @@
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
   --color-overlay: var(--overlay);
+  --color-chart-grid: var(--chart-grid);
   --font-serif: var(--font-playfair);
   --font-sans: var(--font-inter);
 }

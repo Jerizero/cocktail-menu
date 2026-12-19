@@ -159,7 +159,7 @@ describe("SiteHeader & useScrollSpy", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
     const dialog = screen.getByRole("dialog", { name: "Menu navigation" });
-    const mobileLabels = Array.from(dialog.querySelectorAll("button")).map(
+    const mobileLabels = Array.from(dialog.querySelectorAll("nav button")).map(
       (btn) => btn.textContent?.trim()
     );
     expect(mobileLabels).toEqual(expectedLabels);

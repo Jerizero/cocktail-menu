@@ -17,7 +17,7 @@ export default function Home() {
   return (
     <ClientProviders>
       <SiteHeader />
-      <main className="relative pt-[calc(3rem+1px+env(safe-area-inset-top,0px))] lg:pt-[calc(3.5rem+1px+env(safe-area-inset-top,0px))] overflow-x-clip">
+      <main id="main-content" tabIndex={-1} className="relative pt-[calc(3rem+1px+env(safe-area-inset-top,0px))] lg:pt-[calc(3.5rem+1px+env(safe-area-inset-top,0px))] overflow-x-clip focus:outline-none">
         {/* Act I: The Hook */}
         <HeroSection />
         <NarrativeSection />

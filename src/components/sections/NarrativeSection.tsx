@@ -9,7 +9,7 @@ export const NarrativeSection = () => {
   const ease = [0.22, 1, 0.36, 1] as const;
 
   return (
-    <SectionWrapper id="narrative" variant="narrow" padding="feature" entrance="none" className="relative">
+    <SectionWrapper id="narrative" variant="narrow" padding="feature" entrance="none">
       <motion.div
         initial={shouldReduceMotion ? {} : { opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}

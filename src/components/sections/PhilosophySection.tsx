@@ -12,13 +12,13 @@ export const PhilosophySection = () => {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <SectionWrapper id="philosophy" variant="narrow" padding="compact" entrance="none" className="max-w-3xl">
+    <SectionWrapper id="philosophy" variant="narrow" padding="compact" entrance="none">
       <motion.div
         ref={ref}
         initial={shouldReduceMotion ? {} : { opacity: 0, y: 16 }}
         animate={isInView ? { opacity: 1, y: 0 } : {}}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="text-center"
+        className="max-w-3xl mx-auto text-center"
       >
         <p className="text-text-secondary text-card-title leading-relaxed italic">
           Dominican{" "}

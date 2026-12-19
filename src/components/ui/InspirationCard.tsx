@@ -23,12 +23,7 @@ export const InspirationCard = ({ inspiration, index }: Props) => {
         delay: index * 0.08,
         ease: [0.22, 1, 0.36, 1],
       }}
-      className={surfaceCardClasses({
-        tone: "default",
-        padding: "default",
-        className:
-          "flex flex-col justify-between flex-shrink-0 w-72 max-w-[calc(100vw-2rem)] sm:max-w-none snap-start hover:border-amber/30 transition-colors duration-200 break-words",
-      })}
+      className={surfaceCardClasses({ tone: "default", padding: "default", className: "flex flex-col justify-between flex-shrink-0 w-72 max-w-[calc(100vw-2rem)] sm:max-w-none snap-start hover:border-amber/30 transition-colors duration-200 break-words" })}
     >
       <div>
         <h3 className="font-serif text-lg text-text-primary mb-1">

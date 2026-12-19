@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { AnimatePresence } from "framer-motion";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -13,25 +13,49 @@ import {
 import { DrinkCard } from "@/components/ui/DrinkCard";
 import { DrinkModal } from "@/components/ui/DrinkModal";
 import { drinks } from "@/data/drinks";
-import type { Category, Drink } from "@/data/types";
+import type { Drink } from "@/data/types";
 import { slugify } from "@/lib/utils";
 import { useDrinkNavigation } from "@/hooks/useDrinkNavigation";
 
 export const MenuSection = () => {
   const [activeCategory, setActiveCategory] = useState<MenuFilter>("all");
   const [selectedDrink, setSelectedDrink] = useState<Drink | null>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const isModalOpenRef = useRef(false);
   const { pendingDrinkId, clearPendingDrink } = useDrinkNavigation();
 
   const filtered = activeCategory === "all" ? drinks : drinks.filter((d) => d.category === activeCategory);
 
-  const openDrink = useCallback((drink: Drink) => {
+  const openDrink = useCallback((drink: Drink, explicitTrigger?: HTMLElement | null) => {
+    if (!isModalOpenRef.current) {
+      if (explicitTrigger !== undefined) {
+        triggerRef.current = explicitTrigger;
+      } else if (document.activeElement instanceof HTMLElement) {
+        triggerRef.current = document.activeElement;
+      }
+    }
+    isModalOpenRef.current = true;
     setSelectedDrink(drink);
     window.history.replaceState(null, "", `#drink-${drink.slug}`);
   }, []);
 
   const closeDrink = useCallback(() => {
+    isModalOpenRef.current = false;
     setSelectedDrink(null);
     window.history.replaceState(null, "", window.location.pathname);
+  }, []);
+
+  const restoreFocus = useCallback((modalNode?: HTMLElement | null) => {
+    if (isModalOpenRef.current) return;
+    const trigger = triggerRef.current;
+    triggerRef.current = null;
+    const active = document.activeElement;
+    if (active && active !== document.body && active !== document.documentElement && active.isConnected && !modalNode?.contains(active)) {
+      return;
+    }
+    if (trigger && trigger.isConnected) {
+      trigger.focus();
+    }
   }, []);
 
   // Handle cross-section navigation: when another section requests a drink modal
@@ -42,12 +66,14 @@ export const MenuSection = () => {
       clearPendingDrink();
       return;
     }
+    const crossSectionTrigger =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     let outerFrameId = 0;
     let innerFrameId = 0;
     outerFrameId = window.requestAnimationFrame(() => {
       setActiveCategory(drink.category);
       innerFrameId = window.requestAnimationFrame(() => {
-        openDrink(drink);
+        openDrink(drink, crossSectionTrigger);
         clearPendingDrink();
       });
     });
@@ -87,6 +113,7 @@ export const MenuSection = () => {
         const slug = hash.replace("#drink-", "");
         const drink = drinks.find((d) => d.slug === slug || slugify(d.name) === slug);
         if (drink) {
+          isModalOpenRef.current = true;
           setActiveCategory(drink.category);
           setSelectedDrink(drink);
         }
@@ -147,6 +174,7 @@ export const MenuSection = () => {
           <DrinkModal
             drink={selectedDrink}
             onClose={closeDrink}
+            onRestoreFocus={restoreFocus}
             onPrev={goToPrev}
             onNext={goToNext}
             hasPrev={hasPrev}

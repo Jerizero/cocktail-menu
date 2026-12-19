@@ -81,7 +81,10 @@ describe("FlavorScatter", () => {
     const desktopLines = Array.from(desktopContainer.querySelectorAll("svg > g > line"));
     expect(desktopLines.length).toBeGreaterThanOrEqual(2);
     for (const line of desktopLines) expect(line).toHaveAttribute("stroke", "var(--chart-grid)");
+    const desktopDotTexts = Array.from(desktopContainer.querySelectorAll('svg g[role="button"] text'));
+    expect(desktopDotTexts).toHaveLength(0);
     const desktopTexts = Array.from(desktopContainer.querySelectorAll("svg text"));
+    expect(desktopTexts.length).toBeGreaterThan(0);
     expect(desktopTexts.every((t) => t.getAttribute("fill") !== "#FFFBEB")).toBe(true);
     unmount();
 

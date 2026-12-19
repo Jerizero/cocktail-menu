@@ -279,6 +279,7 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
                   ease: [0.22, 1, 0.36, 1],
                 }}
               />
+              {/* Desktop renders external short-name labels below rather than in-dot drink IDs */}
             </g>
           );
         })}

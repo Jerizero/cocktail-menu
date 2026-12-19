@@ -281,46 +281,48 @@ export const SpiritBars = ({
         })}
 
         {/* Center label */}
-        <text
-          x={CX}
-          y={CY - 16}
-          textAnchor="middle"
-          dominantBaseline="central"
-          className="text-[28px] font-bold"
-          fill="#6E3A12"
-        >
-          {uniqueSpirits}
-        </text>
-        <text
-          x={CX}
-          y={CY + 3}
-          textAnchor="middle"
-          dominantBaseline="central"
-          className="text-[10px] font-medium uppercase tracking-wider"
-          fill="#9A6A10"
-        >
-          Spirits
-        </text>
-        <text
-          x={CX}
-          y={CY + 18}
-          textAnchor="middle"
-          dominantBaseline="central"
-          className="text-[10px] font-medium"
-          fill="#8C4310"
-        >
-          {alcoholicDrinkCount} Drinks
-        </text>
-        <text
-          x={CX}
-          y={CY + 31}
-          textAnchor="middle"
-          dominantBaseline="central"
-          className="text-[9px] font-normal"
-          fill="#78716C"
-        >
-          {totalSpiritOccurrences} spirit uses
-        </text>
+        <g data-testid="spirit-donut-center">
+          <text
+            x={CX}
+            y={CY - 16}
+            textAnchor="middle"
+            dominantBaseline="central"
+            className="text-[28px] font-bold"
+            fill="#6E3A12"
+          >
+            {uniqueSpirits}
+          </text>
+          <text
+            x={CX}
+            y={CY + 3}
+            textAnchor="middle"
+            dominantBaseline="central"
+            className="text-[10px] font-medium uppercase tracking-wider"
+            fill="#9A6A10"
+          >
+            Spirits
+          </text>
+          <text
+            x={CX}
+            y={CY + 18}
+            textAnchor="middle"
+            dominantBaseline="central"
+            className="text-[10px] font-medium"
+            fill="#8C4310"
+          >
+            {alcoholicDrinkCount} Drinks
+          </text>
+          <text
+            x={CX}
+            y={CY + 31}
+            textAnchor="middle"
+            dominantBaseline="central"
+            className="text-[9px] font-normal"
+            fill="#78716C"
+          >
+            {totalSpiritOccurrences} spirit uses
+          </text>
+        </g>
       </svg>
 
       {/* Legend — arc labels below the chart */}

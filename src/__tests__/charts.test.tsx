@@ -138,14 +138,15 @@ describe("DRMap", () => {
 
 describe("SpiritBars", () => {
   it("displays 13 Drinks and 16 spirit uses on separate lines without a middle dot", () => {
-    const { container } = render(<SpiritBars />);
+    render(<SpiritBars />);
     const drinksLabel = screen.getByText("13 Drinks");
     const usesLabel = screen.getByText("16 spirit uses");
     expect(drinksLabel).toBeInTheDocument();
     expect(usesLabel).toBeInTheDocument();
     expect(Number(usesLabel.getAttribute("y"))).toBeGreaterThan(Number(drinksLabel.getAttribute("y")));
     expect(screen.queryByText(/16 Drinks/)).not.toBeInTheDocument();
-    const centerTexts = Array.from(container.querySelectorAll("svg text")).map((el) => el.textContent ?? "");
+    const centerTexts = Array.from(screen.getByTestId("spirit-donut-center").querySelectorAll("text")).map((el) => el.textContent ?? "");
+    expect(centerTexts.length).toBeGreaterThan(0);
     expect(centerTexts.every((text) => !text.includes("·"))).toBe(true);
   });
 });

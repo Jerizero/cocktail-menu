@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useCallback, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
+import { PopLayoutPanel, PopLayoutPresence, POP_ENTER_EASE_SMOOTH, POP_EXIT, POP_REDUCED } from "./PopLayoutPanel";
 import type { Drink } from "@/data/types";
 import { DrinkRadar } from "@/components/charts/DrinkRadar";
 import { DrinkIllustration } from "./DrinkIllustration";
@@ -9,6 +10,10 @@ import { StatusBadge } from "./StatusBadge";
 import { SPIRIT_COLORS, CATEGORY_COLORS } from "@/lib/colors";
 import { useScrollLock } from "@/hooks/useScrollLock";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useIsMobile } from "@/hooks/useIsMobile";
+
+const FOCUSABLE_SELECTOR =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 interface Props {
   drink: Drink;
@@ -17,26 +22,40 @@ interface Props {
   onNext?: () => void;
   hasPrev?: boolean;
   hasNext?: boolean;
+  currentIndex?: number;
+  totalCount?: number;
 }
 
 const SLIDE_VARIANTS = {
   enter: (direction: number) => ({
-    x: direction > 0 ? 100 : -100,
+    x: direction === 0 ? 0 : direction > 0 ? 48 : -48,
     opacity: 0,
   }),
   center: {
     x: 0,
     opacity: 1,
+    transition: POP_ENTER_EASE_SMOOTH,
   },
   exit: (direction: number) => ({
-    x: direction < 0 ? 100 : -100,
+    x: direction === 0 ? 0 : direction < 0 ? 48 : -48,
     opacity: 0,
+    transition: POP_EXIT,
   }),
 };
 
-export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }: Props) => {
-  const modalRef = useRef<HTMLDivElement>(null);
+export const DrinkModal = ({
+  drink,
+  onClose,
+  onPrev,
+  onNext,
+  hasPrev,
+  hasNext,
+  currentIndex,
+  totalCount,
+}: Props) => {
+  const dialogRefs = useRef<Map<number, HTMLDivElement>>(new Map());
   const shouldReduceMotion = useReducedMotion();
+  const isMobile = useIsMobile();
   const [direction, setDirection] = useState(0);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   useScrollLock(true);
@@ -44,30 +63,40 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
   const spiritColor =
     SPIRIT_COLORS[drink.spirits[0]] || CATEGORY_COLORS[drink.category];
 
-  // Focus trap
+  const handleDialogNode = useCallback(
+    (node: HTMLDivElement | null) => {
+      if (node) dialogRefs.current.set(drink.id, node);
+      else dialogRefs.current.delete(drink.id);
+    },
+    [drink.id]
+  );
+
+  // Focus trap bound to active incoming dialog node
   useEffect(() => {
-    const modal = modalRef.current;
+    const modal = dialogRefs.current.get(drink.id);
     if (!modal) return;
 
-    const focusables = modal.querySelectorAll<HTMLElement>(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-    );
-    const first = focusables[0];
-    const last = focusables[focusables.length - 1];
+    const getFocusables = () =>
+      Array.from(modal.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
 
     const handleTab = (e: KeyboardEvent) => {
-      if (e.key === "Tab") {
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last?.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first?.focus();
-        }
+      if (e.key !== "Tab") return;
+      const focusables = getFocusables();
+      if (focusables.length === 0) return;
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
       }
     };
 
-    first?.focus();
+    getFocusables()[0]?.focus();
     document.addEventListener("keydown", handleTab);
     return () => document.removeEventListener("keydown", handleTab);
   }, [drink.id]);
@@ -137,7 +166,7 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
+      transition={shouldReduceMotion ? POP_REDUCED : { duration: 0.2 }}
       className="fixed inset-0 z-50 flex items-center justify-center"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -171,20 +200,18 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
       )}
 
       {/* Modal — editorial slideshow card */}
-      <AnimatePresence mode="wait" custom={direction}>
-        <motion.div
+      <PopLayoutPresence custom={direction} className="z-20 max-w-3xl w-full mx-3 sm:mx-4">
+        <PopLayoutPanel
           key={drink.id}
-          ref={modalRef}
-          role="dialog"
-          aria-modal="true"
-          aria-label={drink.name}
+          onNode={handleDialogNode}
+          dialogLabel={drink.name}
           custom={direction}
-          variants={shouldReduceMotion ? undefined : SLIDE_VARIANTS}
-          initial={shouldReduceMotion ? {} : "enter"}
+          variants={SLIDE_VARIANTS}
+          initial="enter"
           animate="center"
-          exit={shouldReduceMotion ? {} : "exit"}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-20 bg-cream border border-border/30 rounded-2xl max-w-3xl w-full mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto shadow-2xl pb-[env(safe-area-inset-bottom)]"
+          exit="exit"
+          shouldReduceMotion={shouldReduceMotion}
+          className="bg-cream border border-border/30 rounded-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl pb-[env(safe-area-inset-bottom)]"
           style={{ touchAction: "pan-y" }}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
@@ -244,13 +271,13 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
               )}
 
               {/* Service style + glass */}
-              <div className="flex items-center justify-center md:justify-start gap-4 mt-4 text-sm text-text-secondary">
-                <span className="capitalize">{drink.serviceStyle.replace(/-/g, ' ')}</span>
-                <span className="w-1 h-1 rounded-full bg-text-muted" />
-                <span className="capitalize">{drink.visual.glassType.replace(/-/g, ' ')} glass</span>
+              <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-3 gap-y-1.5 mt-4 text-sm text-text-secondary">
+                <span className="capitalize whitespace-nowrap">{drink.serviceStyle.replace(/-/g, ' ')}</span>
+                <span className="w-1 h-1 rounded-full bg-text-muted shrink-0" />
+                <span className="capitalize whitespace-nowrap">{drink.visual.glassType.replace(/-/g, ' ')} glass</span>
                 {drink.visual.garnish && (
                   <>
-                    <span className="w-1 h-1 rounded-full bg-text-muted" />
+                    <span className="w-1 h-1 rounded-full bg-text-muted shrink-0" />
                     <span className="text-text-muted text-xs">{drink.visual.garnish}</span>
                   </>
                 )}
@@ -421,8 +448,45 @@ export const DrinkModal = ({ drink, onClose, onPrev, onNext, hasPrev, hasNext }:
               </>
             )}
           </div>
-        </motion.div>
-      </AnimatePresence>
+          {/* Mobile sticky navigation bar */}
+          {isMobile && (hasPrev || hasNext) && (
+            <div className="md:hidden sticky bottom-0 z-20 bg-cream/95 backdrop-blur-sm border-t border-border/60 px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={handlePrev}
+                disabled={!hasPrev || !onPrev}
+                className="min-h-[44px] px-3 inline-flex items-center gap-1.5 rounded-lg text-sm font-medium text-text-primary hover:bg-cream-dark disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                aria-label="Previous drink"
+              >
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M12 4l-6 6 6 6" />
+                </svg>
+                <span>Previous</span>
+              </button>
+              {typeof currentIndex === "number" &&
+                currentIndex >= 0 &&
+                typeof totalCount === "number" &&
+                totalCount > 0 && (
+                  <span className="text-xs font-medium text-text-muted tabular-nums">
+                    {currentIndex + 1} / {totalCount}
+                  </span>
+                )}
+              <button
+                type="button"
+                onClick={handleNext}
+                disabled={!hasNext || !onNext}
+                className="min-h-[44px] px-3 inline-flex items-center gap-1.5 rounded-lg text-sm font-medium text-text-primary hover:bg-cream-dark disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                aria-label="Next drink"
+              >
+                <span>Next</span>
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M8 4l6 6-6 6" />
+                </svg>
+              </button>
+            </div>
+          )}
+        </PopLayoutPanel>
+      </PopLayoutPresence>
     </motion.div>
   );
 };

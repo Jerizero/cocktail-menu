@@ -13,7 +13,7 @@
   --coral: #C93038;
   --text-primary: #1C1917;
   --text-secondary: #57534E;
-  --text-muted: #A8A29E;
+  --text-muted: #6E6862;
   --border: #E7E5E4;
   color-scheme: only light;
 }
@@ -80,13 +80,6 @@ body {
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: calc(3rem + 1px + env(safe-area-inset-top, 0px));
-}
-
-@media (min-width: 1024px) {
-  html {
-    scroll-padding-top: calc(3.5rem + 1px + env(safe-area-inset-top, 0px));
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

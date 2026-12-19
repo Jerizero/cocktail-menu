@@ -53,7 +53,7 @@ describe("MenuSection cross-section drink navigation", () => {
       </DrinkNavigationProvider>
     );
 
-    expect(document.getElementById(getCategoryTabId("aperitivos"))).toHaveAttribute("aria-selected", "true");
+    expect(document.getElementById(getCategoryTabId("all"))).toHaveAttribute("aria-selected", "true");
     fireEvent.click(screen.getByRole("button", { name: "First" }));
     expect(document.getElementById(getCategoryTabId("fuertes"))).toHaveAttribute("aria-selected", "true");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

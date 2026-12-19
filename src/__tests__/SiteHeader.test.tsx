@@ -46,6 +46,7 @@ describe("SiteHeader", () => {
       "Spirits",
       "Techniques",
       "R&D Lab",
+      "Influences",
     ];
 
     const desktopNav = screen.getByRole("navigation");
@@ -97,6 +98,7 @@ describe("SiteHeader NAV_ITEMS and scroll-spy lifecycle", () => {
     { id: "spirits", label: "Spirits" },
     { id: "techniques", label: "Techniques" },
     { id: "rnd", label: "R&D Lab" },
+    { id: "inspiration", label: "Influences" },
   ];
 
   beforeEach(() => {

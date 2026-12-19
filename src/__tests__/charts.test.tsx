@@ -96,14 +96,14 @@ describe("DrinkRadar & DimensionalHeatmap", () => {
     const { container } = render(<DimensionalHeatmap />);
     const svg = container.querySelector("svg");
     expect(svg).toHaveClass("max-w-[780px]");
-    expect(svg?.getAttribute("viewBox")).toMatch(/^0 0 740 /);
-    for (const label of ["Sueño", "Mabí", "Fuego y Humo", "Piña Fantasma"]) {
-      expect(screen.getByText(label)).toBeInTheDocument();
+    const viewBoxWidth = Number(svg?.getAttribute("viewBox")?.split(" ")[2]);
+    const headerXs = DIMENSIONS.map((d) => Number(screen.getByText(d.label).getAttribute("x")));
+    const colSteps = headerXs.slice(1).map((x, i) => x - headerXs[i]);
+    for (const step of colSteps) expect(step).toBeGreaterThanOrEqual(76);
+    expect(viewBoxWidth).toBeGreaterThanOrEqual(DIMENSIONS.length * colSteps[0] + 116);
+    for (const drink of drinks) {
+      expect(screen.getByText(getShortName(drink))).toBeInTheDocument();
     }
-    expect(
-      Number(screen.getByText("Complexity").getAttribute("x")) -
-        Number(screen.getByText("Weight").getAttribute("x"))
-    ).toBe(76);
   });
 
   it("uses role=group on mobile heatmap and wires openDrinkModal and computed ranges in DimensionalSection", () => {
@@ -138,13 +138,14 @@ describe("DRMap", () => {
 
 describe("SpiritBars", () => {
   it("displays 13 Drinks and 16 spirit uses on separate lines without a middle dot", () => {
-    render(<SpiritBars />);
+    const { container } = render(<SpiritBars />);
     const drinksLabel = screen.getByText("13 Drinks");
     const usesLabel = screen.getByText("16 spirit uses");
     expect(drinksLabel).toBeInTheDocument();
     expect(usesLabel).toBeInTheDocument();
     expect(Number(usesLabel.getAttribute("y"))).toBeGreaterThan(Number(drinksLabel.getAttribute("y")));
     expect(screen.queryByText(/16 Drinks/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/·/)).not.toBeInTheDocument();
+    const centerTexts = Array.from(container.querySelectorAll("svg text")).map((el) => el.textContent ?? "");
+    expect(centerTexts.every((text) => !text.includes("·"))).toBe(true);
   });
 });

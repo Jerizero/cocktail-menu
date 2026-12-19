@@ -91,16 +91,17 @@ describe("Visual polish: hairline dividers and typographic ranges", () => {
     expect(hairlines).toHaveLength(drink.visual.garnish ? 2 : 1);
   });
 
-  it("Footer omits middot separators and the 12-dot decorative strip", () => {
+  it("Footer omits middot separators and the decorative dot strip", () => {
     const { container, getByText } = render(<Footer />);
 
-    expect(getByText("R&D collaboration")).toBeInTheDocument();
+    expect(getByText(`${drinks.length}-Drink R&D Collection`)).toBeInTheDocument();
     expect(getByText("Family roots: Samaná & Tenares")).toBeInTheDocument();
     expect(container.textContent).not.toContain("\u00b7");
     expect(container.querySelectorAll(".rounded-full")).toHaveLength(0);
+    expect(container.querySelectorAll("[data-footer-dot]")).toHaveLength(0);
 
-    const hairline = container.querySelector('span[aria-hidden="true"].w-px.bg-border');
-    expect(hairline).not.toBeNull();
+    const hairlines = container.querySelectorAll('span[aria-hidden="true"].w-px.bg-border');
+    expect(hairlines).toHaveLength(5);
   });
 
   it("DimensionalSection renders computed ranges with tabular-nums and top hairlines instead of left accent bars", () => {

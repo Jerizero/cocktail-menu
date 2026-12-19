@@ -4,7 +4,6 @@ import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
-import { Eyebrow } from "@/components/ui/Eyebrow";
 
 export const PhilosophySection = () => {
   const ref = useRef(null);
@@ -27,7 +26,13 @@ export const PhilosophySection = () => {
           </em>{" "}
           distilled into liquid form.
         </p>
-        <Eyebrow as="p" className="mt-4">Technique-forward &middot; Story-driven &middot; Family-rooted</Eyebrow>
+        <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-text-muted text-eyebrow font-semibold mt-4 tracking-wider uppercase">
+          <li>Technique-forward</li>
+          <li aria-hidden="true" className="hidden sm:block h-3.5 w-px bg-border" />
+          <li>Story-driven</li>
+          <li aria-hidden="true" className="hidden sm:block h-3.5 w-px bg-border" />
+          <li>Family-rooted</li>
+        </ul>
       </motion.div>
     </SectionWrapper>
   );

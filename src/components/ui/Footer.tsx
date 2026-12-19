@@ -13,13 +13,15 @@ export const Footer = () => (
   <footer className="border-t border-border/30 bg-cream-dark/30 py-10 px-4">
     <div className="max-w-7xl mx-auto text-center">
       <p className="font-serif text-subheading text-text-primary mb-1.5">El Campo</p>
-      <p className="text-sm text-text-secondary mb-4">
-        {drinks.length}-Drink R&amp;D Collection &middot; Family roots: Samaná &amp; Tenares
-      </p>
-      <nav aria-label="Footer navigation" className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-text-secondary mb-5">
+      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-text-secondary mb-4">
+        <span>{drinks.length}-Drink R&amp;D Collection</span>
+        <span aria-hidden="true" className="hidden sm:block h-3.5 w-px bg-border" />
+        <span>Family roots: Samaná &amp; Tenares</span>
+      </div>
+      <nav aria-label="Footer navigation" className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-text-secondary mb-5">
         {FOOTER_LINKS.map((link, index) => (
           <Fragment key={link.href}>
-            {index > 0 && <span aria-hidden="true" className="text-text-muted">&middot;</span>}
+            {index > 0 && <span aria-hidden="true" className="hidden sm:block h-3.5 w-px bg-border" />}
             <a href={link.href} className="inline-flex items-center px-1.5 py-1 rounded hover:text-amber transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber">
               {link.label}
             </a>

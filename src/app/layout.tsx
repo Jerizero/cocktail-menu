@@ -22,6 +22,7 @@ export const metadata: Metadata = {
   title: "Dominican-Inspired Cocktail Menu — R&D Collection",
   description:
     "12 cocktails rooted in Dominican food culture, family heritage from Samaná & Tenares. Technique-forward, story-driven.",
+  referrer: "strict-origin-when-cross-origin",
 };
 
 const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t);}else{document.documentElement.removeAttribute("data-theme");}}catch(e){}})();`;

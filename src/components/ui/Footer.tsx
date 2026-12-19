@@ -12,7 +12,7 @@ const FOOTER_LINKS = [
 export const Footer = () => (
   <footer className="border-t border-border/30 bg-cream-dark/30 py-10 px-4">
     <div className="max-w-7xl mx-auto text-center">
-      <p className="font-serif text-2xl text-text-primary mb-1.5">El Campo</p>
+      <p className="font-serif text-subheading text-text-primary mb-1.5">El Campo</p>
       <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-text-secondary mb-4">
         <span>{drinks.length}-Drink R&amp;D Collection</span>
         <span aria-hidden="true" className="hidden sm:block h-3.5 w-px bg-border" />

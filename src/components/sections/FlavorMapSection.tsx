@@ -5,6 +5,8 @@ import type { Variants } from "framer-motion";
 import { PopLayoutPanel, PopLayoutPresence, POP_ENTER_EASE_OUT, POP_EXIT } from "@/components/ui/PopLayoutPanel";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Subheading } from "@/components/ui/Subheading";
+import { surfaceCardClasses } from "@/components/ui/SurfaceCard";
 import { FlavorScatter } from "@/components/charts/FlavorScatter";
 import { DrinkRadar } from "@/components/charts/DrinkRadar";
 import { drinks } from "@/data/drinks";
@@ -67,9 +69,7 @@ export const FlavorMapSection = () => {
   const detailContent = selectedDrink ? (
     <>
       {/* Drink name + subtitle */}
-      <h3 className="font-serif text-2xl text-amber-900 tracking-tight leading-tight">
-        {selectedDrink.name}
-      </h3>
+      <Subheading tier="section" tone="amber">{selectedDrink.name}</Subheading>
       <p className="text-sm text-amber-800 mt-1 leading-relaxed">
         {selectedDrink.subtitle}
       </p>
@@ -116,7 +116,7 @@ export const FlavorMapSection = () => {
   );
 
   return (
-    <SectionWrapper id="flavor-map" padding="md" entrance="scale-up">
+    <SectionWrapper id="flavor-map" padding="standard" entrance="scale-up">
       <SectionHeading
         title="Flavor Map"
         subtitle="Where each drink lives on the sweet-dry and light-heavy spectrum"
@@ -145,7 +145,7 @@ export const FlavorMapSection = () => {
                 key={selectedDrinkId ?? "empty"}
                 variants={panelVariants}
                 shouldReduceMotion={shouldReduceMotion}
-                className="rounded-2xl border border-amber-200/40 bg-amber-50/30 p-6"
+                className={surfaceCardClasses({ tone: "tinted", padding: "spacious" })}
               >
                 {detailContent}
               </PopLayoutPanel>
@@ -170,7 +170,7 @@ export const FlavorMapSection = () => {
                 key={selectedDrinkId ?? "empty"}
                 variants={mobilePanelVariants}
                 shouldReduceMotion={shouldReduceMotion}
-                className="rounded-2xl border border-amber-200/40 bg-amber-50/30 p-5"
+                className={surfaceCardClasses({ tone: "tinted", padding: "default" })}
               >
                 {detailContent}
               </PopLayoutPanel>

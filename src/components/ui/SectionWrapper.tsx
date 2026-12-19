@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 type Variant = "contained" | "wide" | "full-bleed" | "narrow";
-type Padding = "sm" | "md" | "lg" | "xl";
+type Padding = "compact" | "standard" | "feature";
 type Entrance = "fade-up" | "fade-left" | "scale-up" | "none";
 
 interface SectionWrapperProps {
@@ -27,10 +27,9 @@ const VARIANT_CLASSES: Record<Variant, string> = {
 };
 
 const PADDING_CLASSES: Record<Padding, string> = {
-  sm: "py-8 md:py-12",
-  md: "py-10 md:py-16",
-  lg: "py-12 md:py-20",
-  xl: "py-16 md:py-28",
+  compact: "py-section-compact",
+  standard: "py-section-standard",
+  feature: "py-section-feature",
 };
 
 export const SectionWrapper = ({
@@ -38,7 +37,7 @@ export const SectionWrapper = ({
   children,
   className,
   variant = "contained",
-  padding = "lg",
+  padding = "standard",
   entrance = "fade-up",
   bg,
 }: SectionWrapperProps) => {
@@ -55,6 +54,7 @@ export const SectionWrapper = ({
         "relative",
         VARIANT_CLASSES[variant],
         PADDING_CLASSES[padding],
+        // Preserve fixed-header anchor offset on every wrapped section (e.g. #philosophy)
         "scroll-mt-14 lg:scroll-mt-16",
         className
       )}

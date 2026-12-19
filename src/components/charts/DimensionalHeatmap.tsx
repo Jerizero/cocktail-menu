@@ -254,16 +254,16 @@ const MiniBar = ({
       className="flex items-center gap-1.5"
       style={{ opacity: dimmed ? 0.35 : 1 }}
     >
-      <span className="text-[10px] font-semibold text-amber-900 w-16 text-right shrink-0 truncate">
+      <span className="text-caption font-semibold text-amber-900 w-16 text-right shrink-0 truncate">
         {label}
       </span>
-      <div className="relative h-4 flex-1 rounded-sm bg-amber-50 overflow-hidden min-w-0">
+      <div className="relative h-5 flex-1 rounded-sm bg-amber-50 overflow-hidden min-w-0">
         <div
           className="absolute inset-y-0 left-0 rounded-sm transition-all duration-300"
           style={{ width: `${widthPct}%`, backgroundColor: bgColor }}
         />
         <span
-          className="absolute inset-0 flex items-center justify-center text-[10px] font-bold tabular-nums"
+          className="absolute inset-0 flex items-center justify-center text-caption font-bold tabular-nums"
           style={{ color: value >= 5 ? textColor : "#6E3A12" }}
         >
           {value}
@@ -328,14 +328,14 @@ const MobileHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: Pr
                 ).join(", ")}`,
               }
             : {})}
-          className={`w-full text-left p-3 rounded-lg bg-amber-50/50 border border-amber-100${
+          className={`w-full text-left p-3 rounded-card bg-amber-50/50 border border-amber-100${
             isInteractive
               ? " hover:bg-amber-100/60 active:bg-amber-100 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1917] focus-visible:ring-offset-2"
               : ""
           }`}
         >
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[13px] font-semibold text-amber-900">
+            <span className="text-body-sm font-semibold text-amber-900">
               {getShortName(drink)}
             </span>
             {isInteractive && (

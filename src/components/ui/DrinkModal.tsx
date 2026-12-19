@@ -173,7 +173,11 @@ export const DrinkModal = ({
       }}
     >
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-text-primary/60 backdrop-blur-md" />
+      <div
+        aria-hidden="true"
+        onClick={onClose}
+        className="absolute inset-0 bg-text-primary/60 backdrop-blur-md"
+      />
 
       {/* Navigation arrows — hidden on mobile, replaced by swipe */}
       {hasPrev && onPrev && (

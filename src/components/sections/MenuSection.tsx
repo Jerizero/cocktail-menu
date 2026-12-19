@@ -13,7 +13,7 @@ import {
 import { DrinkCard } from "@/components/ui/DrinkCard";
 import { DrinkModal } from "@/components/ui/DrinkModal";
 import { drinks } from "@/data/drinks";
-import type { Category, Drink } from "@/data/types";
+import type { Drink } from "@/data/types";
 import { slugify } from "@/lib/utils";
 import { useDrinkNavigation } from "@/hooks/useDrinkNavigation";
 
@@ -84,20 +84,26 @@ export const MenuSection = () => {
   useEffect(() => {
     if (pendingDrinkId === null) return;
     const drink = drinks.find((d) => d.id === pendingDrinkId);
-    if (drink) {
-      const active = document.activeElement;
-      const trigger =
-        active instanceof HTMLElement && active !== document.body ? active : null;
+    if (!drink) {
+      clearPendingDrink();
+      return;
+    }
+    const active = document.activeElement;
+    const trigger =
+      active instanceof HTMLElement && active !== document.body ? active : null;
+    let openTimer: ReturnType<typeof setTimeout> | undefined;
+    const switchTimer = setTimeout(() => {
       setActiveCategory(drink.category);
       // Small delay so category switch renders before modal opens
-      const timer = setTimeout(() => {
+      openTimer = setTimeout(() => {
         openDrink(drink, trigger);
         clearPendingDrink();
       }, 100);
-      return () => clearTimeout(timer);
-    } else {
-      clearPendingDrink();
-    }
+    }, 0);
+    return () => {
+      clearTimeout(switchTimer);
+      if (openTimer !== undefined) clearTimeout(openTimer);
+    };
   }, [pendingDrinkId, clearPendingDrink, openDrink]);
 
   // Navigate between drinks within the same category
@@ -125,16 +131,25 @@ export const MenuSection = () => {
 
   // URL hash → open modal on load
   useEffect(() => {
-    const hash = window.location.hash;
-    if (hash.startsWith("#drink-")) {
-      const slug = hash.replace("#drink-", "");
-      const drink = drinks.find((d) => d.slug === slug || slugify(d.name) === slug);
-      if (drink) {
-        selectedDrinkRef.current = drink;
-        setActiveCategory(drink.category);
-        setSelectedDrink(drink);
+    const syncFromHash = () => {
+      const hash = window.location.hash;
+      if (hash.startsWith("#drink-")) {
+        const slug = hash.replace("#drink-", "");
+        const drink = drinks.find((d) => d.slug === slug || slugify(d.name) === slug);
+        if (drink) {
+          selectedDrinkRef.current = drink;
+          setActiveCategory(drink.category);
+          setSelectedDrink(drink);
+        }
       }
-    }
+    };
+
+    const rafId = requestAnimationFrame(syncFromHash);
+    window.addEventListener("hashchange", syncFromHash);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("hashchange", syncFromHash);
+    };
   }, []);
 
   return (

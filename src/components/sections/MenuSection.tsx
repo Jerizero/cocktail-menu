@@ -79,12 +79,20 @@ export const MenuSection = () => {
       const id = window.setTimeout(() => clearPendingDrink(), 0);
       return () => window.clearTimeout(id);
     }
-    const id = window.setTimeout(() => {
+    let outerFrameId = 0;
+    let innerFrameId = 0;
+    outerFrameId = window.requestAnimationFrame(() => {
       setActiveCategory(drink.category);
-      openDrink(drink);
-      clearPendingDrink();
-    }, 100);
-    return () => window.clearTimeout(id);
+      innerFrameId = window.requestAnimationFrame(() => {
+        openDrink(drink);
+        clearPendingDrink();
+      });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(outerFrameId);
+      window.cancelAnimationFrame(innerFrameId);
+    };
   }, [pendingDrinkId, clearPendingDrink, openDrink]);
 
   // Navigate between drinks within the same category

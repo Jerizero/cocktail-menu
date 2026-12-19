@@ -17,7 +17,7 @@ export default function Home() {
   return (
     <ClientProviders>
       <SiteHeader />
-      <main className="relative pt-14 lg:pt-14 overflow-x-clip">
+      <main className="relative pt-[calc(3rem+1px+env(safe-area-inset-top,0px))] lg:pt-[calc(3.5rem+1px+env(safe-area-inset-top,0px))] overflow-x-clip">
         {/* Act I: The Hook */}
         <HeroSection />
         <NarrativeSection />

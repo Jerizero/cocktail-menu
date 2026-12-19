@@ -40,14 +40,14 @@ beforeEach(() => {
 
 describe("Root layout metadata", () => {
   it("names El Campo in the title and computes the live drink count in the description", () => {
+    expect(drinks.length).toBeGreaterThan(0);
     expect(String(metadata.title)).toContain("El Campo");
     expect(String(metadata.description)).toContain(`${drinks.length} cocktails`);
-    expect(drinks.length).toBe(15);
   });
 });
 
-describe("SiteHeader desktop brand lockup", () => {
-  it("renders the El Campo brand button before section nav items and scrolls to #hero on click", () => {
+describe("SiteHeader brand lockup", () => {
+  it("renders the El Campo brand button in desktop and mobile headers and scrolls to #hero on click", () => {
     const heroEl = document.createElement("div");
     heroEl.id = "hero";
     const scrollIntoView = vi.fn();
@@ -55,12 +55,17 @@ describe("SiteHeader desktop brand lockup", () => {
     document.body.appendChild(heroEl);
     try {
       render(<SiteHeader />);
-      const brandButton = screen.getByRole("button", { name: /el campo/i });
-      expect(brandButton).toHaveTextContent("El Campo");
-      expect(brandButton.querySelector("svg")).not.toBeNull();
+      const brandButtons = screen.getAllByRole("button", { name: /el campo/i });
+      expect(brandButtons).toHaveLength(2);
+      for (const brandButton of brandButtons) {
+        expect(brandButton).toHaveTextContent("El Campo");
+        expect(brandButton.querySelector("svg")).not.toBeNull();
+      }
       const homeButton = screen.getByRole("button", { name: "Home" });
-      expect(brandButton.compareDocumentPosition(homeButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      fireEvent.click(brandButton);
+      expect(brandButtons[0].compareDocumentPosition(homeButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      fireEvent.click(brandButtons[0]);
+      fireEvent.click(brandButtons[1]);
+      expect(scrollIntoView).toHaveBeenCalledTimes(2);
       expect(scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth" });
     } finally {
       heroEl.remove();
@@ -69,10 +74,11 @@ describe("SiteHeader desktop brand lockup", () => {
 });
 
 describe("Footer branding and section links", () => {
-  it("renders El Campo heading, dynamic drink count, and five working section anchor links", () => {
-    render(<Footer />);
+  it("renders El Campo heading, dynamic drink count and dots, and five working section anchor links", () => {
+    const { container } = render(<Footer />);
     expect(screen.getByText("El Campo")).toBeInTheDocument();
     expect(screen.getByText(new RegExp(`${drinks.length}-Drink R&D Collection`))).toBeInTheDocument();
+    expect(container.querySelectorAll("[data-footer-dot]")).toHaveLength(drinks.length);
     const nav = screen.getByRole("navigation", { name: /footer navigation/i });
     expect(within(nav).getAllByRole("link")).toHaveLength(5);
     for (const [label, href] of [

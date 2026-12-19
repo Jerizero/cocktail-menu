@@ -26,14 +26,21 @@ export const Footer = () => (
           </Fragment>
         ))}
       </nav>
-      <div className="flex items-center justify-center gap-1">
-        {[...Array(12)].map((_, i) => (
-          <div
-            key={i}
-            className="w-1.5 h-1.5 rounded-full"
-            style={{ backgroundColor: `hsl(${30 + i * 8}, 70%, ${45 + i * 3}%)`, opacity: 0.4 }}
-          />
-        ))}
+      <div aria-hidden="true" className="flex items-center justify-center gap-1">
+        {drinks.map((drink, i) => {
+          const ratio = i / Math.max(drinks.length - 1, 1);
+          return (
+            <div
+              key={drink.id}
+              data-footer-dot
+              className="w-1.5 h-1.5 rounded-full"
+              style={{
+                backgroundColor: `hsl(${30 + Math.round(ratio * 88)}, 70%, ${45 + Math.round(ratio * 33)}%)`,
+                opacity: 0.4,
+              }}
+            />
+          );
+        })}
       </div>
     </div>
   </footer>

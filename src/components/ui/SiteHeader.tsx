@@ -43,25 +43,29 @@ export const SiteHeader = () => {
     }
   };
 
+  const renderBrandLockup = (extraClassName = "") => (
+    <button
+      type="button"
+      onClick={() => scrollTo("hero")}
+      aria-label="El Campo — Back to top"
+      className={`flex items-center gap-2.5 group shrink-0 py-1 pr-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber ${extraClassName}`}
+    >
+      <span aria-hidden="true" className="w-7 h-7 rounded-full bg-amber/10 border border-amber/25 flex items-center justify-center text-amber transition-colors group-hover:bg-amber/15">
+        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10ZM2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+        </svg>
+      </span>
+      <span className="font-serif text-lg lg:text-xl font-medium tracking-tight text-text-primary">El Campo</span>
+    </button>
+  );
+
   return (
     <>
       <header className="fixed top-0 left-0 right-0 z-50 bg-cream/90 backdrop-blur-sm border-b border-border/50 pt-[env(safe-area-inset-top)]">
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Desktop nav */}
           <div className="hidden lg:flex items-center h-14 gap-1">
-            <button
-              type="button"
-              onClick={() => scrollTo("hero")}
-              aria-label="El Campo — Back to top"
-              className="mr-auto flex items-center gap-2.5 group shrink-0 py-1 pr-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
-            >
-              <span aria-hidden="true" className="w-7 h-7 rounded-full bg-amber/10 border border-amber/25 flex items-center justify-center text-amber transition-colors group-hover:bg-amber/15">
-                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10ZM2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
-                </svg>
-              </span>
-              <span className="font-serif text-xl font-medium tracking-tight text-text-primary">El Campo</span>
-            </button>
+            {renderBrandLockup("mr-auto")}
             {NAV_ITEMS.map((item) => (
               <button
                 key={item.id}
@@ -86,7 +90,7 @@ export const SiteHeader = () => {
 
           {/* Mobile nav trigger */}
           <div className="flex lg:hidden items-center justify-between h-12">
-            <span className="font-serif text-lg text-text-primary">Menu</span>
+            {renderBrandLockup()}
             <button
               ref={triggerRef}
               onClick={() => setMobileOpen(!mobileOpen)}

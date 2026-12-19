@@ -14,6 +14,7 @@ const NAV_ITEMS = [
   { id: "spirits", label: "Spirits" },
   { id: "techniques", label: "Techniques" },
   { id: "rnd", label: "R&D Lab" },
+  { id: "inspiration", label: "Influences" },
 ];
 
 const NAV_ITEM_IDS = NAV_ITEMS.map((item) => item.id);

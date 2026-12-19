@@ -6,7 +6,7 @@ import { useScrollSpy } from "@/hooks/useScrollSpy";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { useScrollLock } from "@/hooks/useScrollLock";
 
-const NAV_ITEMS = [
+export const NAV_ITEMS = [
   { id: "hero", label: "Home" },
   { id: "philosophy", label: "Philosophy" },
   { id: "menu", label: "The Menu" },
@@ -17,7 +17,7 @@ const NAV_ITEMS = [
   { id: "techniques", label: "Techniques" },
   { id: "rnd", label: "R&D Lab" },
   { id: "inspiration", label: "Influences" },
-];
+] as const;
 
 const NAV_ITEM_IDS = NAV_ITEMS.map((item) => item.id);
 

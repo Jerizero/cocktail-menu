@@ -2,12 +2,11 @@
 
 import { createContext, useContext, useState, useCallback, type ReactNode } from "react";
 import { drinks } from "@/data/drinks";
-import type { Drink } from "@/data/types";
 
 interface DrinkNavigationContextValue {
   /** The drink currently requested to be opened from outside MenuSection */
   pendingDrinkId: number | null;
-  /** Call from any section to scroll to menu and open a drink modal */
+  /** Call from any section to open a drink modal in place */
   openDrinkModal: (drinkId: number) => void;
   /** Called by MenuSection after consuming the pending drink */
   clearPendingDrink: () => void;
@@ -23,12 +22,6 @@ export const DrinkNavigationProvider = ({ children }: { children: ReactNode }) =
     if (!drink) return;
 
     setPendingDrinkId(drinkId);
-
-    // Scroll to menu section
-    const menuEl = document.getElementById("menu");
-    if (menuEl) {
-      menuEl.scrollIntoView({ behavior: "smooth" });
-    }
   }, []);
 
   const clearPendingDrink = useCallback(() => {

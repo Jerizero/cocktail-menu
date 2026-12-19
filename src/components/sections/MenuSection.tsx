@@ -42,18 +42,19 @@ export const MenuSection = () => {
       clearPendingDrink();
       return;
     }
-    let openTimer: ReturnType<typeof setTimeout> | undefined;
-    const switchTimer = setTimeout(() => {
+    let outerFrameId = 0;
+    let innerFrameId = 0;
+    outerFrameId = window.requestAnimationFrame(() => {
       setActiveCategory(drink.category);
-      // Small delay so category switch renders before modal opens
-      openTimer = setTimeout(() => {
+      innerFrameId = window.requestAnimationFrame(() => {
         openDrink(drink);
         clearPendingDrink();
-      }, 100);
-    }, 0);
+      });
+    });
+
     return () => {
-      clearTimeout(switchTimer);
-      if (openTimer !== undefined) clearTimeout(openTimer);
+      window.cancelAnimationFrame(outerFrameId);
+      window.cancelAnimationFrame(innerFrameId);
     };
   }, [pendingDrinkId, clearPendingDrink, openDrink]);
 

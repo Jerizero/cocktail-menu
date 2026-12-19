@@ -17,7 +17,7 @@ export const HeroSection = () => {
   const { scrollY } = useScroll();
   const scrollYProgress = useMotionValue(0);
 
-  // Content-level collapse transforms — text and spacing compress, blobs stay put
+  // Content-level collapse transforms — text and spacing compress
   const contentScale = useTransform(scrollYProgress, [0, 0.8], [1, 0.82]);
   const contentY = useTransform(scrollYProgress, [0, 0.8], [0, -40]);
   const contentOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);

@@ -8,10 +8,7 @@ import { drinks } from "@/data/drinks";
 
 beforeEach(() => {
   window.scrollTo = vi.fn();
-  globalThis.IntersectionObserver = class {
-    observe = vi.fn(); unobserve = vi.fn(); disconnect = vi.fn(); takeRecords = vi.fn(() => []);
-    root = null; rootMargin = ""; thresholds = [];
-  };
+  globalThis.IntersectionObserver = class { observe = vi.fn(); unobserve = vi.fn(); disconnect = vi.fn(); takeRecords = vi.fn(() => []); root = null; rootMargin = ""; thresholds = []; };
   Object.defineProperty(window, "matchMedia", { writable: true, configurable: true, value: vi.fn((media: string) => ({ matches: false, media, onchange: null, addListener: vi.fn(), removeListener: vi.fn(), addEventListener: vi.fn(), removeEventListener: vi.fn(), dispatchEvent: vi.fn() })) });
 });
 
@@ -43,6 +40,9 @@ describe("UI primitives", () => {
     expect(container.firstChild).toHaveClass("rounded-card", "p-5");
     rerender(<SurfaceCard padding="spacious" radius="modal">C</SurfaceCard>);
     expect(container.firstChild).toHaveClass("rounded-modal", "p-6");
+    rerender(<SurfaceCard tone="none" padding="none" className="bg-cream-dark/60 border-border/30 p-4">D</SurfaceCard>);
+    expect(container.firstChild).toHaveClass("border", "rounded-card", "bg-cream-dark/60", "border-border/30", "p-4");
+    expect(container.firstChild).not.toHaveClass("bg-cream-dark", "border-border");
   });
 
   it("DrinkModal renders h2 followed by h3 eyebrows with zero h4 elements", () => {
@@ -54,5 +54,8 @@ describe("UI primitives", () => {
     expect(container.querySelectorAll("h4").length).toBe(0);
     h3s.forEach((h3) => expect(h3).toHaveClass("text-eyebrow", "tracking-wider", "uppercase"));
     expect(screen.getByRole("dialog")).toHaveClass("rounded-modal");
+    const batchCard = screen.getByText("Batch Specs").parentElement;
+    expect(batchCard).toHaveClass("bg-cream-dark/60", "border-border/30", "p-4");
+    expect(batchCard).not.toHaveClass("bg-cream-dark", "border-border");
   });
 });

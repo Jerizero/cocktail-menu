@@ -139,7 +139,7 @@ const TechniqueCard = ({
   const panelId = `technique-panel-${technique.id}`;
 
   return (
-    <SurfaceCard tone="subtle" padding="none" className={`transition-shadow duration-200 ${isOpen ? "border-amber-300/60 shadow-md" : "hover:shadow-sm"}`}>
+    <SurfaceCard tone="none" padding="none" className={`bg-cream-dark/50 transition-shadow duration-200 ${isOpen ? "border-amber-300/60 shadow-md" : "border-border hover:shadow-sm"}`}>
       <button
         type="button"
         id={triggerId}

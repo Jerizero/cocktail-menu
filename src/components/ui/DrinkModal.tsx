@@ -333,7 +333,7 @@ export const DrinkModal = ({
                 </div>
 
                 {drink.batchSpecs && (
-                  <SurfaceCard tone="cream" padding="none" className="bg-cream-dark/60 border-border/30 p-4">
+                  <SurfaceCard tone="none" padding="none" className="bg-cream-dark/60 border-border/30 p-4">
                     <Eyebrow as="h3" className="mb-2">Batch Specs</Eyebrow>
                     <p className="text-xs text-text-secondary leading-relaxed font-mono">
                       {drink.batchSpecs}
@@ -412,7 +412,7 @@ export const DrinkModal = ({
             </div>
 
             {drink.regionNote && (
-              <SurfaceCard tone="cream" padding="default" className="border-border/30">
+              <SurfaceCard tone="none" padding="default" className="bg-cream-dark border-border/30">
                 <Eyebrow as="h3" className="mb-2">Regional Connection</Eyebrow>
                 <p className="text-sm text-text-secondary leading-relaxed">{drink.regionNote}</p>
               </SurfaceCard>

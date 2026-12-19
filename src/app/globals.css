@@ -95,7 +95,10 @@
   color-scheme: light;
 }
 
+/* Single source of truth for all dark-mode properties (tokens + color-scheme);
+   both dark selectors below only @apply this block so the two paths cannot drift. */
 @utility dark-theme-tokens {
+  color-scheme: dark;
   --background: #111113;
   --surface: #1A1A1E;
   --surface-elevated: #242429;
@@ -182,7 +185,6 @@
 }
 
 [data-theme="dark"] {
-  color-scheme: dark;
   @apply dark-theme-tokens;
 }
 

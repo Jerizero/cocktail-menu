@@ -152,7 +152,7 @@ describe("DrinkModal instructions", () => {
 });
 
 describe("DrinkModal", () => {
-  it("renders accessible Previous, Next, and Close buttons with lucide-react icons", () => {
+  it("renders accessible Previous, Next, and Close buttons with Lucide SVG icons", () => {
     const onClose = vi.fn();
     const onPrev = vi.fn();
     const onNext = vi.fn();

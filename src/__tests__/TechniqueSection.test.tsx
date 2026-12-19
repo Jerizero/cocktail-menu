@@ -43,7 +43,7 @@ const renderTechniqueSection = () =>
   );
 
 describe("TechniqueSection", () => {
-  it("renders one lucide-react icon beside each category heading", () => {
+  it("renders one Lucide SVG icon beside each category heading", () => {
     renderTechniqueSection();
 
     for (const label of ["Clarification", "Infusion", "Preparation"]) {

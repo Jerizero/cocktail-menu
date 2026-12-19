@@ -60,6 +60,11 @@ describe("FlavorScatter accessibility and non-color encoding", () => {
 
     fireEvent.keyDown(otherDot!, { key: "Enter" });
     expect(onSelectDrink).toHaveBeenCalledWith(2);
+
+    const highestComplexityCallout = screen.getByText(/Highest complexity:\s*\d+\/10/);
+    const lightestCallout = screen.getByText("Lightest & most refreshing");
+    expect(highestComplexityCallout.closest('[aria-hidden="true"]')).toBeNull();
+    expect(lightestCallout.closest('[aria-hidden="true"]')).toBeNull();
   });
 
   it("makes all 15 mobile SVG dots and legend buttons keyboard-operable with aria-pressed", () => {

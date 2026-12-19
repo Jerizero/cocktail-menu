@@ -291,7 +291,7 @@ const Annotation = ({
   text: string;
   textAnchor?: "start" | "middle" | "end" | "inherit";
 }) => (
-  <g aria-hidden="true">
+  <g>
     <line
       x1={fromX}
       y1={fromY}

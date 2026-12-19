@@ -16,9 +16,9 @@ interface Props {
 
 // --- SVG Heatmap (Desktop) ---
 
-const CELL_W = 64;
+const CELL_W = 76;
 const CELL_H = 36;
-const ROW_LABEL_W = 100;
+const ROW_LABEL_W = 116;
 const COL_HEADER_H = 44;
 const PADDING = 8;
 
@@ -50,7 +50,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
   return (
     <svg
       viewBox={`0 0 ${SVG_W} ${SVG_H}`}
-      className="w-full max-w-[700px] overflow-visible"
+      className="w-full max-w-[780px] overflow-visible"
       role="group"
       aria-label={ariaLabel}
     >

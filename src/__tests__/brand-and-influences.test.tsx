@@ -47,7 +47,7 @@ describe("Root layout metadata", () => {
 });
 
 describe("SiteHeader brand lockup", () => {
-  it("renders the El Campo brand button in desktop and mobile headers and scrolls to #hero on click", () => {
+  it("renders a single shared El Campo brand button across breakpoints and scrolls to #hero on click", () => {
     const heroEl = document.createElement("div");
     heroEl.id = "hero";
     const scrollIntoView = vi.fn();
@@ -56,16 +56,14 @@ describe("SiteHeader brand lockup", () => {
     try {
       render(<SiteHeader />);
       const brandButtons = screen.getAllByRole("button", { name: /el campo/i });
-      expect(brandButtons).toHaveLength(2);
-      for (const brandButton of brandButtons) {
-        expect(brandButton).toHaveTextContent("El Campo");
-        expect(brandButton.querySelector("svg")).not.toBeNull();
-      }
+      expect(brandButtons).toHaveLength(1);
+      const [brandButton] = brandButtons;
+      expect(brandButton).toHaveTextContent("El Campo");
+      expect(brandButton.querySelector("svg")).not.toBeNull();
       const homeButton = screen.getByRole("button", { name: "Home" });
-      expect(brandButtons[0].compareDocumentPosition(homeButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      fireEvent.click(brandButtons[0]);
-      fireEvent.click(brandButtons[1]);
-      expect(scrollIntoView).toHaveBeenCalledTimes(2);
+      expect(brandButton.compareDocumentPosition(homeButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      fireEvent.click(brandButton);
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
       expect(scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth" });
     } finally {
       heroEl.remove();

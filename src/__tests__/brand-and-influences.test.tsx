@@ -85,15 +85,11 @@ describe("Footer branding and section links", () => {
 });
 
 describe("InspirationSection and InspirationCard", () => {
-  it("renders all nine influences in a responsive grid without horizontal scroll track", () => {
+  it("renders all nine influences inside the accessible carousel region", () => {
     const { container } = render(<InspirationSection />);
-    expect(container.querySelectorAll("article")).toHaveLength(9);
-    const grid = container.querySelector(".grid");
-    expect(grid?.className).toContain("grid-cols-1");
-    expect(grid?.className).toContain("md:grid-cols-2");
-    expect(grid?.className).toContain("lg:grid-cols-3");
-    expect(container.querySelector(".overflow-x-auto")).toBeNull();
-    expect(container.querySelector(".scrollbar-hide")).toBeNull();
+    const carousel = screen.getByRole("region", { name: "Influences carousel" });
+    expect(within(carousel).getAllByRole("article")).toHaveLength(9);
+    expect(container.querySelector('[class*="line-clamp"]')).toBeNull();
   });
 
   it("renders a brand mark on every card, accessible external links for URLs, and no outbound link on Ethos", () => {
@@ -113,24 +109,12 @@ describe("InspirationSection and InspirationCard", () => {
     expect(within(ethosContainer).getByText("Menu Philosophy")).toBeInTheDocument();
   });
 
-  it("toggles aria-expanded and reveals full unclamped copy on Read more / Show less", () => {
+  it("renders full unclamped description, highlight, and keyInsight on every card", () => {
     const casarre = inspirations[0];
-    render(<InspirationCard inspiration={casarre} index={0} />);
-    const toggle = screen.getByRole("button", { name: /read more/i });
-    const description = screen.getByText(casarre.description);
-    expect(toggle).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByText(casarre.keyInsight!)).not.toBeInTheDocument();
-    expect(description.className).toContain("line-clamp-4");
-
-    fireEvent.click(toggle);
-    expect(toggle).toHaveAttribute("aria-expanded", "true");
-    expect(toggle).toHaveTextContent("Show less");
+    const { container } = render(<InspirationCard inspiration={casarre} index={0} />);
+    expect(screen.getByText(casarre.description)).toBeInTheDocument();
+    expect(screen.getByText(casarre.highlight!)).toBeInTheDocument();
     expect(screen.getByText(casarre.keyInsight!)).toBeInTheDocument();
-    expect(description.className).not.toContain("line-clamp-4");
-
-    fireEvent.click(toggle);
-    expect(toggle).toHaveAttribute("aria-expanded", "false");
-    expect(toggle).toHaveTextContent("Read more");
-    expect(screen.queryByText(casarre.keyInsight!)).not.toBeInTheDocument();
+    expect(container.querySelector('[class*="line-clamp"]')).toBeNull();
   });
 });

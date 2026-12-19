@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { motion } from "framer-motion";
 import type { Inspiration, InspirationBrandMark } from "@/data/types";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -66,8 +66,6 @@ const renderBrandMark = (brandMark: InspirationBrandMark | undefined, name: stri
 
 export const InspirationCard = ({ inspiration, index }: Props) => {
   const shouldReduceMotion = useReducedMotion();
-  const [expanded, setExpanded] = useState(false);
-  const detailsId = useId();
   const linkLabel = inspiration.handle ?? inspiration.name;
 
   return (
@@ -76,7 +74,7 @@ export const InspirationCard = ({ inspiration, index }: Props) => {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.4, delay: index * 0.06, ease: [0.22, 1, 0.36, 1] }}
-      className="bg-white/75 border border-border/70 rounded-xl p-6 flex flex-col justify-between shadow-[0_2px_10px_rgba(28,25,23,0.025)] hover:border-amber/30 hover:shadow-[0_6px_20px_rgba(28,25,23,0.05)] transition-all duration-200 break-words"
+      className="flex flex-col justify-between flex-shrink-0 w-72 max-w-[calc(100vw-2rem)] sm:max-w-none snap-start bg-white/75 border border-border/70 rounded-xl p-6 shadow-[0_2px_10px_rgba(28,25,23,0.025)] hover:border-amber/30 hover:shadow-[0_6px_20px_rgba(28,25,23,0.05)] transition-all duration-200 break-words"
     >
       <div>
         <div className="flex items-center gap-3 mb-2">
@@ -107,34 +105,25 @@ export const InspirationCard = ({ inspiration, index }: Props) => {
           ) : null}
         </div>
 
-        <p className={`text-sm text-text-secondary leading-relaxed mb-3.5 ${expanded ? "" : "line-clamp-4"}`}>
+        <p className="text-sm text-text-secondary leading-relaxed">
           {inspiration.description}
         </p>
-
-        {inspiration.highlight && (
-          <p className={`text-xs text-text-secondary/90 italic mb-3 ${expanded ? "" : "line-clamp-2"}`}>
-            {inspiration.highlight}
-          </p>
-        )}
-
-        {inspiration.keyInsight && expanded && (
-          <div id={detailsId} className="text-sm leading-relaxed text-warm-brown border-t border-border/60 pt-3 mt-1">
-            {inspiration.keyInsight}
-          </div>
-        )}
       </div>
 
-      <div className="mt-4 pt-1">
-        <button
-          type="button"
-          onClick={() => setExpanded((prev) => !prev)}
-          aria-expanded={expanded}
-          aria-controls={inspiration.keyInsight ? detailsId : undefined}
-          className="inline-flex items-center py-1.5 px-1 -mx-1 text-xs font-medium text-text-secondary hover:text-amber transition-colors rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
-        >
-          {expanded ? "Show less" : "Read more"}
-        </button>
-      </div>
+      {(inspiration.highlight || inspiration.keyInsight) && (
+        <div className="mt-4 pt-3 border-t border-border/60 space-y-2.5">
+          {inspiration.highlight && (
+            <p className="text-xs text-text-secondary/90 italic leading-relaxed">
+              {inspiration.highlight}
+            </p>
+          )}
+          {inspiration.keyInsight && (
+            <p className="text-sm leading-relaxed text-warm-brown">
+              {inspiration.keyInsight}
+            </p>
+          )}
+        </div>
+      )}
     </motion.article>
   );
 };

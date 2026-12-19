@@ -245,8 +245,8 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
           fillOpacity={0.7}
         />
         <text
-          x={SANTO_DOMINGO.x + 8}
-          y={SANTO_DOMINGO.y + 4}
+          x={SANTO_DOMINGO.x + 4}
+          y={SANTO_DOMINGO.y + 15}
           fill="#6E3A12"
           fillOpacity={0.45}
           fontSize="7.5"

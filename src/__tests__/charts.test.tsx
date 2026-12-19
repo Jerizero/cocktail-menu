@@ -6,6 +6,8 @@ import { DrinkRadar } from "@/components/charts/DrinkRadar";
 import { FlavorScatter, computeLabelPlacements, getPosition, estimateLabelRect } from "@/components/charts/FlavorScatter";
 import { DimensionalHeatmap } from "@/components/charts/DimensionalHeatmap";
 import { DimensionalSection } from "@/components/sections/DimensionalSection";
+import { DRMap } from "@/components/ui/DRMap";
+import { SpiritBars } from "@/components/charts/SpiritBars";
 
 const mockOpenDrinkModal = vi.fn();
 let mockIsMobile = false;
@@ -90,6 +92,20 @@ describe("DrinkRadar & DimensionalHeatmap", () => {
     expect(Math.hypot(lx - sx, ly - sy)).toBeGreaterThan(24);
   });
 
+  it("renders widened DimensionalHeatmap spacing and canonical accented row labels", () => {
+    const { container } = render(<DimensionalHeatmap />);
+    const svg = container.querySelector("svg");
+    expect(svg).toHaveClass("max-w-[780px]");
+    const viewBoxWidth = Number(svg?.getAttribute("viewBox")?.split(" ")[2]);
+    const headerXs = DIMENSIONS.map((d) => Number(screen.getByText(d.label).getAttribute("x")));
+    const colSteps = headerXs.slice(1).map((x, i) => x - headerXs[i]);
+    for (const step of colSteps) expect(step).toBeGreaterThanOrEqual(76);
+    expect(viewBoxWidth).toBeGreaterThanOrEqual(DIMENSIONS.length * colSteps[0] + 116);
+    for (const drink of drinks) {
+      expect(screen.getByText(getShortName(drink))).toBeInTheDocument();
+    }
+  });
+
   it("uses role=group on mobile heatmap and wires openDrinkModal and computed ranges in DimensionalSection", () => {
     mockIsMobile = true;
     const { unmount } = render(<DimensionalHeatmap onSelectDrink={mockOpenDrinkModal} />);
@@ -110,5 +126,29 @@ describe("DrinkRadar & DimensionalHeatmap", () => {
     expect(screen.queryByText(/Piña Colada/)).not.toBeInTheDocument();
     fireEvent.click(screen.getAllByRole("button", { name: "Sueño" })[0]);
     expect(mockOpenDrinkModal).toHaveBeenCalledWith(1);
+  });
+});
+
+describe("DRMap", () => {
+  it("places Santo Domingo below the southern coastline stroke (y > 175)", () => {
+    render(<DRMap activeRegion={null} onSelectRegion={vi.fn()} />);
+    expect(Number(screen.getByText("Santo Domingo").getAttribute("y"))).toBeGreaterThan(175);
+  });
+});
+
+describe("SpiritBars", () => {
+  it("displays 13 Drinks and 16 spirit uses on separate lines without a middle dot", () => {
+    render(<SpiritBars />);
+    const drinksLabel = screen.getByText("13 Drinks");
+    const usesLabel = screen.getByText("16 spirit uses");
+    expect(drinksLabel).toBeInTheDocument();
+    expect(usesLabel).toBeInTheDocument();
+    expect(Number(usesLabel.getAttribute("y"))).toBeGreaterThan(Number(drinksLabel.getAttribute("y")));
+    expect(screen.queryByText(/16 Drinks/)).not.toBeInTheDocument();
+    const centerGroup = screen.getByTestId("spirit-donut-center");
+    const centerTexts = Array.from(centerGroup.querySelectorAll("text")).map((el) => el.textContent?.trim() ?? "");
+    expect(centerTexts).toEqual(["10", "Spirits", "13 Drinks", "16 spirit uses"]);
+    expect(drinksLabel.textContent).not.toContain("·");
+    expect(usesLabel.textContent).not.toContain("·");
   });
 });

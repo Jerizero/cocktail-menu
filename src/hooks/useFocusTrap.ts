@@ -25,6 +25,8 @@ export interface UseFocusTrapOptions {
   onEscape?: () => void;
   /** CSS selector for background landmarks to mark inert while active. */
   inertSelector?: string;
+  /** Optional ref checked during cleanup; when false, skips restoring focus. */
+  shouldRestoreFocusRef?: RefObject<boolean>;
 }
 
 function getFocusableElements(container: HTMLElement): HTMLElement[] {
@@ -48,6 +50,7 @@ export const useFocusTrap = ({
   initialFocusRef,
   onEscape,
   inertSelector = "header, main, footer",
+  shouldRestoreFocusRef,
 }: UseFocusTrapOptions): void => {
   const onEscapeRef = useRef(onEscape);
 
@@ -123,10 +126,12 @@ export const useFocusTrap = ({
       }
     };
 
-    document.addEventListener("keydown", handleKeyDown);
+    const shouldRestoreFocus = () => shouldRestoreFocusRef?.current !== false;
+
+    window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("keydown", handleKeyDown);
 
       // Restore inert state BEFORE returning focus so triggerRef inside <header> is focusable
       inertedElements.forEach((el) => {
@@ -134,8 +139,10 @@ export const useFocusTrap = ({
         el.removeAttribute("inert");
       });
 
-      const restoreTarget = triggerEl ?? previouslyFocused;
-      restoreTarget?.focus({ preventScroll: true });
+      if (shouldRestoreFocus()) {
+        const restoreTarget = triggerEl ?? previouslyFocused;
+        restoreTarget?.focus({ preventScroll: true });
+      }
     };
-  }, [active, containerRef, triggerRef, initialFocusRef, inertSelector]);
+  }, [active, containerRef, triggerRef, initialFocusRef, inertSelector, shouldRestoreFocusRef]);
 };

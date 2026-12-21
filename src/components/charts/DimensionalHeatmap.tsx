@@ -16,9 +16,9 @@ interface Props {
 
 // --- SVG Heatmap (Desktop) ---
 
-const CELL_W = 64;
+const CELL_W = 76;
 const CELL_H = 36;
-const ROW_LABEL_W = 100;
+const ROW_LABEL_W = 116;
 const COL_HEADER_H = 44;
 const PADDING = 8;
 
@@ -29,7 +29,9 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
   const idPrefix = useId();
   const shouldReduceMotion = useReducedMotion();
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
+  const [focusedRow, setFocusedRow] = useState<number | null>(null);
   const [hoveredCol, setHoveredCol] = useState<number | null>(null);
+  const [focusedCol, setFocusedCol] = useState<number | null>(null);
   const isInteractive = Boolean(onSelectDrink);
   const isDimensionInteractive = Boolean(onSelectDimension);
 
@@ -50,7 +52,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
   return (
     <svg
       viewBox={`0 0 ${SVG_W} ${SVG_H}`}
-      className="w-full max-w-[700px] overflow-visible"
+      className="w-full max-w-[780px] overflow-visible"
       role="group"
       aria-label={ariaLabel}
     >
@@ -60,6 +62,8 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
         const x = cellX + CELL_W / 2;
         const isActive = activeDimension === colIdx;
         const isColHovered = hoveredCol === colIdx;
+        const isColFocused = focusedCol === colIdx;
+        const isColActive = isColHovered || isColFocused;
         return (
           <g
             key={dim.key}
@@ -70,6 +74,8 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
             onClick={isDimensionInteractive ? () => handleColClick(colIdx) : undefined}
             onMouseEnter={isDimensionInteractive ? () => setHoveredCol(colIdx) : undefined}
             onMouseLeave={isDimensionInteractive ? () => setHoveredCol(null) : undefined}
+            onFocus={isDimensionInteractive ? () => setFocusedCol(colIdx) : undefined}
+            onBlur={isDimensionInteractive ? () => setFocusedCol((p) => (p === colIdx ? null : p)) : undefined}
             onKeyDown={
               isDimensionInteractive
                 ? (e) => {
@@ -81,11 +87,6 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
                 : undefined
             }
             style={{ cursor: isDimensionInteractive ? "pointer" : "default" }}
-            className={
-              isDimensionInteractive
-                ? "focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2"
-                : undefined
-            }
           >
             <rect
               x={cellX + 2}
@@ -93,10 +94,10 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
               width={CELL_W - 4}
               height={COL_HEADER_H - 12}
               rx={6}
-              fill={isActive ? "#FEF3C7" : isColHovered ? "#FFFBEB" : "transparent"}
-              stroke={isActive ? "#A94E0F" : "transparent"}
-              strokeWidth={1}
-              strokeOpacity={isActive ? 0.45 : 0}
+              fill={isActive ? "#FEF3C7" : isColActive ? "#FFFBEB" : "transparent"}
+              stroke={isColFocused ? "#6E3A12" : isActive ? "#A94E0F" : "transparent"}
+              strokeWidth={isColFocused ? 2 : 1}
+              strokeOpacity={isColFocused ? 1 : isActive ? 0.45 : 0}
             />
             <text
               x={x}
@@ -104,8 +105,8 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
               textAnchor="middle"
               dominantBaseline="middle"
               className="text-[12px] font-semibold select-none"
-              fill={isActive || isColHovered ? "#8C4310" : "#6E3A12"}
-              opacity={activeDimension != null && !isActive && !isColHovered ? 0.4 : 1}
+              fill={isActive || isColActive ? "#8C4310" : "#6E3A12"}
+              opacity={activeDimension != null && !isActive && !isColActive ? 0.4 : 1}
             >
               {dim.label}
             </text>
@@ -134,6 +135,8 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
       {drinks.map((drink, rowIdx) => {
         const y = COL_HEADER_H + rowIdx * CELL_H + PADDING;
         const isHovered = hoveredRow === rowIdx;
+        const isFocused = focusedRow === rowIdx;
+        const isRowActive = isHovered || isFocused;
         const labelId = `${idPrefix}-row-${drink.id}-label`;
         const descId = `${idPrefix}-row-${drink.id}-desc`;
         const rowDescription = DIMENSIONS.map(
@@ -145,9 +148,10 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
             key={drink.id}
             onMouseEnter={() => setHoveredRow(rowIdx)}
             onMouseLeave={() => setHoveredRow(null)}
+            onFocus={isInteractive ? () => setFocusedRow(rowIdx) : undefined}
+            onBlur={isInteractive ? () => setFocusedRow((p) => (p === rowIdx ? null : p)) : undefined}
             onClick={isInteractive ? () => handleRowClick(drink.id) : undefined}
             style={{ cursor: isInteractive ? "pointer" : "default" }}
-            className={isInteractive ? "focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2" : undefined}
             role={isInteractive ? "button" : undefined}
             tabIndex={isInteractive ? 0 : undefined}
             aria-labelledby={isInteractive ? labelId : undefined}
@@ -161,7 +165,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
           >
             <desc id={descId}>{rowDescription}</desc>
             {/* Row highlight background */}
-            {isHovered && (
+            {isRowActive && (
               <motion.rect
                 x={PADDING}
                 y={y}
@@ -182,7 +186,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
               y={y + CELL_H / 2}
               dominantBaseline="middle"
               className="text-[12px] font-medium"
-              fill={isHovered ? "#8C4310" : "#6E3A12"}
+              fill={isRowActive ? "#8C4310" : "#6E3A12"}
             >
               {getShortName(drink)}
             </text>
@@ -227,6 +231,21 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
                 </g>
               );
             })}
+
+            {/* Keyboard focus perimeter stroke */}
+            {isFocused && (
+              <rect
+                x={PADDING}
+                y={y}
+                width={SVG_W - PADDING * 2}
+                height={CELL_H}
+                rx={4}
+                fill="none"
+                stroke="#6E3A12"
+                strokeWidth={2}
+                className="pointer-events-none"
+              />
+            )}
           </g>
         );
       })}
@@ -303,7 +322,7 @@ const MobileHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: Pr
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => onSelectDimension(idx === null || isActive ? null : idx)}
-                className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-1 cursor-pointer ${
+                className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs border transition-colors cursor-pointer ${
                   isActive
                     ? "bg-amber border-amber text-cream font-semibold shadow-sm"
                     : "bg-amber-50/80 border-amber-200/80 text-warm-brown font-medium hover:bg-amber-100/70"
@@ -330,7 +349,7 @@ const MobileHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: Pr
             : {})}
           className={`w-full text-left p-3 rounded-card bg-amber-50/50 border border-amber-100${
             isInteractive
-              ? " hover:bg-amber-100/60 active:bg-amber-100 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1917] focus-visible:ring-offset-2"
+              ? " hover:bg-amber-100/60 active:bg-amber-100 transition-colors cursor-pointer"
               : ""
           }`}
         >

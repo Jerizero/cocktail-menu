@@ -156,6 +156,7 @@ const Annotation = ({
 const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
   const shouldReduceMotion = useReducedMotion();
   const [hoveredId, setHoveredId] = useState<number | null>(null);
+  const [focusedId, setFocusedId] = useState<number | null>(null);
   const labelPlacements = useMemo(() => computeLabelPlacements(), []);
 
   const centerX = PLOT_W / 2;
@@ -206,19 +207,22 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
           const pos = getPosition(drink);
           const color = CATEGORY_COLORS[drink.category];
           const isHovered = hoveredId === drink.id;
+          const isFocused = focusedId === drink.id;
+          const isActive = isHovered || isFocused;
           const isSelected = selectedId === drink.id;
           const hasSelection = selectedId != null;
-          // Dimming: if something is selected, unselected+unhovered dots dim to 0.3
-          const baseOpacity = hasSelection && !isSelected && !isHovered ? 0.3 : isHovered || isSelected ? 0.9 : 0.65;
+          // Dimming: if something is selected, unselected+inactive dots dim to 0.3
+          const baseOpacity = hasSelection && !isSelected && !isActive ? 0.3 : isActive || isSelected ? 0.9 : 0.65;
 
           return (
             <g
               key={drink.id}
               onMouseEnter={() => setHoveredId(drink.id)}
               onMouseLeave={() => setHoveredId(null)}
+              onFocus={() => setFocusedId(drink.id)}
+              onBlur={() => setFocusedId((prev) => (prev === drink.id ? null : prev))}
               onClick={() => onSelectDrink?.(drink.id)}
               style={{ cursor: onSelectDrink ? "pointer" : "default" }}
-              className="focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2"
               role="button"
               tabIndex={0}
               aria-pressed={isSelected}
@@ -255,14 +259,26 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
                   opacity={0.8}
                 />
               )}
+              {/* Keyboard focus ring */}
+              {isFocused && (
+                <circle
+                  cx={pos.x}
+                  cy={pos.y}
+                  r={pos.r + 4}
+                  fill="none"
+                  stroke="#6E3A12"
+                  strokeWidth={2}
+                  className="pointer-events-none"
+                />
+              )}
               <motion.circle
                 cx={pos.x}
                 cy={pos.y}
                 r={pos.r}
                 fill={color}
                 fillOpacity={baseOpacity}
-                stroke={isSelected ? "#6E3A12" : isHovered ? "#6E3A12" : color}
-                strokeWidth={isSelected || isHovered ? 2 : 1}
+                stroke={isSelected || isActive ? "#6E3A12" : color}
+                strokeWidth={isSelected || isActive ? 2 : 1}
                 initial={
                   shouldReduceMotion
                     ? {}
@@ -287,6 +303,8 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
           const placement = labelPlacements.find((p) => p.drinkId === drink.id);
           if (!placement) return null;
 
+          const isLabelActive = hoveredId === drink.id || focusedId === drink.id;
+
           return (
             <text
               key={`label-${drink.id}`}
@@ -295,8 +313,8 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
               textAnchor={placement.anchor}
               dominantBaseline="middle"
               className="text-[11px] font-medium pointer-events-none"
-              fill={hoveredId === drink.id ? "#6E3A12" : "#8C4310"}
-              opacity={hoveredId === drink.id ? 1 : 0.85}
+              fill={isLabelActive ? "#6E3A12" : "#8C4310"}
+              opacity={isLabelActive ? 1 : 0.85}
             >
               {getShortName(drink)}
             </text>
@@ -341,6 +359,7 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
 
 const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
   const shouldReduceMotion = useReducedMotion();
+  const [focusedId, setFocusedId] = useState<number | null>(null);
   const isInteractive = Boolean(onSelectDrink);
   const MOBILE_W = 360;
   const MOBILE_H = 320;
@@ -383,15 +402,17 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
             const pos = getMobilePos(drink);
             const color = CATEGORY_COLORS[drink.category];
             const isSelected = selectedId === drink.id;
+            const isFocused = focusedId === drink.id;
             const hasSelection = selectedId != null;
-            const dotOpacity = hasSelection && !isSelected ? 0.3 : isSelected ? 0.9 : 0.65;
+            const dotOpacity = hasSelection && !isSelected && !isFocused ? 0.3 : isSelected || isFocused ? 0.9 : 0.65;
 
             return (
               <g
                 key={drink.id}
+                onFocus={isInteractive ? () => setFocusedId(drink.id) : undefined}
+                onBlur={isInteractive ? () => setFocusedId((prev) => (prev === drink.id ? null : prev)) : undefined}
                 onClick={isInteractive ? () => onSelectDrink?.(drink.id) : undefined}
                 style={{ cursor: isInteractive ? "pointer" : "default" }}
-                className={isInteractive ? "focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2" : undefined}
                 role={isInteractive ? "button" : undefined}
                 tabIndex={isInteractive ? 0 : undefined}
                 aria-pressed={isInteractive ? isSelected : undefined}
@@ -410,14 +431,17 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
                   r={pos.r + 8}
                   fill="transparent"
                 />
+                {isFocused && (
+                  <circle cx={pos.x} cy={pos.y} r={pos.r + 4} fill="none" stroke="#6E3A12" strokeWidth={2} className="pointer-events-none" />
+                )}
                 <motion.circle
                   cx={pos.x}
                   cy={pos.y}
                   r={pos.r}
                   fill={color}
                   fillOpacity={dotOpacity}
-                  stroke={isSelected ? "#6E3A12" : color}
-                  strokeWidth={isSelected ? 2 : 1}
+                  stroke={isSelected || isFocused ? "#6E3A12" : color}
+                  strokeWidth={isSelected || isFocused ? 2 : 1}
                   initial={shouldReduceMotion ? {} : { r: 0 }}
                   animate={{ r: pos.r, fillOpacity: dotOpacity }}
                   transition={{

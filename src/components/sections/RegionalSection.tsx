@@ -2,6 +2,7 @@
 
 import { useState, forwardRef } from "react";
 import { AnimatePresence, type Variants } from "framer-motion";
+import { ArrowRight } from "@/components/ui/Icons";
 import { PopLayoutPanel, POP_ENTER_EASE_SMOOTH, POP_EXIT } from "@/components/ui/PopLayoutPanel";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -47,9 +48,10 @@ const RegionDetail = forwardRef<HTMLDivElement, { regionId: Region }>(function R
           <button
             type="button"
             onClick={() => openDrinkModal(drink.id)}
-            className="text-amber font-semibold hover:text-amber-700 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-amber font-semibold hover:text-amber-700 transition-colors cursor-pointer"
           >
-            {drink.name} →
+            <span>{drink.name}</span>
+            <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
       </div>

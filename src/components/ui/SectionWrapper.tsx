@@ -47,6 +47,7 @@ export const SectionWrapper = ({
   const inner = (
     <motion.section
       id={id}
+      tabIndex={-1}
       initial={false}
       animate={{ opacity: 1 }}
       transition={noAnimate ? { duration: 0 } : { duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
@@ -56,6 +57,7 @@ export const SectionWrapper = ({
         PADDING_CLASSES[padding],
         // Preserve fixed-header anchor offset on every wrapped section (e.g. #philosophy)
         "scroll-mt-14 lg:scroll-mt-16",
+        "focus:outline-none",
         className
       )}
     >

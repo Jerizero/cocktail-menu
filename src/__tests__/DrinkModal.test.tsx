@@ -11,6 +11,7 @@ import type { Drink } from "@/data/types";
 beforeEach(() => {
   Object.defineProperty(window, "matchMedia", {
     writable: true,
+    configurable: true,
     value: vi.fn().mockImplementation((query: string) => ({
       matches: false,
       media: query,
@@ -294,7 +295,9 @@ describe("MenuSection modal focus restoration", () => {
     const closeBtn = screen.getByRole("button", { name: "Close" });
     fireEvent.click(closeBtn);
 
-    expect(window.location.hash).toBe("");
+    await waitFor(() => {
+      expect(window.location.hash).toBe("");
+    });
     expect(document.activeElement).toBe(cardBtn);
     expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true });
 
@@ -303,7 +306,9 @@ describe("MenuSection modal focus restoration", () => {
     fireEvent.click(cardBtn!);
     fireEvent.keyDown(document, { key: "Escape" });
 
-    expect(window.location.hash).toBe("");
+    await waitFor(() => {
+      expect(window.location.hash).toBe("");
+    });
     expect(document.activeElement).toBe(cardBtn);
     expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true });
 
@@ -313,7 +318,9 @@ describe("MenuSection modal focus restoration", () => {
     const backdrop = screen.getByTestId("drink-modal-backdrop");
     fireEvent.click(backdrop);
 
-    expect(window.location.hash).toBe("");
+    await waitFor(() => {
+      expect(window.location.hash).toBe("");
+    });
     expect(document.activeElement).toBe(cardBtn);
     expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true });
   });
@@ -381,7 +388,7 @@ describe("MenuSection modal focus restoration", () => {
     expect(document.activeElement).toBe(cardBtn);
   });
 
-  it("marks the exiting dialog shell inert and does not reopen on ArrowLeft, ArrowRight, or swipe during exit", () => {
+  it("marks the exiting dialog shell inert and does not reopen on ArrowLeft, ArrowRight, or swipe during exit", async () => {
     render(
       <DrinkNavigationProvider>
         <MenuSection />
@@ -403,8 +410,10 @@ describe("MenuSection modal focus restoration", () => {
     const closeBtn = screen.getByRole("button", { name: "Close" });
     fireEvent.click(closeBtn);
 
-    expect(window.location.hash).toBe("");
     expect(document.activeElement).toBe(cardBtn);
+    await waitFor(() => {
+      expect(window.location.hash).toBe("");
+    });
 
     // Exiting dialog shell must immediately become inert so Tab skips its fading controls
     const exitingDialog = document.querySelector<HTMLElement>('[role="dialog"]');
@@ -430,6 +439,12 @@ describe("MenuSection modal focus restoration", () => {
     expect(document.activeElement).toBe(cardBtn);
     expect(document.querySelector('[role="dialog"]:not([inert])')).toBeNull();
   });
+});
+
+afterEach(() => {
+  document.body.style.position = "";
+  document.body.style.top = "";
+  document.body.style.width = "";
 });
 
 describe("DrinkModal instructions", () => {
@@ -543,6 +558,65 @@ describe("DrinkModal instructions", () => {
 
     fireEvent.keyDown(document, { key: "Escape" });
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("DrinkModal", () => {
+  it("renders accessible Previous, Next, and Close buttons with Lucide SVG icons", () => {
+    const onClose = vi.fn();
+    const onPrev = vi.fn();
+    const onNext = vi.fn();
+
+    render(
+      <DrinkModal
+        drink={drinks[0]}
+        onClose={onClose}
+        onPrev={onPrev}
+        onNext={onNext}
+        hasPrev={true}
+        hasNext={true}
+      />,
+    );
+
+    const prevButtons = screen.getAllByRole("button", { name: "Previous drink" });
+    const nextButtons = screen.getAllByRole("button", { name: "Next drink" });
+    const closeButton = screen.getByRole("button", { name: "Close" });
+
+    for (const button of [...prevButtons, ...nextButtons, closeButton]) {
+      const svg = button.querySelector("svg");
+      expect(svg).toBeInTheDocument();
+      expect(svg).toHaveAttribute("aria-hidden", "true");
+      expect(svg).toHaveAttribute("stroke-width", "1.75");
+      expect(svg).toHaveAttribute("viewBox", "0 0 24 24");
+    }
+
+    fireEvent.click(prevButtons[0]);
+    expect(onPrev).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(nextButtons[0]);
+    expect(onNext).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(closeButton);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("omits Previous and Next buttons when navigation is unavailable", () => {
+    render(
+      <DrinkModal
+        drink={drinks[0]}
+        onClose={vi.fn()}
+        hasPrev={false}
+        hasNext={false}
+      />,
+    );
+
+    expect(
+      screen.queryByRole("button", { name: "Previous drink" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Next drink" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
   });
 });
 

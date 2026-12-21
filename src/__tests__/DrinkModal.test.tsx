@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, within, fireEvent, act } from "@testing-library/react";
+import { render, screen, within, fireEvent, act, waitFor } from "@testing-library/react";
 import { DrinkModal } from "@/components/ui/DrinkModal";
 import { MenuSection } from "@/components/sections/MenuSection";
 import { DrinkNavigationProvider, useDrinkNavigation } from "@/hooks/useDrinkNavigation";
@@ -52,6 +52,7 @@ beforeEach(() => {
   });
   Object.defineProperty(window, "matchMedia", {
     writable: true,
+    configurable: true,
     value: vi.fn().mockImplementation((query: string) => ({
       matches: true,
       media: query,
@@ -249,7 +250,7 @@ describe("DrinkModal", () => {
 });
 
 describe("MenuSection focus capture and restoration", () => {
-  it("restores focus to the triggering DrinkCard button on Escape and Close click", () => {
+  it("restores focus to the triggering DrinkCard button on Escape and Close click", async () => {
     render(<DrinkNavigationProvider><MenuSection /></DrinkNavigationProvider>);
 
     const firstDrink = aperitivos[0];
@@ -259,7 +260,9 @@ describe("MenuSection focus capture and restoration", () => {
     expect(screen.getByRole("dialog", { name: firstDrink.name })).toBeInTheDocument();
 
     fireEvent.keyDown(document, { key: "Escape" });
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
     expect(document.activeElement).toBe(cardButton);
 
     fireEvent.click(cardButton);
@@ -267,11 +270,19 @@ describe("MenuSection focus capture and restoration", () => {
     expect(document.activeElement).toBe(closeBtn);
     const activeSpy = vi.spyOn(document, "activeElement", "get").mockReturnValue(closeBtn);
     const connectedSpy = vi.spyOn(closeBtn, "isConnected", "get").mockReturnValue(true);
-    try { fireEvent.click(closeBtn); } finally { activeSpy.mockRestore(); connectedSpy.mockRestore(); }
+    try {
+      fireEvent.click(closeBtn);
+      await waitFor(() => {
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      });
+    } finally {
+      activeSpy.mockRestore();
+      connectedSpy.mockRestore();
+    }
     expect(document.activeElement).toBe(cardButton);
   });
 
-  it("restores focus to the original DrinkCard after navigating Next/Previous and closing", () => {
+  it("restores focus to the original DrinkCard after navigating Next/Previous and closing", async () => {
     render(<DrinkNavigationProvider><MenuSection /></DrinkNavigationProvider>);
 
     const cardButton = screen.getByRole("button", { name: new RegExp(aperitivos[0].name, "i") });
@@ -290,7 +301,9 @@ describe("MenuSection focus capture and restoration", () => {
     expect(screen.getByRole("dialog", { name: aperitivos[0].name })).toBeInTheDocument();
 
     fireEvent.keyDown(document, { key: "Escape" });
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
     expect(document.activeElement).toBe(cardButton);
   });
 
@@ -310,11 +323,12 @@ describe("MenuSection focus capture and restoration", () => {
 
     expect(screen.getByRole("dialog", { name: targetDrink.name })).toBeInTheDocument();
     fireEvent.keyDown(document, { key: "Escape" });
+    act(() => { vi.advanceTimersByTime(50); });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(document.activeElement).toBe(triggerBtn);
   });
 
-  it("does not pull focus back to the original card if user focuses another control during exit", () => {
+  it("does not pull focus back to the original card if user focuses another control during exit", async () => {
     holdExit = true;
     const { rerender } = render(<DrinkNavigationProvider><MenuSection /></DrinkNavigationProvider>);
     const cardButton = screen.getByRole("button", { name: new RegExp(aperitivos[0].name, "i") });
@@ -323,6 +337,9 @@ describe("MenuSection focus capture and restoration", () => {
     expect(screen.getByRole("dialog", { name: aperitivos[0].name })).toBeInTheDocument();
 
     fireEvent.keyDown(document, { key: "Escape" });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    });
     const otherTab = screen.getByRole("tab", { name: /aperitivos/i });
     otherTab.focus();
     fireEvent.click(otherTab);
@@ -330,9 +347,17 @@ describe("MenuSection focus capture and restoration", () => {
 
     holdExit = false;
     rerender(<DrinkNavigationProvider><MenuSection /></DrinkNavigationProvider>);
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
     expect(document.activeElement).toBe(otherTab);
   });
+});
+
+afterEach(() => {
+  document.body.style.position = "";
+  document.body.style.top = "";
+  document.body.style.width = "";
 });
 
 describe("DrinkModal instructions", () => {
@@ -446,6 +471,65 @@ describe("DrinkModal instructions", () => {
 
     fireEvent.keyDown(document, { key: "Escape" });
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("DrinkModal", () => {
+  it("renders accessible Previous, Next, and Close buttons with Lucide SVG icons", () => {
+    const onClose = vi.fn();
+    const onPrev = vi.fn();
+    const onNext = vi.fn();
+
+    render(
+      <DrinkModal
+        drink={drinks[0]}
+        onClose={onClose}
+        onPrev={onPrev}
+        onNext={onNext}
+        hasPrev={true}
+        hasNext={true}
+      />,
+    );
+
+    const prevButtons = screen.getAllByRole("button", { name: "Previous drink" });
+    const nextButtons = screen.getAllByRole("button", { name: "Next drink" });
+    const closeButton = screen.getByRole("button", { name: "Close" });
+
+    for (const button of [...prevButtons, ...nextButtons, closeButton]) {
+      const svg = button.querySelector("svg");
+      expect(svg).toBeInTheDocument();
+      expect(svg).toHaveAttribute("aria-hidden", "true");
+      expect(svg).toHaveAttribute("stroke-width", "1.75");
+      expect(svg).toHaveAttribute("viewBox", "0 0 24 24");
+    }
+
+    fireEvent.click(prevButtons[0]);
+    expect(onPrev).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(nextButtons[0]);
+    expect(onNext).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(closeButton);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("omits Previous and Next buttons when navigation is unavailable", () => {
+    render(
+      <DrinkModal
+        drink={drinks[0]}
+        onClose={vi.fn()}
+        hasPrev={false}
+        hasNext={false}
+      />,
+    );
+
+    expect(
+      screen.queryByRole("button", { name: "Previous drink" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Next drink" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
   });
 });
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useCallback, useState } from "react";
 import { motion, useIsPresent } from "framer-motion";
+import { ChevronLeft, ChevronRight, X } from "@/components/ui/Icons";
 import { PopLayoutPanel, PopLayoutPresence, POP_ENTER_EASE_SMOOTH, POP_EXIT, POP_REDUCED } from "./PopLayoutPanel";
 import type { Drink } from "@/data/types";
 import { DrinkRadar } from "@/components/charts/DrinkRadar";
@@ -288,9 +289,7 @@ export const DrinkModal = ({ drink, onClose, onRestoreFocus, onPrev, onNext, has
             className="absolute top-4 right-4 z-20 p-2.5 sm:p-2 text-text-muted hover:text-text-primary transition-colors duration-200 rounded-full bg-cream/80 backdrop-blur-sm border border-border/40 hover:bg-cream-dark focus:outline-none focus:ring-2 focus:ring-amber/40"
             aria-label="Close"
           >
-            <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M4 4l12 12M4 16L16 4" />
-            </svg>
+            <X className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" focusable="false" />
           </button>
 
           {/* Scrollable recipe container */}
@@ -554,9 +553,7 @@ export const DrinkModal = ({ drink, onClose, onRestoreFocus, onPrev, onNext, has
                 aria-label="Previous drink"
                 className="min-h-[44px] min-w-[44px] px-3.5 sm:px-4 py-2 rounded-full border border-border bg-white/80 text-text-primary text-sm font-medium inline-flex items-center justify-center gap-1.5 shadow-sm hover:bg-cream-dark active:scale-[0.97] transition-all focus:outline-none focus:ring-2 focus:ring-amber/40 disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-text-secondary shrink-0">
-                  <polyline points="15 18 9 12 15 6" />
-                </svg>
+                <ChevronLeft className="w-4 h-4 text-text-secondary shrink-0" strokeWidth={1.75} aria-hidden="true" focusable="false" />
                 <span>Previous</span>
               </button>
 
@@ -577,9 +574,7 @@ export const DrinkModal = ({ drink, onClose, onRestoreFocus, onPrev, onNext, has
                 className="min-h-[44px] min-w-[44px] px-3.5 sm:px-4 py-2 rounded-full border border-border bg-white/80 text-text-primary text-sm font-medium inline-flex items-center justify-center gap-1.5 shadow-sm hover:bg-cream-dark active:scale-[0.97] transition-all focus:outline-none focus:ring-2 focus:ring-amber/40 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <span>Next</span>
-                <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-text-secondary shrink-0">
-                  <polyline points="9 18 15 12 9 6" />
-                </svg>
+                <ChevronRight className="w-4 h-4 text-text-secondary shrink-0" strokeWidth={1.75} aria-hidden="true" focusable="false" />
               </button>
             </footer>
           )}
@@ -593,9 +588,7 @@ export const DrinkModal = ({ drink, onClose, onRestoreFocus, onPrev, onNext, has
             className="pointer-events-auto hidden md:flex items-center justify-center absolute left-8 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-cream/80 backdrop-blur-sm border border-border/50 text-text-secondary hover:text-text-primary hover:bg-cream transition-all duration-200 shadow-lg focus:outline-none focus:ring-2 focus:ring-amber/40"
             aria-label="Previous drink"
           >
-            <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="M12 4l-6 6 6 6" />
-            </svg>
+            <ChevronLeft className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" focusable="false" />
           </button>
         )}
         {canNext && (
@@ -605,9 +598,7 @@ export const DrinkModal = ({ drink, onClose, onRestoreFocus, onPrev, onNext, has
             className="pointer-events-auto hidden md:flex items-center justify-center absolute right-8 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-cream/80 backdrop-blur-sm border border-border/50 text-text-secondary hover:text-text-primary hover:bg-cream transition-all duration-200 shadow-lg focus:outline-none focus:ring-2 focus:ring-amber/40"
             aria-label="Next drink"
           >
-            <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="M8 4l6 6-6 6" />
-            </svg>
+            <ChevronRight className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" focusable="false" />
           </button>
         )}
       </div>

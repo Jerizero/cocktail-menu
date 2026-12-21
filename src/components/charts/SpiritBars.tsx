@@ -231,6 +231,7 @@ export const SpiritBars = ({
     `${baseId}-legend-pattern-${spirit}`;
 
   const spiritCounts = useMemo(() => computeSpiritCounts(), []);
+  // Total spirit occurrences across drinks (used for arc proportions and center subtitle)
   const totalSpiritOccurrences = useMemo(
     () => spiritCounts.reduce((sum, s) => sum + s.count, 0),
     [spiritCounts],
@@ -507,39 +508,48 @@ export const SpiritBars = ({
         </g>
 
         {/* Center label */}
-        <text
-          aria-hidden="true"
-          x={CX}
-          y={CY - 8}
-          textAnchor="middle"
-          dominantBaseline="central"
-          className="text-[26px] font-bold tabular-nums"
-          fill="#6E3A12"
-        >
-          {uniqueSpirits}
-        </text>
-        <text
-          aria-hidden="true"
-          x={CX}
-          y={CY + 10}
-          textAnchor="middle"
-          dominantBaseline="central"
-          className="text-[10px] font-medium uppercase tracking-wider"
-          fill="#9A6A10"
-        >
-          Spirits
-        </text>
-        <text
-          aria-hidden="true"
-          x={CX}
-          y={CY + 24}
-          textAnchor="middle"
-          dominantBaseline="central"
-          className="text-[10px] font-medium tabular-nums"
-          fill="#8C4310"
-        >
-          {alcoholicDrinkCount} Drinks
-        </text>
+        <g data-testid="spirit-donut-center" aria-hidden="true">
+          <text
+            x={CX}
+            y={CY - 16}
+            textAnchor="middle"
+            dominantBaseline="central"
+            className="text-[26px] font-bold tabular-nums"
+            fill="#6E3A12"
+          >
+            {uniqueSpirits}
+          </text>
+          <text
+            x={CX}
+            y={CY + 3}
+            textAnchor="middle"
+            dominantBaseline="central"
+            className="text-[10px] font-medium uppercase tracking-wider"
+            fill="#9A6A10"
+          >
+            Spirits
+          </text>
+          <text
+            x={CX}
+            y={CY + 18}
+            textAnchor="middle"
+            dominantBaseline="central"
+            className="text-[10px] font-medium tabular-nums"
+            fill="#8C4310"
+          >
+            {alcoholicDrinkCount} Drinks
+          </text>
+          <text
+            x={CX}
+            y={CY + 31}
+            textAnchor="middle"
+            dominantBaseline="central"
+            className="text-[9px] font-normal tabular-nums"
+            fill="#78716C"
+          >
+            {totalSpiritOccurrences} spirit uses
+          </text>
+        </g>
       </svg>
 
       {/* Legend — patterned swatches matching each arc */}

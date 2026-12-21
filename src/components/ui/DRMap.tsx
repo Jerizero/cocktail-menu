@@ -61,7 +61,7 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
   const animate = isInView && !shouldReduceMotion;
   const [focusedRegion, setFocusedRegion] = useState<Region | null>(null);
   const strokeFor = (region: Region, activeColor: string) =>
-    focusedRegion === region ? "#1C1917" : activeRegion === region ? activeColor : "#A89F91";
+    focusedRegion === region ? "#1C1917" : activeRegion === region ? activeColor : "#78716C";
   const strokeWidthFor = (region: Region) =>
     focusedRegion === region ? 3 : activeRegion === region ? 2 : 1;
 
@@ -203,7 +203,6 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
           x="399"
           y="80"
           fill="#A94E0F"
-          fillOpacity={activeRegion === "samana" ? 0.9 : 0.6}
           fontSize="9"
           fontFamily="var(--font-sans)"
           fontWeight="600"
@@ -217,7 +216,6 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
           x="318"
           y="96"
           fill="#6E3A12"
-          fillOpacity={activeRegion === "tenares" ? 0.9 : 0.6}
           fontSize="9"
           fontFamily="var(--font-sans)"
           fontWeight="600"

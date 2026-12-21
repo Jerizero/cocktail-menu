@@ -13,6 +13,11 @@ interface Props {
   selectedId?: number | null;
 }
 
+// WCAG-compliant scatter dot opacity & label constants
+export const SCATTER_UNSELECTED_OPACITY = 0.71;
+export const SCATTER_MOBILE_DEFAULT_OPACITY = 0.95;
+export const SCATTER_UNSELECTED_MOBILE_TEXT = "#0C0A09";
+
 // Layout constants
 const MARGIN = { top: 50, right: 40, bottom: 50, left: 50 };
 const FULL_W = 640;
@@ -171,22 +176,22 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
     >
       <g transform={`translate(${MARGIN.left}, ${MARGIN.top})`}>
         {/* Quadrant labels */}
-        <text x={PLOT_W * 0.15} y={24} textAnchor="middle" className="text-[11px]" fill="#6E6862">
+        <text x={PLOT_W * 0.15} y={24} textAnchor="middle" className="text-[11px]" fill="var(--text-muted)">
           Sweet &amp; Light
         </text>
-        <text x={PLOT_W * 0.85} y={24} textAnchor="middle" className="text-[11px]" fill="#6E6862">
+        <text x={PLOT_W * 0.85} y={24} textAnchor="middle" className="text-[11px]" fill="var(--text-muted)">
           Dry &amp; Light
         </text>
-        <text x={PLOT_W * 0.15} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="#6E6862">
+        <text x={PLOT_W * 0.15} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="var(--text-muted)">
           Sweet &amp; Heavy
         </text>
-        <text x={PLOT_W * 0.85} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="#6E6862">
+        <text x={PLOT_W * 0.85} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="var(--text-muted)">
           Dry &amp; Heavy
         </text>
 
         {/* Axis lines through center */}
-        <line x1={0} y1={centerY} x2={PLOT_W} y2={centerY} stroke="#E7E5E4" strokeWidth={0.75} />
-        <line x1={centerX} y1={0} x2={centerX} y2={PLOT_H} stroke="#E7E5E4" strokeWidth={0.75} />
+        <line x1={0} y1={centerY} x2={PLOT_W} y2={centerY} stroke="var(--chart-grid)" strokeWidth={0.75} opacity={1} />
+        <line x1={centerX} y1={0} x2={centerX} y2={PLOT_H} stroke="var(--chart-grid)" strokeWidth={0.75} opacity={1} />
 
         {/* Axis labels */}
         <text x={0} y={centerY - 8} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310">
@@ -211,8 +216,8 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
           const isActive = isHovered || isFocused;
           const isSelected = selectedId === drink.id;
           const hasSelection = selectedId != null;
-          // Dimming: if something is selected, unselected+inactive dots dim to 0.3
-          const baseOpacity = hasSelection && !isSelected && !isActive ? 0.3 : isActive || isSelected ? 0.9 : 0.65;
+          const isUnselected = hasSelection && !isSelected && !isActive;
+          const baseOpacity = isUnselected ? SCATTER_UNSELECTED_OPACITY : isActive || isSelected ? 1 : 0.75;
 
           return (
             <g
@@ -278,7 +283,8 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
                 fill={color}
                 fillOpacity={baseOpacity}
                 stroke={isSelected || isActive ? "#6E3A12" : color}
-                strokeWidth={isSelected || isActive ? 2 : 1}
+                strokeOpacity={1}
+                strokeWidth={isSelected || isActive ? 2 : isUnselected ? 1.5 : 1}
                 initial={
                   shouldReduceMotion
                     ? {}
@@ -294,6 +300,7 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
                   ease: [0.22, 1, 0.36, 1],
                 }}
               />
+              {/* Desktop renders external short-name labels below rather than in-dot drink IDs */}
             </g>
           );
         })}
@@ -388,8 +395,8 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
       >
         <g transform={`translate(${M_MARGIN.left}, ${M_MARGIN.top})`}>
           {/* Axis lines */}
-          <line x1={0} y1={centerY} x2={M_PLOT_W} y2={centerY} stroke="#E7E5E4" strokeWidth={0.75} />
-          <line x1={centerX} y1={0} x2={centerX} y2={M_PLOT_H} stroke="#E7E5E4" strokeWidth={0.75} />
+          <line x1={0} y1={centerY} x2={M_PLOT_W} y2={centerY} stroke="var(--chart-grid)" strokeWidth={0.75} opacity={1} />
+          <line x1={centerX} y1={0} x2={centerX} y2={M_PLOT_H} stroke="var(--chart-grid)" strokeWidth={0.75} opacity={1} />
 
           {/* Axis labels */}
           <text x={0} y={-8} className="text-[9px] font-semibold" fill="#8C4310">Sweet</text>
@@ -404,7 +411,8 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
             const isSelected = selectedId === drink.id;
             const isFocused = focusedId === drink.id;
             const hasSelection = selectedId != null;
-            const dotOpacity = hasSelection && !isSelected && !isFocused ? 0.3 : isSelected || isFocused ? 0.9 : 0.65;
+            const isUnselected = hasSelection && !isSelected && !isFocused;
+            const dotOpacity = isUnselected ? SCATTER_UNSELECTED_OPACITY : isSelected || isFocused ? 1 : SCATTER_MOBILE_DEFAULT_OPACITY;
 
             return (
               <g
@@ -441,7 +449,8 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
                   fill={color}
                   fillOpacity={dotOpacity}
                   stroke={isSelected || isFocused ? "#6E3A12" : color}
-                  strokeWidth={isSelected || isFocused ? 2 : 1}
+                  strokeOpacity={1}
+                  strokeWidth={isSelected || isFocused ? 2 : isUnselected ? 1.5 : 1}
                   initial={shouldReduceMotion ? {} : { r: 0 }}
                   animate={{ r: pos.r, fillOpacity: dotOpacity }}
                   transition={{
@@ -456,7 +465,7 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
                   textAnchor="middle"
                   dominantBaseline="central"
                   className="text-[9px] font-bold pointer-events-none"
-                  fill="#FFFBEB"
+                  fill={isUnselected ? SCATTER_UNSELECTED_MOBILE_TEXT : "#FFFBEB"}
                 >
                   {drink.id}
                 </text>

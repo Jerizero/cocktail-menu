@@ -87,7 +87,7 @@ export const RnDSection = () => {
                             </p>
                           )}
                           {drink.openQuestions && (
-                            <p className="text-amber/80 text-xs leading-relaxed">
+                            <p className="text-amber text-xs leading-relaxed">
                               Open: {drink.openQuestions}
                             </p>
                           )}

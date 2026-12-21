@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { motion } from "framer-motion";
+import { ArrowRight } from "@/components/ui/Icons";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -70,9 +71,10 @@ export const RnDSection = () => {
                       <button
                         type="button"
                         onClick={() => openDrinkModal(drink.id)}
-                        className="font-serif text-text-primary text-sm hover:text-amber transition-colors text-left cursor-pointer"
+                        className="inline-flex items-center gap-1.5 font-serif text-text-primary text-sm hover:text-amber transition-colors text-left cursor-pointer"
                       >
-                        {drink.name} →
+                        <span>{drink.name}</span>
+                        <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                       </button>
                       <p className="text-text-muted text-xs mt-0.5">
                         {drink.subtitle}

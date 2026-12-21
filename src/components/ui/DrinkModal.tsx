@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useCallback, useState } from "react";
 import { motion } from "framer-motion";
+import { ChevronLeft, ChevronRight, X } from "@/components/ui/Icons";
 import { PopLayoutPanel, PopLayoutPresence, POP_ENTER_EASE_SMOOTH, POP_EXIT, POP_REDUCED } from "./PopLayoutPanel";
 import type { Drink } from "@/data/types";
 import { DrinkRadar } from "@/components/charts/DrinkRadar";
@@ -173,7 +174,11 @@ export const DrinkModal = ({
       }}
     >
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-text-primary/60 backdrop-blur-md" />
+      <div
+        aria-hidden="true"
+        onClick={onClose}
+        className="absolute inset-0 bg-text-primary/60 backdrop-blur-md"
+      />
 
       {/* Navigation arrows — hidden on mobile, replaced by swipe */}
       {hasPrev && onPrev && (
@@ -182,9 +187,7 @@ export const DrinkModal = ({
           className="hidden md:block absolute left-8 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-cream/80 backdrop-blur-sm border border-border/50 text-text-secondary hover:text-text-primary hover:bg-cream transition-all duration-200 shadow-lg"
           aria-label="Previous drink"
         >
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <path d="M12 4l-6 6 6 6" />
-          </svg>
+          <ChevronLeft className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
         </button>
       )}
       {hasNext && onNext && (
@@ -193,9 +196,7 @@ export const DrinkModal = ({
           className="hidden md:block absolute right-8 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-cream/80 backdrop-blur-sm border border-border/50 text-text-secondary hover:text-text-primary hover:bg-cream transition-all duration-200 shadow-lg"
           aria-label="Next drink"
         >
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <path d="M8 4l6 6-6 6" />
-          </svg>
+          <ChevronRight className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
         </button>
       )}
 
@@ -219,12 +220,10 @@ export const DrinkModal = ({
           {/* Close button */}
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 z-20 p-2.5 sm:p-2 text-text-muted hover:text-text-primary transition-colors duration-200 rounded-full hover:bg-cream-dark focus:outline-none focus:ring-2 focus:ring-amber/40"
+            className="absolute top-4 right-4 z-20 p-2.5 sm:p-2 text-text-muted hover:text-text-primary transition-colors duration-200 rounded-full hover:bg-cream-dark"
             aria-label="Close"
           >
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M4 4l12 12M4 16L16 4" />
-            </svg>
+            <X className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
           </button>
 
           {/* Hero area — large illustration + identity */}
@@ -271,13 +270,16 @@ export const DrinkModal = ({
               )}
 
               {/* Service style + glass */}
-              <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-3 gap-y-1.5 mt-4 text-sm text-text-secondary">
+              <div
+                data-testid="drink-modal-service-metadata"
+                className="flex flex-wrap items-center justify-center md:justify-start gap-x-4 gap-y-2 mt-4 text-sm text-text-secondary"
+              >
                 <span className="capitalize whitespace-nowrap">{drink.serviceStyle.replace(/-/g, ' ')}</span>
-                <span className="w-1 h-1 rounded-full bg-text-muted shrink-0" />
+                <span aria-hidden="true" className="h-3.5 w-px bg-border shrink-0" />
                 <span className="capitalize whitespace-nowrap">{drink.visual.glassType.replace(/-/g, ' ')} glass</span>
                 {drink.visual.garnish && (
                   <>
-                    <span className="w-1 h-1 rounded-full bg-text-muted shrink-0" />
+                    <span aria-hidden="true" className="hidden sm:block h-3.5 w-px bg-border shrink-0" />
                     <span className="text-text-muted text-xs">{drink.visual.garnish}</span>
                   </>
                 )}
@@ -458,9 +460,7 @@ export const DrinkModal = ({
                 className="min-h-[44px] px-3 inline-flex items-center gap-1.5 rounded-lg text-sm font-medium text-text-primary hover:bg-cream-dark disabled:opacity-40 disabled:pointer-events-none transition-colors"
                 aria-label="Previous drink"
               >
-                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                  <path d="M12 4l-6 6 6 6" />
-                </svg>
+                <ChevronLeft className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                 <span>Previous</span>
               </button>
               {typeof currentIndex === "number" &&
@@ -479,9 +479,7 @@ export const DrinkModal = ({
                 aria-label="Next drink"
               >
                 <span>Next</span>
-                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                  <path d="M8 4l6 6-6 6" />
-                </svg>
+                <ChevronRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>
           )}

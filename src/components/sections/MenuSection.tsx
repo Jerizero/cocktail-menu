@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence } from "framer-motion";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -12,46 +13,92 @@ import {
 } from "@/components/ui/CategoryTabs";
 import { DrinkCard } from "@/components/ui/DrinkCard";
 import { DrinkModal } from "@/components/ui/DrinkModal";
+import { DrinkNotFoundToast } from "@/components/ui/DrinkNotFoundToast";
 import { drinks } from "@/data/drinks";
-import type { Category, Drink } from "@/data/types";
-import { slugify } from "@/lib/utils";
+import type { Drink } from "@/data/types";
+import {
+  DRINK_HASH_PREFIX,
+  parseDrinkHash,
+  clearDrinkHash,
+} from "@/lib/drinkHash";
 import { useDrinkNavigation } from "@/hooks/useDrinkNavigation";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
+
+const emptySubscribe = () => () => {};
+const getClientHydrated = () => true;
+const getServerHydrated = () => false;
 
 export const MenuSection = () => {
   const [activeCategory, setActiveCategory] = useState<MenuFilter>("all");
   const [selectedDrink, setSelectedDrink] = useState<Drink | null>(null);
+  const [notFoundSlug, setNotFoundSlug] = useState<string | null>(null);
+  const pushedHistoryEntryRef = useRef(false);
   const { pendingDrinkId, clearPendingDrink } = useDrinkNavigation();
+  const isHydrated = useSyncExternalStore(
+    emptySubscribe,
+    getClientHydrated,
+    getServerHydrated
+  );
+  const shouldReduceMotion = useReducedMotion();
 
   const filtered = activeCategory === "all" ? drinks : drinks.filter((d) => d.category === activeCategory);
 
   const openDrink = useCallback((drink: Drink) => {
     setSelectedDrink(drink);
-    window.history.replaceState(null, "", `#drink-${drink.slug}`);
+    setNotFoundSlug(null);
+    const targetHash = `${DRINK_HASH_PREFIX}${drink.slug}`;
+    if (window.location.hash !== targetHash) {
+      window.history.pushState(null, "", targetHash);
+      pushedHistoryEntryRef.current = true;
+    }
   }, []);
 
   const closeDrink = useCallback(() => {
+    if (pushedHistoryEntryRef.current) {
+      pushedHistoryEntryRef.current = false;
+      window.history.back();
+      return;
+    }
     setSelectedDrink(null);
-    window.history.replaceState(null, "", window.location.pathname);
+    clearDrinkHash();
   }, []);
+
+  const handleBrowseMenu = useCallback(() => {
+    setNotFoundSlug(null);
+    const menuEl = document.getElementById("menu");
+    if (menuEl) {
+      menuEl.scrollIntoView({ behavior: shouldReduceMotion ? "auto" : "smooth" });
+    }
+  }, [shouldReduceMotion]);
 
   // Handle cross-section navigation: when another section requests a drink modal
   useEffect(() => {
     if (pendingDrinkId === null) return;
     const drink = drinks.find((d) => d.id === pendingDrinkId);
-    if (drink) {
+    if (!drink) {
+      const id = window.setTimeout(() => clearPendingDrink(), 0);
+      return () => window.clearTimeout(id);
+    }
+    let outerFrameId = 0;
+    let innerFrameId = 0;
+    outerFrameId = window.requestAnimationFrame(() => {
       setActiveCategory(drink.category);
-      // Small delay so category switch renders before modal opens
-      setTimeout(() => {
+      innerFrameId = window.requestAnimationFrame(() => {
         openDrink(drink);
         clearPendingDrink();
-      }, 100);
-    } else {
-      clearPendingDrink();
-    }
+      });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(outerFrameId);
+      window.cancelAnimationFrame(innerFrameId);
+    };
   }, [pendingDrinkId, clearPendingDrink, openDrink]);
 
   // Navigate between drinks within the same category
-  const currentIndex = selectedDrink ? filtered.findIndex(d => d.id === selectedDrink.id) : -1;
+  const currentIndex = selectedDrink
+    ? filtered.findIndex((d) => d.id === selectedDrink.id)
+    : -1;
   const hasPrev = currentIndex > 0;
   const hasNext = currentIndex >= 0 && currentIndex < filtered.length - 1;
 
@@ -59,7 +106,11 @@ export const MenuSection = () => {
     if (hasPrev) {
       const prev = filtered[currentIndex - 1];
       setSelectedDrink(prev);
-      window.history.replaceState(null, "", `#drink-${prev.slug}`);
+      window.history.replaceState(
+        window.history.state,
+        "",
+        `${DRINK_HASH_PREFIX}${prev.slug}`
+      );
     }
   }, [filtered, currentIndex, hasPrev]);
 
@@ -67,21 +118,96 @@ export const MenuSection = () => {
     if (hasNext) {
       const next = filtered[currentIndex + 1];
       setSelectedDrink(next);
-      window.history.replaceState(null, "", `#drink-${next.slug}`);
+      window.history.replaceState(
+        window.history.state,
+        "",
+        `${DRINK_HASH_PREFIX}${next.slug}`
+      );
     }
   }, [filtered, currentIndex, hasNext]);
 
-  // URL hash → open modal on load
+  // Sync URL hash on initial mount, hashchange, and browser back/forward (popstate)
   useEffect(() => {
-    const hash = window.location.hash;
-    if (hash.startsWith("#drink-")) {
-      const slug = hash.replace("#drink-", "");
-      const drink = drinks.find((d) => d.slug === slug || slugify(d.name) === slug);
-      if (drink) {
-        setActiveCategory(drink.category);
-        setSelectedDrink(drink);
-      }
+    let cancelled = false;
+    let preserveToastOnBack = false;
+
+    const initialMatch = parseDrinkHash(window.location.hash);
+    if (initialMatch.status === "found") {
+      const existingState =
+        window.history.state && typeof window.history.state === "object"
+          ? window.history.state
+          : {};
+      window.history.replaceState(
+        { ...existingState, drinkLanding: true },
+        ""
+      );
     }
+
+    const syncFromHash = (match = parseDrinkHash(window.location.hash)) => {
+      if (cancelled) return;
+
+      if (match.status === "found") {
+        if (preserveToastOnBack) {
+          pushedHistoryEntryRef.current = false;
+          setSelectedDrink(null);
+          clearDrinkHash();
+          return;
+        }
+        setActiveCategory(match.drink.category);
+        setSelectedDrink(match.drink);
+        setNotFoundSlug(null);
+      } else if (match.status === "not-found") {
+        setSelectedDrink(null);
+        if (pushedHistoryEntryRef.current) {
+          pushedHistoryEntryRef.current = false;
+          preserveToastOnBack = true;
+          window.history.back();
+        } else {
+          clearDrinkHash();
+        }
+        setNotFoundSlug(match.slug || "unknown");
+      } else {
+        setSelectedDrink(null);
+        if (!preserveToastOnBack) {
+          setNotFoundSlug(null);
+        }
+      }
+    };
+
+    const handlePopState = () => {
+      pushedHistoryEntryRef.current = false;
+      const match = parseDrinkHash(window.location.hash);
+      // Defer invalid #drink- handling to the accompanying hashchange event
+      // so replaceState does not clear the hash before hashchange can pop it.
+      if (match.status === "not-found") return;
+      syncFromHash(match);
+    };
+
+    const handleHashChange = () => {
+      const match = parseDrinkHash(window.location.hash);
+      const isDrinkLanding = Boolean(
+        window.history.state &&
+          typeof window.history.state === "object" &&
+          (window.history.state as { drinkLanding?: unknown }).drinkLanding
+      );
+      pushedHistoryEntryRef.current =
+        !isDrinkLanding &&
+        (match.status === "found" || match.status === "not-found");
+      syncFromHash(match);
+      if (preserveToastOnBack && match.status !== "not-found") {
+        preserveToastOnBack = false;
+      }
+    };
+
+    queueMicrotask(() => syncFromHash());
+    window.addEventListener("hashchange", handleHashChange);
+    window.addEventListener("popstate", handlePopState);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("hashchange", handleHashChange);
+      window.removeEventListener("popstate", handlePopState);
+    };
   }, []);
 
   return (
@@ -125,20 +251,42 @@ export const MenuSection = () => {
         ))}
       </div>
 
-      <AnimatePresence>
-        {selectedDrink && (
-          <DrinkModal
-            drink={selectedDrink}
-            onClose={closeDrink}
-            onPrev={goToPrev}
-            onNext={goToNext}
-            hasPrev={hasPrev}
-            hasNext={hasNext}
-            currentIndex={currentIndex}
-            totalCount={filtered.length}
-          />
+      {isHydrated &&
+        createPortal(
+          <>
+            <AnimatePresence>
+              {selectedDrink && (
+                <DrinkModal
+                  drink={selectedDrink}
+                  onClose={closeDrink}
+                  onPrev={goToPrev}
+                  onNext={goToNext}
+                  hasPrev={hasPrev}
+                  hasNext={hasNext}
+                  currentIndex={currentIndex}
+                  totalCount={filtered.length}
+                />
+              )}
+            </AnimatePresence>
+
+            <div
+              aria-live="polite"
+              aria-atomic="true"
+              className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+            >
+              <AnimatePresence>
+                {notFoundSlug !== null && (
+                  <DrinkNotFoundToast
+                    key={notFoundSlug}
+                    onDismiss={() => setNotFoundSlug(null)}
+                    onBrowseMenu={handleBrowseMenu}
+                  />
+                )}
+              </AnimatePresence>
+            </div>
+          </>,
+          document.body
         )}
-      </AnimatePresence>
     </SectionWrapper>
   );
 };

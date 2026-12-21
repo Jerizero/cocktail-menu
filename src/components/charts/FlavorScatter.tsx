@@ -382,10 +382,11 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
             const categoryLabel = CATEGORY_LABELS[drink.category];
             const isHovered = hoveredId === drink.id;
             const isFocused = focusedId === drink.id;
+            const isActive = isHovered || isFocused;
             const isSelected = selectedId === drink.id;
             const hasSelection = selectedId != null;
-            // Dimming: if something is selected, unselected+unhovered dots dim to 0.3
-            const baseOpacity = hasSelection && !isSelected && !isHovered && !isFocused ? 0.3 : isHovered || isSelected || isFocused ? 0.92 : 0.72;
+            // Dimming: if something is selected, unselected+inactive dots dim to 0.3
+            const baseOpacity = hasSelection && !isSelected && !isActive ? 0.3 : isActive || isSelected ? 0.92 : 0.72;
 
             return (
               <g
@@ -396,7 +397,6 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
                 onBlur={() => setFocusedId((prev) => (prev === drink.id ? null : prev))}
                 onClick={() => onSelectDrink?.(drink.id)}
                 style={{ cursor: onSelectDrink ? "pointer" : "default" }}
-                className="focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#92400E] focus-visible:outline-offset-2"
                 role="button"
                 tabIndex={0}
                 aria-pressed={isSelected}
@@ -430,8 +430,9 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
                       cy={pos.y}
                       r={pos.r + 4.5}
                       fill="none"
-                      stroke={isFocused || isSelected ? "#92400E" : color}
+                      stroke={isFocused || isSelected ? "#6E3A12" : color}
                       strokeWidth={2}
+                      className="pointer-events-none"
                     />
                   </motion.g>
                 )}
@@ -453,8 +454,8 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
                     r={pos.r}
                     fill={color}
                     fillOpacity={baseOpacity}
-                    stroke={isSelected || isHovered || isFocused ? "#6E3A12" : color}
-                    strokeWidth={isSelected || isHovered || isFocused ? 2 : 1}
+                    stroke={isSelected || isActive ? "#6E3A12" : color}
+                    strokeWidth={isSelected || isActive ? 2 : 1}
                   />
                 </motion.g>
               </g>
@@ -476,7 +477,7 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
                 textAnchor={placement.anchor}
                 dominantBaseline="middle"
                 className={`text-[11px] pointer-events-none ${isEmphasized ? "font-semibold" : "font-medium"}`}
-                fill={isEmphasized ? "#5C564E" : "#8C4310"}
+                fill={isEmphasized ? "#6E3A12" : "#8C4310"}
                 opacity={isEmphasized ? 1 : 0.85}
               >
                 {getShortName(drink)}
@@ -581,11 +582,10 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
             return (
               <g
                 key={drink.id}
-                onClick={isInteractive ? () => onSelectDrink?.(drink.id) : undefined}
                 onFocus={isInteractive ? () => setFocusedId(drink.id) : undefined}
                 onBlur={isInteractive ? () => setFocusedId((prev) => (prev === drink.id ? null : prev)) : undefined}
+                onClick={isInteractive ? () => onSelectDrink?.(drink.id) : undefined}
                 style={{ cursor: isInteractive ? "pointer" : "default" }}
-                className={isInteractive ? "focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#92400E] focus-visible:outline-offset-2" : undefined}
                 role={isInteractive ? "button" : undefined}
                 tabIndex={isInteractive ? 0 : undefined}
                 aria-pressed={isInteractive ? isSelected : undefined}
@@ -612,8 +612,9 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
                     cy={pos.y}
                     r={pos.r + 3.5}
                     fill="none"
-                    stroke="#92400E"
+                    stroke="#6E3A12"
                     strokeWidth={2}
+                    className="pointer-events-none"
                   />
                 )}
 

@@ -231,6 +231,7 @@ export const SpiritBars = ({
     `${baseId}-legend-pattern-${spirit}`;
 
   const spiritCounts = useMemo(() => computeSpiritCounts(), []);
+  // Total spirit occurrences across drinks (used for arc proportions and center subtitle)
   const totalSpiritOccurrences = useMemo(
     () => spiritCounts.reduce((sum, s) => sum + s.count, 0),
     [spiritCounts],
@@ -380,7 +381,7 @@ export const SpiritBars = ({
           const isHovered = hoveredSpirit === arc.spirit;
           const isFocused = focusedSpirit === arc.spirit;
 
-          // Compute slight outward translation for hover/highlight
+          // Compute slight outward translation for hover/focus/highlight
           const midRad = ((arc.midAngle - 90) * Math.PI) / 180;
           const translateDist = isHighlighted ? 6 : isHovered || isFocused ? 4 : 0;
           const tx = Math.cos(midRad) * translateDist;
@@ -392,10 +393,11 @@ export const SpiritBars = ({
               onMouseEnter={() => setHoveredSpirit(arc.spirit)}
               onMouseLeave={() => setHoveredSpirit(null)}
               onFocus={() => setFocusedSpirit(arc.spirit)}
-              onBlur={() => setFocusedSpirit((prev) => (prev === arc.spirit ? null : prev))}
+              onBlur={() =>
+                setFocusedSpirit((prev) => (prev === arc.spirit ? null : prev))
+              }
               onClick={() => handleArcClick(arc.spirit)}
               style={{ cursor: handleHighlight ? "pointer" : "default" }}
-              className="focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2"
               role="button"
               tabIndex={0}
               aria-pressed={isHighlighted}
@@ -411,8 +413,8 @@ export const SpiritBars = ({
               <motion.path
                 d={arc.path}
                 fill={patternUrl}
-                stroke={isFocused ? "#92400E" : "#FDFCFA"}
-                strokeWidth={isFocused ? 2.5 : 0.75}
+                stroke="#FDFCFA"
+                strokeWidth={0.75}
                 initial={
                   shouldReduceMotion
                     ? { opacity: isDimmed ? 0.25 : 0.92 }
@@ -471,6 +473,21 @@ export const SpiritBars = ({
                   }}
                 />
               )}
+
+              {/* Keyboard focus outline */}
+              {isFocused && (
+                <motion.path
+                  d={arc.path}
+                  fill="none"
+                  stroke="#1C1917"
+                  strokeWidth={2}
+                  strokeLinejoin="round"
+                  initial={false}
+                  animate={{ translateX: tx, translateY: ty }}
+                  transition={{ duration: shouldReduceMotion ? 0 : 0.25, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ transformOrigin: `${CX}px ${CY}px`, pointerEvents: "none" }}
+                />
+              )}
             </motion.g>
           );
         })}
@@ -480,6 +497,7 @@ export const SpiritBars = ({
           {callouts.map((c) => {
             const isHighlighted = highlightSpirit === c.spirit;
             const isHovered = hoveredSpirit === c.spirit;
+            const isFocused = focusedSpirit === c.spirit;
             const isDimmed =
               highlightSpirit != null && highlightSpirit !== c.spirit;
             return (
@@ -489,15 +507,15 @@ export const SpiritBars = ({
                   fill="none"
                   stroke="#8C6A4A"
                   strokeWidth={0.85}
-                  strokeOpacity={isHighlighted || isHovered ? 0.9 : 0.55}
+                  strokeOpacity={isHighlighted || isHovered || isFocused ? 0.9 : 0.55}
                 />
                 <text
                   x={c.labelX}
                   y={c.labelY}
                   textAnchor={c.side === "right" ? "start" : "end"}
                   dominantBaseline="central"
-                  className={`text-[10.5px] tabular-nums ${isHighlighted || isHovered ? "font-semibold" : "font-medium"}`}
-                  fill={isHighlighted || isHovered ? "#6E3A12" : "#5C564E"}
+                  className={`text-[10.5px] tabular-nums ${isHighlighted || isHovered || isFocused ? "font-semibold" : "font-medium"}`}
+                  fill={isHighlighted || isHovered || isFocused ? "#6E3A12" : "#5C564E"}
                 >
                   {c.label} ({c.count})
                 </text>
@@ -507,39 +525,48 @@ export const SpiritBars = ({
         </g>
 
         {/* Center label */}
-        <text
-          aria-hidden="true"
-          x={CX}
-          y={CY - 8}
-          textAnchor="middle"
-          dominantBaseline="central"
-          className="text-[26px] font-bold tabular-nums"
-          fill="#6E3A12"
-        >
-          {uniqueSpirits}
-        </text>
-        <text
-          aria-hidden="true"
-          x={CX}
-          y={CY + 10}
-          textAnchor="middle"
-          dominantBaseline="central"
-          className="text-[10px] font-medium uppercase tracking-wider"
-          fill="#9A6A10"
-        >
-          Spirits
-        </text>
-        <text
-          aria-hidden="true"
-          x={CX}
-          y={CY + 24}
-          textAnchor="middle"
-          dominantBaseline="central"
-          className="text-[10px] font-medium tabular-nums"
-          fill="#8C4310"
-        >
-          {alcoholicDrinkCount} Drinks
-        </text>
+        <g data-testid="spirit-donut-center" aria-hidden="true">
+          <text
+            x={CX}
+            y={CY - 16}
+            textAnchor="middle"
+            dominantBaseline="central"
+            className="text-[26px] font-bold tabular-nums"
+            fill="#6E3A12"
+          >
+            {uniqueSpirits}
+          </text>
+          <text
+            x={CX}
+            y={CY + 3}
+            textAnchor="middle"
+            dominantBaseline="central"
+            className="text-[10px] font-medium uppercase tracking-wider"
+            fill="#9A6A10"
+          >
+            Spirits
+          </text>
+          <text
+            x={CX}
+            y={CY + 18}
+            textAnchor="middle"
+            dominantBaseline="central"
+            className="text-[10px] font-medium tabular-nums"
+            fill="#8C4310"
+          >
+            {alcoholicDrinkCount} Drinks
+          </text>
+          <text
+            x={CX}
+            y={CY + 31}
+            textAnchor="middle"
+            dominantBaseline="central"
+            className="text-[9px] font-normal tabular-nums"
+            fill="#78716C"
+          >
+            {totalSpiritOccurrences} spirit uses
+          </text>
+        </g>
       </svg>
 
       {/* Legend — patterned swatches matching each arc */}
@@ -567,6 +594,10 @@ export const SpiritBars = ({
               onClick={() => handleArcClick(arc.spirit)}
               onMouseEnter={() => setHoveredSpirit(arc.spirit)}
               onMouseLeave={() => setHoveredSpirit(null)}
+              onFocus={() => setFocusedSpirit(arc.spirit)}
+              onBlur={() =>
+                setFocusedSpirit((prev) => (prev === arc.spirit ? null : prev))
+              }
             >
               <svg
                 aria-hidden="true"

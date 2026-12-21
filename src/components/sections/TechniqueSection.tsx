@@ -2,6 +2,13 @@
 
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import {
+  ChevronDown,
+  Droplets,
+  FlaskConical,
+  SlidersHorizontal,
+  type IconComponent,
+} from "@/components/ui/Icons";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { techniques } from "@/data/techniques";
@@ -14,98 +21,19 @@ import type { TechniqueCategory } from "@/data/types";
 
 const CATEGORY_META: Record<
   TechniqueCategory,
-  { label: string; icon: React.ReactNode }
+  { label: string; Icon: IconComponent }
 > = {
   clarification: {
     label: "Clarification",
-    icon: (
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 16 16"
-        fill="none"
-        aria-hidden="true"
-      >
-        <path
-          d="M8 1.5C8 1.5 6 4 6 7c0 1.5.5 3 2 4.5C9.5 10 10 8.5 10 7c0-3-2-5.5-2-5.5Z"
-          stroke="currentColor"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M5 13h6M6 14.5h4"
-          stroke="currentColor"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-        />
-      </svg>
-    ),
+    Icon: Droplets,
   },
   infusion: {
     label: "Infusion",
-    icon: (
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 16 16"
-        fill="none"
-        aria-hidden="true"
-      >
-        <path
-          d="M6 2v3l-2 5.5a1.5 1.5 0 0 0 1.4 2h5.2a1.5 1.5 0 0 0 1.4-2L10 5V2"
-          stroke="currentColor"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M5 2h6"
-          stroke="currentColor"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-        />
-        <path
-          d="M4.5 8.5h7"
-          stroke="currentColor"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-          strokeDasharray="1.5 1.5"
-        />
-      </svg>
-    ),
+    Icon: FlaskConical,
   },
   preparation: {
     label: "Preparation",
-    icon: (
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 16 16"
-        fill="none"
-        aria-hidden="true"
-      >
-        <circle
-          cx="8"
-          cy="10"
-          r="4.5"
-          stroke="currentColor"
-          strokeWidth="1.2"
-        />
-        <path
-          d="M10.5 5.5 12 2M5.5 5.5 4 2"
-          stroke="currentColor"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-        />
-        <path
-          d="M6 10h4"
-          stroke="currentColor"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-        />
-      </svg>
-    ),
+    Icon: SlidersHorizontal,
   },
 };
 
@@ -132,7 +60,8 @@ const TechniqueCard = ({
 }: TechniqueCardProps) => {
   const shouldReduceMotion = useReducedMotion();
   const { openDrinkModal } = useDrinkNavigation();
-  const meta = CATEGORY_META[technique.category];
+  const triggerId = `technique-trigger-${technique.id}`;
+  const panelId = `technique-panel-${technique.id}`;
 
   return (
     <div
@@ -144,29 +73,37 @@ const TechniqueCard = ({
     >
       <button
         type="button"
+        id={triggerId}
         onClick={onToggle}
-        className="w-full flex items-start gap-3 px-5 py-4 text-left cursor-pointer group rounded-xl interactive-focus interactive-press"
+        className="w-full flex items-center justify-between gap-3 px-5 py-4 text-left cursor-pointer group rounded-xl interactive-focus interactive-press"
         aria-expanded={isOpen}
+        aria-controls={panelId}
       >
-        <div className="flex-1 min-w-0">
-          <span className="font-serif text-lg text-text-primary block leading-tight">
-            {technique.name}
+        <span className="font-serif text-lg text-text-primary leading-tight">
+          {technique.name}
+        </span>
+        <span className="flex items-center gap-2.5 shrink-0">
+          <span className="px-2.5 py-0.5 bg-amber-50 text-amber-800 text-xs font-medium rounded-full tabular-nums whitespace-nowrap">
+            {technique.usedIn.length > 0
+              ? `${technique.usedIn.length} drink${technique.usedIn.length !== 1 ? "s" : ""}`
+              : "Side project"}
           </span>
-          <span className="flex items-center gap-1.5 mt-1.5 text-text-muted">
-            <span className="flex-shrink-0">{meta.icon}</span>
-            <span className="text-xs uppercase tracking-wider">
-              {meta.label}
-            </span>
-          </span>
-        </div>
-        <span className="flex-shrink-0 mt-1 px-2.5 py-0.5 bg-amber-50 text-amber-800 text-xs font-medium rounded-full tabular-nums">
-          {technique.usedIn.length} drink{technique.usedIn.length !== 1 && "s"}
+          <ChevronDown
+            className={`w-4 h-4 text-text-muted shrink-0 ${
+              shouldReduceMotion ? "" : "transition-transform duration-200"
+            } ${isOpen ? "rotate-180" : ""}`}
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
         </span>
       </button>
 
       <AnimatePresence initial={false}>
         {isOpen && (
           <motion.div
+            id={panelId}
+            role="region"
+            aria-labelledby={triggerId}
             initial={shouldReduceMotion ? { opacity: 1 } : { height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={shouldReduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
@@ -187,7 +124,7 @@ const TechniqueCard = ({
                 </p>
               </div>
 
-              {drinkNames.length > 0 && (
+              {drinkNames.length > 0 ? (
                 <div>
                   <p className="text-text-muted text-xs uppercase tracking-wider mb-2">
                     Used in
@@ -205,6 +142,17 @@ const TechniqueCard = ({
                     ))}
                   </div>
                 </div>
+              ) : (
+                technique.sideProject && (
+                  <div>
+                    <p className="text-text-muted text-xs uppercase tracking-wider mb-2">
+                      Side Project
+                    </p>
+                    <span className="inline-block px-3 py-1 bg-cream border border-border rounded-full text-sm text-text-secondary">
+                      {technique.sideProject}
+                    </span>
+                  </div>
+                )
               )}
             </div>
           </motion.div>
@@ -245,7 +193,7 @@ export const TechniqueSection = () => {
   }, []);
 
   return (
-    <SectionWrapper id="techniques" variant="contained" padding="md" drift="right">
+    <SectionWrapper id="techniques" variant="contained" padding="md">
       <SectionHeading
         title="Technique Library"
         subtitle="The methods behind the menu"
@@ -255,15 +203,20 @@ export const TechniqueSection = () => {
         {CATEGORY_ORDER.map((category) => {
           const items = grouped.get(category);
           if (!items || items.length === 0) return null;
-          const meta = CATEGORY_META[category];
+          const { label, Icon } = CATEGORY_META[category];
 
           return (
             <div key={category}>
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted mb-4">
-                {meta.label}
+              <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-text-muted mb-4">
+                <Icon
+                  className="w-4 h-4 shrink-0"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <span>{label}</span>
               </h3>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
                 {items.map((technique) => (
                   <TechniqueCard
                     key={technique.id}

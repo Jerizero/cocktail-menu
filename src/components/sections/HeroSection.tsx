@@ -1,23 +1,23 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { WatercolorBlob } from "@/components/ui/WatercolorBlob";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { motion, useMotionValue, useScroll, useTransform } from "framer-motion";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { useIsMobile } from "@/hooks/useIsMobile";
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 export const HeroSection = () => {
   const shouldReduceMotion = useReducedMotion();
-  const isMobile = useIsMobile();
   const sectionRef = useRef<HTMLDivElement>(null);
+  const metricsRef = useRef({ start: 0, height: 0 });
 
-  // Track scroll progress through the hero section
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end start"],
-  });
+  // Track scroll progress through the hero section via window scrollY to avoid
+  // Framer Motion's dev warning when the root scrolling element (`html`) is static
+  const { scrollY } = useScroll();
+  const scrollYProgress = useMotionValue(0);
 
-  // Content-level collapse transforms — text and spacing compress, blobs stay put
+  // Content-level collapse transforms — text and spacing compress
   const contentScale = useTransform(scrollYProgress, [0, 0.8], [1, 0.82]);
   const contentY = useTransform(scrollYProgress, [0, 0.8], [0, -40]);
   const contentOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
@@ -25,6 +25,46 @@ export const HeroSection = () => {
   const contentGap = useTransform(scrollYProgress, [0, 0.8], [32, 8]);
   // Collapse the container's bottom margin so dead space closes as content fades
   const heroMargin = useTransform(scrollYProgress, [0, 0.7], [0, -180]);
+
+  useIsomorphicLayoutEffect(() => {
+    const updateProgress = (y: number) => {
+      const { start, height } = metricsRef.current;
+      const progress =
+        height > 0 ? Math.min(1, Math.max(0, (y - start) / height)) : 0;
+      scrollYProgress.set(progress);
+    };
+
+    const measureAndUpdate = () => {
+      const el = sectionRef.current;
+      if (!el) return;
+      const height = el.offsetHeight;
+      let start = 0;
+      let node: HTMLElement | null = el;
+      while (node) {
+        start += node.offsetTop;
+        node = node.offsetParent as HTMLElement | null;
+      }
+      metricsRef.current = { start, height };
+      updateProgress(window.scrollY);
+    };
+
+    measureAndUpdate();
+
+    const unsubscribeScroll = scrollY.on("change", updateProgress);
+    window.addEventListener("resize", measureAndUpdate);
+
+    let resizeObserver: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== "undefined" && sectionRef.current) {
+      resizeObserver = new ResizeObserver(measureAndUpdate);
+      resizeObserver.observe(sectionRef.current);
+    }
+
+    return () => {
+      unsubscribeScroll();
+      window.removeEventListener("resize", measureAndUpdate);
+      resizeObserver?.disconnect();
+    };
+  }, [scrollY, scrollYProgress]);
 
   const contentStyle = shouldReduceMotion
     ? {}
@@ -34,26 +74,10 @@ export const HeroSection = () => {
     <motion.div
       ref={sectionRef}
       id="hero"
+      tabIndex={-1}
       style={shouldReduceMotion ? {} : { marginBottom: heroMargin }}
-      className="relative min-h-[75vh] flex items-center justify-center overflow-hidden px-4"
+      className="relative min-h-[75vh] flex items-center justify-center overflow-hidden px-4 scroll-mt-14 lg:scroll-mt-16 focus:outline-none"
     >
-      {/* Watercolor blobs — stay fixed, content collapses independently */}
-      <WatercolorBlob
-        color="#A94E0F"
-        className="top-10 -left-16 md:-left-32 w-[250px] h-[250px] sm:w-[400px] sm:h-[400px] md:w-[500px] md:h-[500px]"
-      />
-      <WatercolorBlob
-        color="#1E5F32"
-        className="bottom-20 -right-12 md:-right-24 w-[250px] h-[250px] sm:w-[300px] sm:h-[300px] md:w-[400px] md:h-[400px]"
-        variant={1}
-      />
-      <WatercolorBlob
-        color="#C93038"
-        className="top-1/3 right-1/4 w-[200px] h-[200px] sm:w-[250px] sm:h-[250px] md:w-[300px] md:h-[300px]"
-        variant={2}
-        opacity={0.08}
-      />
-
       <motion.div
         style={contentStyle}
         className="relative z-10 text-center max-w-3xl mx-auto flex flex-col items-center"
@@ -88,7 +112,7 @@ export const HeroSection = () => {
             delay: 0.4,
             ease: [0.22, 1, 0.36, 1],
           }}
-          className="text-base sm:text-lg text-text-muted max-w-xl"
+          className="text-base sm:text-lg text-text-secondary max-w-xl"
         >
           15 drinks rooted in family heritage from{" "}
           <span className="text-amber font-medium">Samaná</span> &amp;{" "}
@@ -101,10 +125,10 @@ export const HeroSection = () => {
           initial={shouldReduceMotion ? {} : { opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.6, delay: 0.6 }}
-          className="flex items-center justify-center gap-8 text-sm text-text-muted"
+          className="flex items-center justify-center gap-5 text-sm text-text-muted"
         >
           <span>R&amp;D Collection</span>
-          <span className="w-1 h-1 rounded-full bg-text-muted" />
+          <span aria-hidden="true" className="h-3.5 w-px bg-border" />
           <span>15 Drinks</span>
         </motion.div>
       </motion.div>

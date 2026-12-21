@@ -5,6 +5,7 @@ import {
   CategoryTabs,
   MENU_PANEL_ID,
   getCategoryTabId,
+  type MenuFilter,
 } from "@/components/ui/CategoryTabs";
 import type { Category } from "@/data/types";
 
@@ -24,8 +25,8 @@ beforeEach(() => {
   });
 });
 
-function ControlledTabs({ initial = "aperitivos" }: { initial?: Category }) {
-  const [active, setActive] = useState<Category>(initial);
+function ControlledTabs({ initial = "all" }: { initial?: MenuFilter }) {
+  const [active, setActive] = useState<MenuFilter>(initial);
   return (
     <div>
       <CategoryTabs active={active} onChange={setActive} />
@@ -42,15 +43,16 @@ function ControlledTabs({ initial = "aperitivos" }: { initial?: Category }) {
 
 describe("CategoryTabs", () => {
   it("exposes WAI-ARIA tablist, tab roles, aria-selected, aria-controls, ids, type=button, and roving tabIndex", () => {
-    render(<CategoryTabs active="aperitivos" onChange={vi.fn()} />);
+    render(<CategoryTabs active="all" onChange={vi.fn()} />);
 
     const tablist = screen.getByRole("tablist", { name: "Drink categories" });
     expect(tablist).toBeInTheDocument();
 
     const tabs = screen.getAllByRole("tab");
-    expect(tabs).toHaveLength(4);
+    expect(tabs).toHaveLength(5);
 
-    const expected: { id: Category; label: string }[] = [
+    const expected: { id: MenuFilter; label: string }[] = [
+      { id: "all", label: "All" },
       { id: "aperitivos", label: "Aperitivos" },
       { id: "caracter", label: "Carácter" },
       { id: "fuertes", label: "Fuertes" },
@@ -86,7 +88,7 @@ describe("CategoryTabs", () => {
   });
 
   it("navigates with ArrowRight and wraps from last tab to first tab while moving focus", () => {
-    render(<ControlledTabs initial="aperitivos" />);
+    render(<ControlledTabs initial="all" />);
 
     const tabs = screen.getAllByRole("tab");
     tabs[0].focus();
@@ -105,38 +107,41 @@ describe("CategoryTabs", () => {
     expect(tabs[3]).toHaveFocus();
     expect(tabs[3]).toHaveAttribute("aria-selected", "true");
 
-    // Wrap around from last tab to first tab
     fireEvent.keyDown(tabs[3], { key: "ArrowRight" });
+    expect(tabs[4]).toHaveFocus();
+
+    // Wrap around from last tab to first tab
+    fireEvent.keyDown(tabs[4], { key: "ArrowRight" });
     expect(tabs[0]).toHaveFocus();
     expect(tabs[0]).toHaveAttribute("aria-selected", "true");
   });
 
   it("navigates with ArrowLeft and wraps from first tab to last tab while moving focus", () => {
-    render(<ControlledTabs initial="aperitivos" />);
+    render(<ControlledTabs initial="all" />);
 
     const tabs = screen.getAllByRole("tab");
     tabs[0].focus();
 
     fireEvent.keyDown(tabs[0], { key: "ArrowLeft" });
+    expect(tabs[4]).toHaveFocus();
+    expect(tabs[4]).toHaveAttribute("aria-selected", "true");
+
+    fireEvent.keyDown(tabs[4], { key: "ArrowLeft" });
     expect(tabs[3]).toHaveFocus();
     expect(tabs[3]).toHaveAttribute("aria-selected", "true");
-
-    fireEvent.keyDown(tabs[3], { key: "ArrowLeft" });
-    expect(tabs[2]).toHaveFocus();
-    expect(tabs[2]).toHaveAttribute("aria-selected", "true");
   });
 
   it("navigates to first and last tabs with Home and End keys", () => {
     render(<ControlledTabs initial="caracter" />);
 
     const tabs = screen.getAllByRole("tab");
-    tabs[1].focus();
+    tabs[2].focus();
 
-    fireEvent.keyDown(tabs[1], { key: "End" });
-    expect(tabs[3]).toHaveFocus();
-    expect(tabs[3]).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(tabs[2], { key: "End" });
+    expect(tabs[4]).toHaveFocus();
+    expect(tabs[4]).toHaveAttribute("aria-selected", "true");
 
-    fireEvent.keyDown(tabs[3], { key: "Home" });
+    fireEvent.keyDown(tabs[4], { key: "Home" });
     expect(tabs[0]).toHaveFocus();
     expect(tabs[0]).toHaveAttribute("aria-selected", "true");
   });
@@ -150,5 +155,13 @@ describe("CategoryTabs", () => {
     fireEvent.keyDown(firstTab, { key: "Escape" });
 
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("uses a 2-column grid on mobile and horizontal flex layout on md+ without horizontal overflow", () => {
+    render(<CategoryTabs active="aperitivos" onChange={vi.fn()} />);
+
+    const tablist = screen.getByRole("tablist", { name: "Drink categories" });
+    expect(tablist).toHaveClass("grid", "grid-cols-2", "md:flex", "md:w-fit");
+    expect(tablist).not.toHaveClass("overflow-x-auto");
   });
 });

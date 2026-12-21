@@ -3,6 +3,7 @@
 import { useState, useMemo, useRef, type MouseEvent } from "react";
 import { motion } from "framer-motion";
 import { drinks } from "@/data/drinks";
+import { getAriaShortName, getShortName, getHighestComplexityDrink, getLightestRefreshingDrink } from "@/lib/chart-data";
 import { CATEGORY_COLORS } from "@/lib/colors";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useIsMobile } from "@/hooks/useIsMobile";
@@ -12,27 +13,6 @@ interface Props {
   selectedId?: number | null;
 }
 
-const SHORT_NAMES: Record<number, string> = {
-  1: "Sueno",
-  2: "Chinola",
-  3: "Coco Concon",
-  4: "Mabi",
-  5: "Negroni",
-  6: "Mango",
-  7: "Cafecito",
-  8: "El Sazón",
-  9: "Habichuela",
-  10: "Tabaquero",
-  11: "Pina Colada",
-  12: "Malta Flip",
-  13: "Mamajuana",
-  14: "Mabí NA",
-  15: "Guarapo",
-};
-
-const getShortName = (drink: (typeof drinks)[0]): string =>
-  SHORT_NAMES[drink.id] ?? drink.name.split(" ")[0];
-
 // Layout constants
 const MARGIN = { top: 50, right: 40, bottom: 50, left: 50 };
 const FULL_W = 640;
@@ -40,12 +20,8 @@ const FULL_H = 500;
 const PLOT_W = FULL_W - MARGIN.left - MARGIN.right;
 const PLOT_H = FULL_H - MARGIN.top - MARGIN.bottom;
 
-// Annotation targets
-const ANNOTATION_CAFECITO_ID = 7;
-const ANNOTATION_CHINOLA_ID = 2;
-
 // Map drink to plot coordinates
-const getPosition = (drink: (typeof drinks)[0]) => {
+export const getPosition = (drink: (typeof drinks)[0]) => {
   const { sweet, dry, weight, complexity } = drink.dimensions;
   // X: sweet (left) to dry (right)
   const x = ((dry - sweet + 10) / 20) * PLOT_W;
@@ -104,39 +80,44 @@ export const findNearestDesktopDotIndex = (
 };
 
 // Simple label collision avoidance
-interface LabelPlacement {
+export interface LabelPlacement {
   drinkId: number;
   x: number;
   y: number;
-  anchor: "start" | "end";
+  anchor: "start" | "middle" | "end";
   offsetX: number;
   offsetY: number;
 }
 
-const computeLabelPlacements = (): LabelPlacement[] => {
+export const estimateLabelRect = (x: number, y: number, anchor: "start" | "middle" | "end", name: string) => {
+  const w = name.length * 6.5;
+  const h = 14;
+  return { x: anchor === "start" ? x : anchor === "middle" ? x - w / 2 : x - w, y: y - h / 2, w, h };
+};
+
+export const computeLabelPlacements = (): LabelPlacement[] => {
   const placements: LabelPlacement[] = [];
-  const occupied: { x: number; y: number; w: number; h: number }[] = [];
+  const occupied = drinks.map((d) => {
+    const p = getPosition(d);
+    return { x: p.x - p.r - 4, y: p.y - p.r - 4, w: (p.r + 4) * 2, h: (p.r + 4) * 2 };
+  });
 
   for (const drink of drinks) {
     const pos = getPosition(drink);
     const name = getShortName(drink);
-    const estWidth = name.length * 6.5;
-    const estHeight = 14;
-
-    // Try right side first, then left
-    const candidates: { anchor: "start" | "end"; ox: number; oy: number }[] = [
-      { anchor: "start", ox: pos.r + 4, oy: -4 },
-      { anchor: "end", ox: -(pos.r + 4), oy: -4 },
-      { anchor: "start", ox: pos.r + 4, oy: pos.r + 12 },
-      { anchor: "end", ox: -(pos.r + 4), oy: pos.r + 12 },
-      { anchor: "start", ox: pos.r + 4, oy: -(pos.r + 8) },
+    const candidates: { anchor: "start" | "middle" | "end"; ox: number; oy: number }[] = [
+      { anchor: "start", ox: pos.r + 6, oy: 0 }, { anchor: "end", ox: -(pos.r + 6), oy: 0 },
+      { anchor: "middle", ox: 0, oy: -(pos.r + 12) }, { anchor: "middle", ox: 0, oy: pos.r + 14 },
+      { anchor: "start", ox: pos.r + 4, oy: -(pos.r + 10) }, { anchor: "end", ox: -(pos.r + 4), oy: -(pos.r + 10) },
+      { anchor: "start", ox: pos.r + 4, oy: pos.r + 12 }, { anchor: "end", ox: -(pos.r + 4), oy: pos.r + 12 },
+      { anchor: "middle", ox: 0, oy: -(pos.r + 24) }, { anchor: "middle", ox: 0, oy: pos.r + 26 },
+      { anchor: "start", ox: pos.r + 6, oy: -12 }, { anchor: "start", ox: pos.r + 6, oy: 12 },
+      { anchor: "end", ox: -(pos.r + 6), oy: -12 }, { anchor: "end", ox: -(pos.r + 6), oy: 12 },
     ];
 
     let placed = false;
     for (const c of candidates) {
-      const lx = c.anchor === "start" ? pos.x + c.ox : pos.x + c.ox - estWidth;
-      const ly = pos.y + c.oy - estHeight / 2;
-      const rect = { x: lx, y: ly, w: estWidth, h: estHeight };
+      const rect = estimateLabelRect(pos.x + c.ox, pos.y + c.oy, c.anchor, name);
 
       const collides = occupied.some(
         (o) =>
@@ -146,7 +127,7 @@ const computeLabelPlacements = (): LabelPlacement[] => {
           rect.y + rect.h > o.y
       );
 
-      if (!collides && lx >= -10 && lx + estWidth <= PLOT_W + 20 && ly >= -10 && ly + estHeight <= PLOT_H + 20) {
+      if (!collides && rect.x >= -10 && rect.x + rect.w <= PLOT_W + 20 && rect.y >= -10 && rect.y + rect.h <= PLOT_H + 20) {
         placements.push({
           drinkId: drink.id,
           x: pos.x + c.ox,
@@ -155,7 +136,7 @@ const computeLabelPlacements = (): LabelPlacement[] => {
           offsetX: c.ox,
           offsetY: c.oy,
         });
-        occupied.push(rect);
+        occupied.push({ x: rect.x - 2, y: rect.y - 2, w: rect.w + 4, h: rect.h + 4 });
         placed = true;
         break;
       }
@@ -164,11 +145,11 @@ const computeLabelPlacements = (): LabelPlacement[] => {
     if (!placed) {
       placements.push({
         drinkId: drink.id,
-        x: pos.x + pos.r + 4,
-        y: pos.y - 4,
+        x: pos.x + pos.r + 6,
+        y: pos.y,
         anchor: "start",
-        offsetX: pos.r + 4,
-        offsetY: -4,
+        offsetX: pos.r + 6,
+        offsetY: 0,
       });
     }
   }
@@ -222,6 +203,7 @@ const Annotation = ({
 const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
   const shouldReduceMotion = useReducedMotion();
   const [hoveredId, setHoveredId] = useState<number | null>(null);
+  const [focusedId, setFocusedId] = useState<number | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const plotRef = useRef<SVGGElement | null>(null);
   const labelPlacements = useMemo(() => computeLabelPlacements(), []);
@@ -272,16 +254,16 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
     >
       <g ref={plotRef} transform={`translate(${MARGIN.left}, ${MARGIN.top})`}>
         {/* Quadrant labels */}
-        <text x={PLOT_W * 0.15} y={24} textAnchor="middle" className="text-[11px]" fill="#D4A574" opacity={0.5}>
+        <text x={PLOT_W * 0.15} y={24} textAnchor="middle" className="text-[11px]" fill="#6E6862">
           Sweet &amp; Light
         </text>
-        <text x={PLOT_W * 0.85} y={24} textAnchor="middle" className="text-[11px]" fill="#D4A574" opacity={0.5}>
+        <text x={PLOT_W * 0.85} y={24} textAnchor="middle" className="text-[11px]" fill="#6E6862">
           Dry &amp; Light
         </text>
-        <text x={PLOT_W * 0.15} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="#D4A574" opacity={0.5}>
+        <text x={PLOT_W * 0.15} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="#6E6862">
           Sweet &amp; Heavy
         </text>
-        <text x={PLOT_W * 0.85} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="#D4A574" opacity={0.5}>
+        <text x={PLOT_W * 0.85} y={PLOT_H - 12} textAnchor="middle" className="text-[11px]" fill="#6E6862">
           Dry &amp; Heavy
         </text>
 
@@ -290,16 +272,16 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
         <line x1={centerX} y1={0} x2={centerX} y2={PLOT_H} stroke="#E7E5E4" strokeWidth={0.75} />
 
         {/* Axis labels */}
-        <text x={0} y={centerY - 8} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310" opacity={0.7}>
+        <text x={0} y={centerY - 8} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310">
           Sweet
         </text>
-        <text x={PLOT_W} y={centerY - 8} textAnchor="end" className="text-[10px] font-semibold" fill="#8C4310" opacity={0.7}>
+        <text x={PLOT_W} y={centerY - 8} textAnchor="end" className="text-[10px] font-semibold" fill="#8C4310">
           Dry
         </text>
-        <text x={centerX + 8} y={12} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310" opacity={0.7}>
+        <text x={centerX + 8} y={12} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310">
           Light
         </text>
-        <text x={centerX + 8} y={PLOT_H - 4} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310" opacity={0.7}>
+        <text x={centerX + 8} y={PLOT_H - 4} textAnchor="start" className="text-[10px] font-semibold" fill="#8C4310">
           Heavy
         </text>
 
@@ -309,10 +291,12 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
           const needsHitExpansion = pos.r < MIN_DESKTOP_HIT_RADIUS;
           const color = CATEGORY_COLORS[drink.category];
           const isHovered = hoveredId === drink.id;
+          const isFocused = focusedId === drink.id;
+          const isActive = isHovered || isFocused;
           const isSelected = selectedId === drink.id;
           const hasSelection = selectedId != null;
-          // Dimming: if something is selected, unselected+unhovered dots dim to 0.3
-          const baseOpacity = hasSelection && !isSelected && !isHovered ? 0.3 : isHovered || isSelected ? 0.9 : 0.65;
+          // Dimming: if something is selected, unselected+inactive dots dim to 0.3
+          const baseOpacity = hasSelection && !isSelected && !isActive ? 0.3 : isActive || isSelected ? 0.9 : 0.65;
 
           return (
             <g
@@ -320,13 +304,14 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
               onMouseEnter={(e) => setHoveredId(resolveDrinkId(e, drink.id))}
               onMouseMove={(e) => setHoveredId(resolveDrinkId(e, drink.id))}
               onMouseLeave={() => setHoveredId(null)}
+              onFocus={() => setFocusedId(drink.id)}
+              onBlur={() => setFocusedId((prev) => (prev === drink.id ? null : prev))}
               onClick={(e) => onSelectDrink?.(resolveDrinkId(e, drink.id))}
               style={{ cursor: onSelectDrink ? "pointer" : "default" }}
-              className="focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2"
               role="button"
               tabIndex={0}
               aria-pressed={isSelected}
-              aria-label={`${getShortName(drink)}: Sweet ${drink.dimensions.sweet}, Dry ${drink.dimensions.dry}, Bitter ${drink.dimensions.bitter}, Weight ${drink.dimensions.weight}, Complexity ${drink.dimensions.complexity}`}
+              aria-label={`${getAriaShortName(drink)}: Sweet ${drink.dimensions.sweet}, Dry ${drink.dimensions.dry}, Bitter ${drink.dimensions.bitter}, Weight ${drink.dimensions.weight}, Complexity ${drink.dimensions.complexity}`}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
@@ -370,14 +355,26 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
                   pointerEvents="none"
                 />
               )}
+              {/* Keyboard focus ring */}
+              {isFocused && (
+                <circle
+                  cx={pos.x}
+                  cy={pos.y}
+                  r={pos.r + 4}
+                  fill="none"
+                  stroke="#6E3A12"
+                  strokeWidth={2}
+                  className="pointer-events-none"
+                />
+              )}
               <motion.circle
                 cx={pos.x}
                 cy={pos.y}
                 r={pos.r}
                 fill={color}
                 fillOpacity={baseOpacity}
-                stroke={isSelected ? "#6E3A12" : isHovered ? "#6E3A12" : color}
-                strokeWidth={isSelected || isHovered ? 2 : 1}
+                stroke={isSelected || isActive ? "#6E3A12" : color}
+                strokeWidth={isSelected || isActive ? 2 : 1}
                 initial={
                   shouldReduceMotion
                     ? {}
@@ -402,6 +399,8 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
           const placement = labelPlacements.find((p) => p.drinkId === drink.id);
           if (!placement) return null;
 
+          const isLabelActive = hoveredId === drink.id || focusedId === drink.id;
+
           return (
             <text
               key={`label-${drink.id}`}
@@ -410,8 +409,8 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
               textAnchor={placement.anchor}
               dominantBaseline="middle"
               className="text-[11px] font-medium pointer-events-none"
-              fill={hoveredId === drink.id ? "#6E3A12" : "#8C4310"}
-              opacity={hoveredId === drink.id ? 1 : 0.85}
+              fill={isLabelActive ? "#6E3A12" : "#8C4310"}
+              opacity={isLabelActive ? 1 : 0.85}
             >
               {getShortName(drink)}
             </text>
@@ -420,27 +419,28 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
 
         {/* Annotation callouts */}
         {(() => {
-          const cafecito = drinks.find((d) => d.id === ANNOTATION_CAFECITO_ID);
-          const chinola = drinks.find((d) => d.id === ANNOTATION_CHINOLA_ID);
-          if (!cafecito || !chinola) return null;
+          const highestComplexity = getHighestComplexityDrink(drinks);
+          const lightestRefreshing = getLightestRefreshingDrink(drinks);
+          if (!highestComplexity || !lightestRefreshing) return null;
 
-          const cafPos = getPosition(cafecito);
-          const chiPos = getPosition(chinola);
+          const hcPos = getPosition(highestComplexity);
+          const lrPos = getPosition(lightestRefreshing);
 
           return (
             <>
               <Annotation
-                fromX={cafPos.x + 40}
-                fromY={cafPos.y - 40}
-                toX={cafPos.x + cafPos.r + 2}
-                toY={cafPos.y - cafPos.r - 2}
-                text="Highest complexity: 9/10"
+                fromX={hcPos.x - 10}
+                fromY={hcPos.y - 34}
+                toX={hcPos.x - hcPos.r * 0.45}
+                toY={hcPos.y - hcPos.r * 0.9 - 2}
+                text={`Highest complexity: ${highestComplexity.dimensions.complexity}/10`}
+                textAnchor="end"
               />
               <Annotation
-                fromX={chiPos.x + 40}
-                fromY={chiPos.y - 35}
-                toX={chiPos.x + chiPos.r + 2}
-                toY={chiPos.y - chiPos.r - 2}
+                fromX={lrPos.x + 36}
+                fromY={lrPos.y - 30}
+                toX={lrPos.x + lrPos.r * 0.72 + 2}
+                toY={lrPos.y - lrPos.r * 0.72 - 2}
                 text="Lightest & most refreshing"
               />
             </>
@@ -455,6 +455,7 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
 
 const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
   const shouldReduceMotion = useReducedMotion();
+  const [focusedId, setFocusedId] = useState<number | null>(null);
   const isInteractive = Boolean(onSelectDrink);
   const MOBILE_W = 360;
   const MOBILE_H = 320;
@@ -487,29 +488,31 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
           <line x1={centerX} y1={0} x2={centerX} y2={M_PLOT_H} stroke="#E7E5E4" strokeWidth={0.75} />
 
           {/* Axis labels */}
-          <text x={0} y={-8} className="text-[9px] font-semibold" fill="#8C4310" opacity={0.6}>Sweet</text>
-          <text x={M_PLOT_W} y={-8} textAnchor="end" className="text-[9px] font-semibold" fill="#8C4310" opacity={0.6}>Dry</text>
-          <text x={centerX + 4} y={8} className="text-[9px] font-semibold" fill="#8C4310" opacity={0.6}>Light</text>
-          <text x={centerX + 4} y={M_PLOT_H - 2} className="text-[9px] font-semibold" fill="#8C4310" opacity={0.6}>Heavy</text>
+          <text x={0} y={-8} className="text-[9px] font-semibold" fill="#8C4310">Sweet</text>
+          <text x={M_PLOT_W} y={-8} textAnchor="end" className="text-[9px] font-semibold" fill="#8C4310">Dry</text>
+          <text x={centerX + 4} y={8} className="text-[9px] font-semibold" fill="#8C4310">Light</text>
+          <text x={centerX + 4} y={M_PLOT_H - 2} className="text-[9px] font-semibold" fill="#8C4310">Heavy</text>
 
           {/* Numbered dots */}
           {drinks.map((drink, i) => {
             const pos = getMobilePos(drink);
             const color = CATEGORY_COLORS[drink.category];
             const isSelected = selectedId === drink.id;
+            const isFocused = focusedId === drink.id;
             const hasSelection = selectedId != null;
-            const dotOpacity = hasSelection && !isSelected ? 0.3 : isSelected ? 0.9 : 0.65;
+            const dotOpacity = hasSelection && !isSelected && !isFocused ? 0.3 : isSelected || isFocused ? 0.9 : 0.65;
 
             return (
               <g
                 key={drink.id}
+                onFocus={isInteractive ? () => setFocusedId(drink.id) : undefined}
+                onBlur={isInteractive ? () => setFocusedId((prev) => (prev === drink.id ? null : prev)) : undefined}
                 onClick={isInteractive ? () => onSelectDrink?.(drink.id) : undefined}
                 style={{ cursor: isInteractive ? "pointer" : "default" }}
-                className={isInteractive ? "focus:[&:not(:focus-visible)]:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-2" : undefined}
                 role={isInteractive ? "button" : undefined}
                 tabIndex={isInteractive ? 0 : undefined}
                 aria-pressed={isInteractive ? isSelected : undefined}
-                aria-label={isInteractive ? `${getShortName(drink)}: Sweet ${drink.dimensions.sweet}, Dry ${drink.dimensions.dry}, Bitter ${drink.dimensions.bitter}, Weight ${drink.dimensions.weight}, Complexity ${drink.dimensions.complexity}` : undefined}
+                aria-label={isInteractive ? `${getAriaShortName(drink)}: Sweet ${drink.dimensions.sweet}, Dry ${drink.dimensions.dry}, Bitter ${drink.dimensions.bitter}, Weight ${drink.dimensions.weight}, Complexity ${drink.dimensions.complexity}` : undefined}
                 onKeyDown={isInteractive ? (e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
@@ -524,14 +527,17 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
                   r={pos.r + 8}
                   fill="transparent"
                 />
+                {isFocused && (
+                  <circle cx={pos.x} cy={pos.y} r={pos.r + 4} fill="none" stroke="#6E3A12" strokeWidth={2} className="pointer-events-none" />
+                )}
                 <motion.circle
                   cx={pos.x}
                   cy={pos.y}
                   r={pos.r}
                   fill={color}
                   fillOpacity={dotOpacity}
-                  stroke={isSelected ? "#6E3A12" : color}
-                  strokeWidth={isSelected ? 2 : 1}
+                  stroke={isSelected || isFocused ? "#6E3A12" : color}
+                  strokeWidth={isSelected || isFocused ? 2 : 1}
                   initial={shouldReduceMotion ? {} : { r: 0 }}
                   animate={{ r: pos.r, fillOpacity: dotOpacity }}
                   transition={{
@@ -548,7 +554,7 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
                   className="text-[9px] font-bold pointer-events-none"
                   fill="#FFFBEB"
                 >
-                  {i + 1}
+                  {drink.id}
                 </text>
               </g>
             );
@@ -558,7 +564,7 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
 
       {/* Legend / key */}
       <div className="mt-3 grid grid-cols-2 gap-x-2 gap-y-1.5 px-2">
-        {drinks.map((drink, i) => (
+        {drinks.map((drink) => (
           <button
             key={drink.id}
             type="button"
@@ -575,7 +581,7 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
                 color: "#FFFBEB",
               }}
             >
-              {i + 1}
+              {drink.id}
             </span>
             <span className="text-[11px] text-amber-900 truncate">
               {getShortName(drink)}

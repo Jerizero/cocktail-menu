@@ -5,6 +5,8 @@ import { motion } from "framer-motion";
 import { ArrowRight } from "@/components/ui/Icons";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Subheading } from "@/components/ui/Subheading";
+import { surfaceCardClasses } from "@/components/ui/SurfaceCard";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { drinks } from "@/data/drinks";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -42,9 +44,7 @@ export const RnDSection = () => {
 
       {/* Status Tracker */}
       <div className="mb-16">
-        <h3 className="font-serif text-xl text-text-primary mb-6">
-          Menu Status
-        </h3>
+        <Subheading tier="section" className="mb-6">Menu Status</Subheading>
 
         <div className="space-y-8">
           {STATUS_ORDER.map((status) => {
@@ -66,7 +66,7 @@ export const RnDSection = () => {
                       whileInView={{ opacity: 1 }}
                       viewport={{ once: true }}
                       transition={{ duration: 0.3 }}
-                      className="bg-cream-dark border border-border rounded-lg px-4 py-3 h-full flex flex-col"
+                      className={surfaceCardClasses({ tone: "cream", padding: "compact", className: "h-full flex flex-col" })}
                     >
                       <button
                         type="button"

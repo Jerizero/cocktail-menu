@@ -242,7 +242,7 @@ export const SiteHeader = () => {
                   key={item.id}
                   onClick={() => scrollTo(item.id)}
                   aria-current={activeSection === item.id ? "location" : undefined}
-                  className={`text-xl rounded-md px-3 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-2 focus-visible:ring-offset-cream ${
+                  className={`text-subheading rounded-md px-3 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-2 focus-visible:ring-offset-cream ${
                     activeSection === item.id
                       ? "text-amber font-serif font-semibold"
                       : "text-text-secondary hover:text-text-primary"

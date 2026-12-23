@@ -11,6 +11,8 @@ import {
 } from "@/components/ui/Icons";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Eyebrow } from "@/components/ui/Eyebrow";
+import { SurfaceCard } from "@/components/ui/SurfaceCard";
 import { techniques } from "@/data/techniques";
 import { drinks } from "@/data/drinks";
 import { useDrinkNavigation } from "@/hooks/useDrinkNavigation";
@@ -64,18 +66,12 @@ const TechniqueCard = ({
   const panelId = `technique-panel-${technique.id}`;
 
   return (
-    <div
-      className={`bg-cream-dark/50 border rounded-xl transition-shadow duration-200 ${
-        isOpen
-          ? "border-amber-300/60 shadow-md"
-          : "border-border hover:shadow-sm"
-      }`}
-    >
+    <SurfaceCard tone="none" padding="none" className={`bg-cream-dark/50 transition-shadow duration-200 ${isOpen ? "border-amber-300/60 shadow-md" : "border-border hover:shadow-sm"}`}>
       <button
         type="button"
         id={triggerId}
         onClick={onToggle}
-        className="w-full flex items-center justify-between gap-3 px-5 py-4 text-left cursor-pointer group rounded-xl interactive-focus interactive-press"
+        className="w-full flex items-center justify-between gap-3 px-5 py-4 text-left cursor-pointer group rounded-card interactive-focus interactive-press"
         aria-expanded={isOpen}
         aria-controls={panelId}
       >
@@ -158,7 +154,7 @@ const TechniqueCard = ({
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </SurfaceCard>
   );
 };
 
@@ -193,7 +189,7 @@ export const TechniqueSection = () => {
   }, []);
 
   return (
-    <SectionWrapper id="techniques" variant="contained" padding="md">
+    <SectionWrapper id="techniques" variant="contained" padding="standard">
       <SectionHeading
         title="Technique Library"
         subtitle="The methods behind the menu"
@@ -207,14 +203,14 @@ export const TechniqueSection = () => {
 
           return (
             <div key={category}>
-              <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-text-muted mb-4">
+              <Eyebrow as="h3" className="flex items-center gap-2 mb-4">
                 <Icon
                   className="w-4 h-4 shrink-0"
                   strokeWidth={1.75}
                   aria-hidden="true"
                 />
                 <span>{label}</span>
-              </h3>
+              </Eyebrow>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
                 {items.map((technique) => (

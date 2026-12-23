@@ -4,6 +4,7 @@ import { type ReactNode } from "react";
 import { motion } from "framer-motion";
 import type { Inspiration, InspirationBrandMark } from "@/data/types";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { surfaceCardClasses } from "./SurfaceCard";
 
 interface Props {
   inspiration: Inspiration;
@@ -74,7 +75,7 @@ export const InspirationCard = ({ inspiration, index }: Props) => {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.4, delay: index * 0.06, ease: [0.22, 1, 0.36, 1] }}
-      className="flex flex-col justify-between flex-shrink-0 w-72 max-w-[calc(100vw-2rem)] sm:max-w-none snap-start bg-white/75 border border-border/70 rounded-xl p-6 shadow-[0_2px_10px_rgba(28,25,23,0.025)] hover:border-amber/30 hover:shadow-[0_6px_20px_rgba(28,25,23,0.05)] transition-all duration-200 break-words"
+      className={surfaceCardClasses({ tone: "none", padding: "spacious", className: "flex flex-col justify-between flex-shrink-0 w-72 max-w-[calc(100vw-2rem)] sm:max-w-none snap-start bg-white/75 border-border/70 shadow-[0_2px_10px_rgba(28,25,23,0.025)] hover:border-amber/30 hover:shadow-[0_6px_20px_rgba(28,25,23,0.05)] transition-all duration-200 break-words" })}
     >
       <div>
         <div className="flex items-center gap-3 mb-2">

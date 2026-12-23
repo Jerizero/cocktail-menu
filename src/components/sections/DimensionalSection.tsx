@@ -121,13 +121,13 @@ export const DimensionalSection = () => {
               <div
                 key={step.label}
                 ref={setStepRef(i)}
-                className={`pt-8 pb-4 px-4 rounded-lg transition-colors duration-200 ${
+                className={`pt-8 pb-4 px-4 rounded-card transition-colors duration-200 ${
                   isActive
                     ? "bg-cream-dark/50 ring-1 ring-amber/40"
                     : ""
                 }`}
               >
-                <p className="font-serif text-xl text-amber font-semibold mb-1">
+                <p className="font-serif text-card-title text-amber font-semibold mb-1">
                   {step.label}
                   <span className="text-text-muted text-sm font-sans font-normal ml-2 tabular-nums">
                     ({step.range})

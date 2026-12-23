@@ -709,7 +709,7 @@ const MobileScatter = ({ onSelectDrink, selectedId }: Props) => {
                   {drink.id}
                 </span>
               </span>
-              <span className="text-[11px] text-amber-900 truncate">
+              <span className="text-caption text-amber-900 truncate">
                 {shortName}
               </span>
             </button>

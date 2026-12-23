@@ -71,7 +71,7 @@ export const RnDSection = () => {
                       <button
                         type="button"
                         onClick={() => openDrinkModal(drink.id)}
-                        className="inline-flex items-center gap-1.5 font-serif text-text-primary text-sm hover:text-amber transition-colors text-left cursor-pointer"
+                        className="inline-flex items-center gap-1.5 min-h-6 py-1 font-serif text-text-primary text-sm hover:text-amber transition-colors text-left cursor-pointer"
                       >
                         <span>{drink.name}</span>
                         <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />

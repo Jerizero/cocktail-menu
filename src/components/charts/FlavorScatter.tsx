@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, type MouseEvent } from "react";
 import { motion } from "framer-motion";
 import { drinks } from "@/data/drinks";
 import { getAriaShortName, getShortName, getHighestComplexityDrink, getLightestRefreshingDrink } from "@/lib/chart-data";
@@ -35,6 +35,53 @@ export const getPosition = (drink: (typeof drinks)[0]) => {
   // Radius: complexity mapped to 8-20px
   const r = 8 + (complexity / 10) * 12;
   return { x, y, r };
+};
+
+// Minimum SVG radius for desktop hit targets so smaller dots reach >= 24px CSS
+const MIN_DESKTOP_HIT_RADIUS = 13;
+
+// Resolve a pointer coordinate in plot-local SVG space to the best matching dot index.
+// Every dot has an effective hit radius of Math.max(pos.r, minRadius). When hit areas
+// overlap, direct hits inside a painted disc (dist <= pos.r) take priority over expanded
+// transparent halos (nearest center among painted discs), and halo-only hits pick the
+// dot with the smallest distance outside its painted edge (tie-broken by center distance).
+export const findNearestDesktopDotIndex = (
+  px: number,
+  py: number,
+  positions: { x: number; y: number; r: number }[],
+  minRadius = MIN_DESKTOP_HIT_RADIUS,
+): number => {
+  let bestPaintedIdx = -1;
+  let bestPaintedDist = Infinity;
+  let bestHaloIdx = -1;
+  let bestHaloEdgeDist = Infinity;
+  let bestHaloCenterDist = Infinity;
+
+  for (let i = 0; i < positions.length; i++) {
+    const pos = positions[i];
+    const dist = Math.hypot(px - pos.x, py - pos.y);
+    const hitR = Math.max(pos.r, minRadius);
+    if (dist > hitR) continue;
+
+    if (dist <= pos.r) {
+      if (dist < bestPaintedDist) {
+        bestPaintedDist = dist;
+        bestPaintedIdx = i;
+      }
+    } else {
+      const edgeDist = dist - pos.r;
+      if (
+        edgeDist < bestHaloEdgeDist ||
+        (edgeDist === bestHaloEdgeDist && dist < bestHaloCenterDist)
+      ) {
+        bestHaloEdgeDist = edgeDist;
+        bestHaloCenterDist = dist;
+        bestHaloIdx = i;
+      }
+    }
+  }
+
+  return bestPaintedIdx !== -1 ? bestPaintedIdx : bestHaloIdx;
 };
 
 // Simple label collision avoidance
@@ -162,19 +209,55 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
   const shouldReduceMotion = useReducedMotion();
   const [hoveredId, setHoveredId] = useState<number | null>(null);
   const [focusedId, setFocusedId] = useState<number | null>(null);
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const plotRef = useRef<SVGGElement | null>(null);
   const labelPlacements = useMemo(() => computeLabelPlacements(), []);
+  const drinkPositions = useMemo(() => drinks.map(getPosition), []);
+
+  const resolveDrinkId = (
+    e: MouseEvent<SVGGElement>,
+    fallbackId: number,
+  ): number => {
+    // Keyboard-activated clicks or synthetic events without pointer coordinates
+    if (e.clientX === 0 && e.clientY === 0) return fallbackId;
+    const svg = svgRef.current;
+    const plot = plotRef.current;
+    if (
+      !svg ||
+      !plot ||
+      typeof svg.createSVGPoint !== "function" ||
+      typeof plot.getScreenCTM !== "function"
+    ) {
+      return fallbackId;
+    }
+    const ctm = plot.getScreenCTM();
+    if (!ctm) return fallbackId;
+    let inverse: DOMMatrix;
+    try {
+      inverse = ctm.inverse();
+    } catch {
+      return fallbackId;
+    }
+    const pt = svg.createSVGPoint();
+    pt.x = e.clientX;
+    pt.y = e.clientY;
+    const local = pt.matrixTransform(inverse);
+    const idx = findNearestDesktopDotIndex(local.x, local.y, drinkPositions);
+    return idx !== -1 ? drinks[idx].id : fallbackId;
+  };
 
   const centerX = PLOT_W / 2;
   const centerY = PLOT_H / 2;
 
   return (
     <svg
+      ref={svgRef}
       viewBox={`0 0 ${FULL_W} ${FULL_H}`}
       className="w-full max-w-[640px] overflow-visible"
       role="group"
       aria-label={`Scatter plot of ${drinks.length} cocktails. X axis: Sweet (left) to Dry (right). Y axis: Light (top) to Heavy (bottom). Dot size represents complexity.`}
     >
-      <g transform={`translate(${MARGIN.left}, ${MARGIN.top})`}>
+      <g ref={plotRef} transform={`translate(${MARGIN.left}, ${MARGIN.top})`}>
         {/* Quadrant labels */}
         <text x={PLOT_W * 0.15} y={24} textAnchor="middle" className="text-[11px]" fill="var(--text-muted)">
           Sweet &amp; Light
@@ -209,7 +292,8 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
 
         {/* Dots */}
         {drinks.map((drink, i) => {
-          const pos = getPosition(drink);
+          const pos = drinkPositions[i];
+          const needsHitExpansion = pos.r < MIN_DESKTOP_HIT_RADIUS;
           const color = CATEGORY_COLORS[drink.category];
           const isHovered = hoveredId === drink.id;
           const isFocused = focusedId === drink.id;
@@ -222,11 +306,12 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
           return (
             <g
               key={drink.id}
-              onMouseEnter={() => setHoveredId(drink.id)}
+              onMouseEnter={(e) => setHoveredId(resolveDrinkId(e, drink.id))}
+              onMouseMove={(e) => setHoveredId(resolveDrinkId(e, drink.id))}
               onMouseLeave={() => setHoveredId(null)}
               onFocus={() => setFocusedId(drink.id)}
               onBlur={() => setFocusedId((prev) => (prev === drink.id ? null : prev))}
-              onClick={() => onSelectDrink?.(drink.id)}
+              onClick={(e) => onSelectDrink?.(resolveDrinkId(e, drink.id))}
               style={{ cursor: onSelectDrink ? "pointer" : "default" }}
               role="button"
               tabIndex={0}
@@ -239,6 +324,15 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
                 }
               }}
             >
+              {/* Invisible hit area so smaller dots unconditionally reach >= 24px target size */}
+              {needsHitExpansion && (
+                <circle
+                  cx={pos.x}
+                  cy={pos.y}
+                  r={MIN_DESKTOP_HIT_RADIUS}
+                  fill="transparent"
+                />
+              )}
               {/* Pulsing selection ring */}
               {isSelected && !shouldReduceMotion && (
                 <motion.circle
@@ -248,6 +342,7 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
                   fill="none"
                   stroke={color}
                   strokeWidth={2}
+                  pointerEvents="none"
                   initial={{ opacity: 0.8, scale: 1 }}
                   animate={{ opacity: [0.8, 0.3, 0.8], scale: [1, 1.15, 1] }}
                   transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
@@ -262,6 +357,7 @@ const DesktopScatter = ({ onSelectDrink, selectedId }: Props) => {
                   stroke={color}
                   strokeWidth={2}
                   opacity={0.8}
+                  pointerEvents="none"
                 />
               )}
               {/* Keyboard focus ring */}

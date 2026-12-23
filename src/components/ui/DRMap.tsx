@@ -128,10 +128,7 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
       />
 
       {/* Samaná region */}
-      <motion.path
-        d={SAMANA_PATH}
-        fill="#A94E0F"
-        fillOpacity={activeRegion === "samana" ? 0.35 : 0.15}
+      <motion.g
         stroke={strokeFor("samana", "#A94E0F")}
         strokeWidth={strokeWidthFor("samana")}
         className="cursor-pointer focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[#1C1917] focus-visible:outline-offset-[3px]"
@@ -143,14 +140,32 @@ export const DRMap = ({ activeRegion, onSelectRegion }: Props) => {
         onKeyDown={(e) => handleKeyDown(e, "samana")}
         onFocus={() => setFocusedRegion("samana")}
         onBlur={() => setFocusedRegion((prev) => (prev === "samana" ? null : prev))}
-        whileHover={
-          shouldReduceMotion ? { fillOpacity: 0.3 } : { fillOpacity: 0.3, scale: 1.05 }
-        }
+        whileHover="hover"
+        variants={{ hover: {} }}
         initial={animate ? { opacity: 0 } : {}}
         animate={isInView ? { opacity: 1 } : {}}
         transition={{ delay: animate ? 1.3 : 0, duration: shouldReduceMotion ? 0 : 0.5 }}
-        style={{ transformOrigin: "392px 97px" }}
-      />
+      >
+        {/* Invisible expanded hit area for WCAG 24px minimum target size */}
+        <path
+          d={SAMANA_PATH}
+          fill="transparent"
+          stroke="transparent"
+          strokeWidth={18}
+          strokeLinejoin="round"
+        />
+        <motion.path
+          d={SAMANA_PATH}
+          fill="#A94E0F"
+          fillOpacity={activeRegion === "samana" ? 0.35 : 0.15}
+          stroke={strokeFor("samana", "#A94E0F")}
+          strokeWidth={strokeWidthFor("samana")}
+          variants={{
+            hover: shouldReduceMotion ? { fillOpacity: 0.3 } : { fillOpacity: 0.3, scale: 1.05 },
+          }}
+          style={{ transformOrigin: "392px 97px" }}
+        />
+      </motion.g>
 
       {/* Tenares region */}
       <motion.path

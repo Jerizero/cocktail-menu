@@ -92,10 +92,10 @@ describe("FlavorScatter", () => {
     for (const line of desktopLines) expect(line).toHaveAttribute("stroke", "var(--chart-grid)");
     const desktopDotTexts = Array.from(desktopContainer.querySelectorAll('svg g[role="button"] text'));
     expect(desktopDotTexts).toHaveLength(0);
-    const desktopUnselectedDots = Array.from(desktopContainer.querySelectorAll('svg g[role="button"][aria-pressed="false"] circle'));
+    const desktopUnselectedDots = Array.from(desktopContainer.querySelectorAll('svg g[role="button"][aria-pressed="false"] [data-shape]'));
     expect(desktopUnselectedDots.length).toBeGreaterThan(0);
-    for (const circle of desktopUnselectedDots) {
-      expect(circle).toHaveAttribute("fill-opacity", String(SCATTER_UNSELECTED_OPACITY));
+    for (const marker of desktopUnselectedDots) {
+      expect(marker).toHaveAttribute("fill-opacity", String(SCATTER_UNSELECTED_OPACITY));
     }
     const desktopTexts = Array.from(desktopContainer.querySelectorAll("svg text"));
     expect(desktopTexts.length).toBeGreaterThan(0);
@@ -107,12 +107,12 @@ describe("FlavorScatter", () => {
     const mobileLines = Array.from(mobileContainer.querySelectorAll("svg > g > line"));
     expect(mobileLines.length).toBeGreaterThanOrEqual(2);
     for (const line of mobileLines) expect(line).toHaveAttribute("stroke", "var(--chart-grid)");
-    const mobileUnselectedDots = Array.from(mobileContainer.querySelectorAll('svg g circle[fill-opacity]')).filter(
+    const mobileUnselectedDots = Array.from(mobileContainer.querySelectorAll('svg g [data-shape][fill-opacity]')).filter(
       (c) => c.getAttribute("fill-opacity") !== "1"
     );
     expect(mobileUnselectedDots.length).toBe(drinks.length - 1);
-    for (const circle of mobileUnselectedDots) {
-      expect(circle).toHaveAttribute("fill-opacity", String(SCATTER_UNSELECTED_OPACITY));
+    for (const marker of mobileUnselectedDots) {
+      expect(marker).toHaveAttribute("fill-opacity", String(SCATTER_UNSELECTED_OPACITY));
     }
     const idTexts = Array.from(mobileContainer.querySelectorAll("svg g > text"));
     const selectedLabel = idTexts.find((t) => t.textContent === "1");

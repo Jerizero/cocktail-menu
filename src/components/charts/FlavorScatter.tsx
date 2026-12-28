@@ -305,6 +305,7 @@ const Annotation = ({
 }) => (
   <g>
     <line
+      aria-hidden="true"
       x1={fromX}
       y1={fromY}
       x2={toX}
@@ -315,7 +316,7 @@ const Annotation = ({
       opacity={0.6}
     />
     {/* Arrow tip */}
-    <circle cx={toX} cy={toY} r={2.5} fill="#6E3A12" opacity={0.6} />
+    <circle aria-hidden="true" cx={toX} cy={toY} r={2.5} fill="#6E3A12" opacity={0.6} />
     <text
       x={fromX}
       y={fromY - 6}

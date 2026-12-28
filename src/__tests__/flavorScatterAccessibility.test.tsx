@@ -63,8 +63,11 @@ describe("FlavorScatter accessibility and non-color encoding", () => {
 
     const highestComplexityCallout = screen.getByText(/Highest complexity:\s*\d+\/10/);
     const lightestCallout = screen.getByText("Lightest & most refreshing");
-    expect(highestComplexityCallout.closest('[aria-hidden="true"]')).toBeNull();
-    expect(lightestCallout.closest('[aria-hidden="true"]')).toBeNull();
+    for (const callout of [highestComplexityCallout, lightestCallout]) {
+      expect(callout.closest('[aria-hidden="true"]')).toBeNull();
+      expect(callout.parentElement?.querySelector("line")).toHaveAttribute("aria-hidden", "true");
+      expect(callout.parentElement?.querySelector("circle")).toHaveAttribute("aria-hidden", "true");
+    }
   });
 
   it("makes all 15 mobile SVG dots and legend buttons keyboard-operable with aria-pressed", () => {

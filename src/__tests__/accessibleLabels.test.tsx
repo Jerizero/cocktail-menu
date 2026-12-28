@@ -100,20 +100,20 @@ describe("DesktopHeatmap accessible labels", () => {
         (d) => `${d.label} ${drink.dimensions[d.key]}`
       ).join(", ");
 
-      expect(row.tagName.toLowerCase()).toBe("g");
+      expect(row.tagName.toLowerCase()).toBe("button");
       expect(row).not.toHaveAttribute("aria-label");
       expect(row).toHaveAccessibleName(expectedName);
       expect(row).toHaveAccessibleDescription(expectedDesc);
 
       const descId = row.getAttribute("aria-describedby");
       expect(descId).toBeTruthy();
-      const descEl = row.querySelector("desc");
+      const descEl = document.getElementById(descId!);
       expect(descEl).not.toBeNull();
       expect(descEl?.getAttribute("id")).toBe(descId);
       expect(descEl?.textContent).toBe(expectedDesc);
 
-      const hiddenCells = row.querySelectorAll('text[aria-hidden="true"]');
-      expect(hiddenCells).toHaveLength(DIMENSIONS.length);
+      const cells = row.closest("tr")?.querySelectorAll("td");
+      expect(cells).toHaveLength(DIMENSIONS.length);
     });
 
     // Click and keyboard activation

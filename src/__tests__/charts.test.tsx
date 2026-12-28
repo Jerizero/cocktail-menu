@@ -143,13 +143,15 @@ describe("DrinkRadar & DimensionalHeatmap", () => {
 
   it("renders widened DimensionalHeatmap spacing and canonical accented row labels", () => {
     const { container } = render(<DimensionalHeatmap />);
-    const svg = container.querySelector("svg");
-    expect(svg).toHaveClass("max-w-[780px]");
-    const viewBoxWidth = Number(svg?.getAttribute("viewBox")?.split(" ")[2]);
-    const headerXs = DIMENSIONS.map((d) => Number(screen.getByText(d.label).getAttribute("x")));
-    const colSteps = headerXs.slice(1).map((x, i) => x - headerXs[i]);
-    for (const step of colSteps) expect(step).toBeGreaterThanOrEqual(76);
-    expect(viewBoxWidth).toBeGreaterThanOrEqual(DIMENSIONS.length * colSteps[0] + 116);
+    const group = container.querySelector('[role="group"]');
+    expect(group).toHaveClass("max-w-[780px]");
+    const table = screen.getByRole("table");
+    const colHeaders = Array.from(table.querySelectorAll('thead th[scope="col"]'));
+    expect(colHeaders).toHaveLength(DIMENSIONS.length + 1);
+    expect(colHeaders[0]).toHaveClass("w-[116px]");
+    for (const d of DIMENSIONS) {
+      expect(screen.getByText(d.label)).toBeInTheDocument();
+    }
     for (const drink of drinks) {
       expect(screen.getByText(getShortName(drink))).toBeInTheDocument();
     }

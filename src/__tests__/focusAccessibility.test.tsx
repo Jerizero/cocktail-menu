@@ -113,28 +113,28 @@ describe("FlavorScatter keyboard focus parity", () => {
 });
 
 describe("DimensionalHeatmap keyboard focus parity", () => {
-  it("renders a row highlight and 2px #6E3A12 perimeter stroke on row focus", () => {
+  it("renders a row highlight and 2px #6E3A12 perimeter outline on row focus", () => {
     const { getAllByRole } = render(<DimensionalHeatmap onSelectDrink={vi.fn()} />);
-    const rows = getAllByRole("button");
-    expect(rows.length).toBe(drinks.length);
+    const rowButtons = getAllByRole("button");
+    expect(rowButtons.length).toBe(drinks.length);
+    expectCleanFocusClasses(rowButtons);
 
-    const strokeSelector = 'rect[fill="none"][stroke="#6E3A12"]';
-    const firstRow = rows[0];
-    expect(firstRow.querySelector(strokeSelector)).toBeNull();
+    const firstButton = rowButtons[0];
+    const firstRow = firstButton.closest("tr");
+    expect(firstRow).not.toBeNull();
+    expect(firstRow?.style.outline).toBe("");
+    expect(firstRow?.style.backgroundColor).toBe("transparent");
+    expect(firstButton.style.color).toBe("rgb(110, 58, 18)");
 
-    fireEvent.focus(firstRow);
-    const perimeter = firstRow.querySelector(strokeSelector);
-    expect(perimeter).not.toBeNull();
-    expect(perimeter).toHaveAttribute("stroke-width", "2");
+    fireEvent.focus(firstButton);
+    expect(firstRow?.style.outline).toMatch(/^2px solid (#6E3A12|rgb\(110, 58, 18\))$/i);
+    expect(firstRow?.style.backgroundColor).toBe("rgba(251, 191, 36, 0.12)");
+    expect(firstButton.style.color).toBe("rgb(140, 67, 16)");
 
-    const rowLabel = firstRow.querySelector("text");
-    expect(firstRow.querySelector('rect[fill="#FBBF24"][x="8"]')).not.toBeNull();
-    expect(rowLabel).toHaveAttribute("fill", "#8C4310");
-
-    fireEvent.blur(firstRow);
-    expect(firstRow.querySelector(strokeSelector)).toBeNull();
-    expect(firstRow.querySelector('rect[fill="#FBBF24"][x="8"]')).toBeNull();
-    expect(rowLabel).toHaveAttribute("fill", "#6E3A12");
+    fireEvent.blur(firstButton);
+    expect(firstRow?.style.outline).toBe("");
+    expect(firstRow?.style.backgroundColor).toBe("transparent");
+    expect(firstButton.style.color).toBe("rgb(110, 58, 18)");
   });
 });
 

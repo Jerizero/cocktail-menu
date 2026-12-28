@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { motion } from "framer-motion";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { DimensionalHeatmap } from "@/components/charts/DimensionalHeatmap";
@@ -9,11 +8,10 @@ import { DrinkIllustration } from "@/components/ui/DrinkIllustration";
 import { drinks } from "@/data/drinks";
 import { DIMENSION_STATS } from "@/lib/chart-data";
 import { useDrinkNavigation } from "@/hooks/useDrinkNavigation";
-import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 const drinkById = (id: number) => drinks.find((d) => d.id === id);
 
-const DIMENSION_NARRATIVES = [
+export const DIMENSION_NARRATIVES = [
   {
     label: "Boozy",
     range: DIMENSION_STATS.boozy.rangeLabel,
@@ -65,7 +63,6 @@ const DIMENSION_NARRATIVES = [
 ];
 
 export const DimensionalSection = () => {
-  const shouldReduceMotion = useReducedMotion();
   const { openDrinkModal } = useDrinkNavigation();
   const [activeDimension, setActiveDimension] = useState<number | null>(null);
   const stepRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -108,7 +105,7 @@ export const DimensionalSection = () => {
   }, []);
 
   return (
-    <SectionWrapper id="dimensions" entrance="none" drift="left">
+    <SectionWrapper id="dimensions" entrance="none">
       <SectionHeading
         title="Dimensional Analysis"
         subtitle="Eight dimensions reveal how 15 drinks create a balanced menu"
@@ -118,50 +115,50 @@ export const DimensionalSection = () => {
       <div className="hidden md:grid md:grid-cols-5 md:gap-12">
         {/* Narrative column (left, 40%) */}
         <div className="col-span-2 space-y-[30vh] pb-[30vh]">
-          {DIMENSION_NARRATIVES.map((step, i) => (
-            <motion.div
-              key={step.label}
-              ref={setStepRef(i)}
-              initial={shouldReduceMotion ? {} : { opacity: 0.3 }}
-              animate={
-                shouldReduceMotion
-                  ? {}
-                  : { opacity: activeDimension === i ? 1 : 0.3 }
-              }
-              transition={{ duration: 0.3 }}
-              className="pt-8"
-            >
-              <p className="font-serif text-xl text-amber font-semibold mb-1">
-                {step.label}
-                <span className="text-text-muted text-sm font-sans font-normal ml-2">
-                  ({step.range})
-                </span>
-              </p>
-              <p className="text-text-secondary leading-relaxed">{step.text}</p>
+          {DIMENSION_NARRATIVES.map((step, i) => {
+            const isActive = activeDimension === i;
+            return (
+              <div
+                key={step.label}
+                ref={setStepRef(i)}
+                className={`pt-8 pb-4 px-4 rounded-card transition-colors duration-200 ${
+                  isActive
+                    ? "bg-cream-dark/50 ring-1 ring-amber/40"
+                    : ""
+                }`}
+              >
+                <p className="font-serif text-card-title text-amber font-semibold mb-1">
+                  {step.label}
+                  <span className="text-text-muted text-sm font-sans font-normal ml-2 tabular-nums">
+                    ({step.range})
+                  </span>
+                </p>
+                <p className="text-text-secondary leading-relaxed">{step.text}</p>
 
-              {/* Drink icon thumbnails */}
-              <div className="flex flex-wrap gap-3 mt-3">
-                {step.drinkIds.map((id) => {
-                  const drink = drinkById(id);
-                  if (!drink) return null;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => openDrinkModal(drink.id)}
-                      aria-label={`View ${drink.name}`}
-                      className="group flex items-center gap-1.5 rounded-md px-1.5 py-1 -mx-1.5 -my-1 text-left transition-colors hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-1 cursor-pointer"
-                    >
-                      <DrinkIllustration visual={drink.visual} size="tiny" />
-                      <span className="text-text-muted group-hover:text-amber-900 text-xs leading-tight max-w-[5.5rem] truncate min-w-0 transition-colors">
-                        {drink.name}
-                      </span>
-                    </button>
-                  );
-                })}
+                {/* Drink icon thumbnails */}
+                <div className="flex flex-wrap gap-3 mt-3">
+                  {step.drinkIds.map((id) => {
+                    const drink = drinkById(id);
+                    if (!drink) return null;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => openDrinkModal(drink.id)}
+                        aria-label={`View ${drink.name}`}
+                        className="group flex items-center gap-1.5 rounded-md px-1.5 py-1 -mx-1.5 -my-1 text-left transition-colors hover:bg-amber-50 cursor-pointer"
+                      >
+                        <DrinkIllustration visual={drink.visual} size="tiny" />
+                        <span className="text-text-muted group-hover:text-amber-900 text-xs leading-tight max-w-[5.5rem] truncate min-w-0 transition-colors">
+                          {drink.name}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </motion.div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Sticky chart column (right, 60%) */}
@@ -188,11 +185,11 @@ export const DimensionalSection = () => {
           {DIMENSION_NARRATIVES.map((step) => (
             <div
               key={step.label}
-              className="border-l-2 border-amber/30 pl-4"
+              className="border-t border-border/60 pt-4 first:border-t-0 first:pt-0"
             >
               <p className="font-serif text-lg text-amber font-semibold mb-1">
                 {step.label}
-                <span className="text-text-muted text-sm font-sans font-normal ml-2">
+                <span className="text-text-muted text-sm font-sans font-normal ml-2 tabular-nums">
                   ({step.range})
                 </span>
               </p>

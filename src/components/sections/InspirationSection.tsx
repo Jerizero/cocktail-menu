@@ -62,7 +62,7 @@ export const InspirationSection = () => {
   ];
 
   return (
-    <SectionWrapper id="inspiration" padding="md">
+    <SectionWrapper id="inspiration" padding="standard">
       <div className="flex flex-wrap items-end justify-between gap-4 mb-8 [&>div]:mb-0">
         <SectionHeading
           title="The Influences"

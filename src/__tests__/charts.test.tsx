@@ -3,9 +3,18 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { drinks } from "@/data/drinks";
 import { DIMENSIONS, SHORT_NAMES, DIMENSION_STATS, getShortName, getDimensionStats, getHighestComplexityDrink, getLightestRefreshingDrink } from "@/lib/chart-data";
 import { DrinkRadar } from "@/components/charts/DrinkRadar";
-import { FlavorScatter, computeLabelPlacements, getPosition, estimateLabelRect } from "@/components/charts/FlavorScatter";
+import {
+  FlavorScatter,
+  SCATTER_UNSELECTED_MOBILE_TEXT,
+  SCATTER_UNSELECTED_OPACITY,
+  computeLabelPlacements,
+  getPosition,
+  estimateLabelRect,
+} from "@/components/charts/FlavorScatter";
 import { DimensionalHeatmap } from "@/components/charts/DimensionalHeatmap";
 import { DimensionalSection } from "@/components/sections/DimensionalSection";
+import { DRMap } from "@/components/ui/DRMap";
+import { SpiritBars } from "@/components/charts/SpiritBars";
 
 const mockOpenDrinkModal = vi.fn();
 let mockIsMobile = false;
@@ -75,12 +84,54 @@ describe("FlavorScatter", () => {
     expect(screen.getByRole("button", { name: /Mabí NA/ })).toHaveTextContent("14");
     expect(Array.from(container.querySelectorAll("svg text")).map((el) => el.textContent)).toEqual(expect.arrayContaining(["15", "14"]));
   });
+
+  it("keeps labels readable on selection and uses --chart-grid for axis lines", () => {
+    const { container: desktopContainer, unmount } = render(<FlavorScatter selectedId={1} />);
+    const desktopLines = Array.from(desktopContainer.querySelectorAll("svg > g > line"));
+    expect(desktopLines.length).toBeGreaterThanOrEqual(2);
+    for (const line of desktopLines) expect(line).toHaveAttribute("stroke", "var(--chart-grid)");
+    const desktopDotTexts = Array.from(desktopContainer.querySelectorAll('svg g[role="button"] text'));
+    expect(desktopDotTexts).toHaveLength(0);
+    const desktopUnselectedDots = Array.from(desktopContainer.querySelectorAll('svg g[role="button"][aria-pressed="false"] [data-shape]'));
+    expect(desktopUnselectedDots.length).toBeGreaterThan(0);
+    for (const marker of desktopUnselectedDots) {
+      expect(marker).toHaveAttribute("fill-opacity", String(SCATTER_UNSELECTED_OPACITY));
+    }
+    const desktopTexts = Array.from(desktopContainer.querySelectorAll("svg text"));
+    expect(desktopTexts.length).toBeGreaterThan(0);
+    expect(desktopTexts.every((t) => t.getAttribute("fill") !== "#FFFBEB")).toBe(true);
+    unmount();
+
+    mockIsMobile = true;
+    const { container: mobileContainer } = render(<FlavorScatter selectedId={1} />);
+    const mobileLines = Array.from(mobileContainer.querySelectorAll("svg > g > line"));
+    expect(mobileLines.length).toBeGreaterThanOrEqual(2);
+    for (const line of mobileLines) expect(line).toHaveAttribute("stroke", "var(--chart-grid)");
+    const mobileUnselectedDots = Array.from(mobileContainer.querySelectorAll('svg g [data-shape][fill-opacity]')).filter(
+      (c) => c.getAttribute("fill-opacity") !== "1"
+    );
+    expect(mobileUnselectedDots.length).toBe(drinks.length - 1);
+    for (const marker of mobileUnselectedDots) {
+      expect(marker).toHaveAttribute("fill-opacity", String(SCATTER_UNSELECTED_OPACITY));
+    }
+    const idTexts = Array.from(mobileContainer.querySelectorAll("svg g > text"));
+    const selectedLabel = idTexts.find((t) => t.textContent === "1");
+    const unselectedLabel = idTexts.find((t) => t.textContent === "2");
+    expect(selectedLabel).toHaveAttribute("fill", "#FFFBEB");
+    expect(unselectedLabel).toHaveAttribute("fill", SCATTER_UNSELECTED_MOBILE_TEXT);
+  });
 });
 
 describe("DrinkRadar & DimensionalHeatmap", () => {
   it("renders 340x340 DrinkRadar with all 8 labels and monotonic score radii clear of axis labels", () => {
     const { container } = render(<DrinkRadar dimensions={{ ...drinks.find((d) => d.id === 1)!.dimensions, sweet: 8 }} color="#C45C26" animate={false} />);
     expect(container.querySelector("svg")).toHaveAttribute("viewBox", "0 0 340 340");
+    for (const poly of Array.from(container.querySelectorAll("svg polygon"))) {
+      expect(poly).toHaveAttribute("stroke", "var(--chart-grid)");
+    }
+    for (const line of Array.from(container.querySelectorAll("svg line"))) {
+      expect(line).toHaveAttribute("stroke", "var(--chart-grid)");
+    }
     for (const d of DIMENSIONS) expect(screen.getByText(d.label)).toBeInTheDocument();
     const [label, score10, score8] = [screen.getByText("Complexity"), screen.getByText("10"), screen.getByText("8")];
     const [lx, ly, sx, sy, s8x, s8y] = [label.getAttribute("x"), label.getAttribute("y"), score10.getAttribute("x"), score10.getAttribute("y"), score8.getAttribute("x"), score8.getAttribute("y")].map(Number);
@@ -88,6 +139,22 @@ describe("DrinkRadar & DimensionalHeatmap", () => {
     expect(Math.hypot(sx - 170, sy - 170)).toBeCloseTo(108, 0);
     expect(Math.hypot(sx - 170, sy - 170)).toBeGreaterThan(Math.hypot(s8x - 170, s8y - 170));
     expect(Math.hypot(lx - sx, ly - sy)).toBeGreaterThan(24);
+  });
+
+  it("renders widened DimensionalHeatmap spacing and canonical accented row labels", () => {
+    const { container } = render(<DimensionalHeatmap />);
+    const group = container.querySelector('[role="group"]');
+    expect(group).toHaveClass("max-w-[780px]");
+    const table = screen.getByRole("table");
+    const colHeaders = Array.from(table.querySelectorAll('thead th[scope="col"]'));
+    expect(colHeaders).toHaveLength(DIMENSIONS.length + 1);
+    expect(colHeaders[0]).toHaveClass("w-[116px]");
+    for (const d of DIMENSIONS) {
+      expect(screen.getByText(d.label)).toBeInTheDocument();
+    }
+    for (const drink of drinks) {
+      expect(screen.getByText(getShortName(drink))).toBeInTheDocument();
+    }
   });
 
   it("uses role=group on mobile heatmap and wires openDrinkModal and computed ranges in DimensionalSection", () => {
@@ -110,5 +177,29 @@ describe("DrinkRadar & DimensionalHeatmap", () => {
     expect(screen.queryByText(/Piña Colada/)).not.toBeInTheDocument();
     fireEvent.click(screen.getAllByRole("button", { name: "Sueño" })[0]);
     expect(mockOpenDrinkModal).toHaveBeenCalledWith(1);
+  });
+});
+
+describe("DRMap", () => {
+  it("places Santo Domingo below the southern coastline stroke (y > 175)", () => {
+    render(<DRMap activeRegion={null} onSelectRegion={vi.fn()} />);
+    expect(Number(screen.getByText("Santo Domingo").getAttribute("y"))).toBeGreaterThan(175);
+  });
+});
+
+describe("SpiritBars", () => {
+  it("displays 13 Drinks and 16 spirit uses on separate lines without a middle dot", () => {
+    render(<SpiritBars />);
+    const drinksLabel = screen.getByText("13 Drinks");
+    const usesLabel = screen.getByText("16 spirit uses");
+    expect(drinksLabel).toBeInTheDocument();
+    expect(usesLabel).toBeInTheDocument();
+    expect(Number(usesLabel.getAttribute("y"))).toBeGreaterThan(Number(drinksLabel.getAttribute("y")));
+    expect(screen.queryByText(/16 Drinks/)).not.toBeInTheDocument();
+    const centerGroup = screen.getByTestId("spirit-donut-center");
+    const centerTexts = Array.from(centerGroup.querySelectorAll("text")).map((el) => el.textContent?.trim() ?? "");
+    expect(centerTexts).toEqual(["10", "Spirits", "13 Drinks", "16 spirit uses"]);
+    expect(drinksLabel.textContent).not.toContain("·");
+    expect(usesLabel.textContent).not.toContain("·");
   });
 });

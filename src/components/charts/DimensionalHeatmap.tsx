@@ -22,7 +22,9 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
   const idPrefix = useId();
   const shouldReduceMotion = useReducedMotion();
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
+  const [focusedRow, setFocusedRow] = useState<number | null>(null);
   const [hoveredCol, setHoveredCol] = useState<number | null>(null);
+  const [focusedCol, setFocusedCol] = useState<number | null>(null);
   const isDimensionInteractive = Boolean(onSelectDimension);
 
   const handleRowClick = useCallback(
@@ -40,26 +42,28 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
   const captionText = `Heatmap of dimensional scores for ${drinks.length} cocktails across ${DIMENSIONS.length} flavor dimensions: ${DIMENSIONS.map((d) => d.label).join(", ")}. Scores range from 0 to 10.`;
 
   return (
-    <div className="w-full max-w-[700px]" role="group">
+    <div className="w-full max-w-[780px]" role="group">
       <table className="w-full border-separate border-spacing-[2px] table-fixed">
         <caption className="sr-only">{captionText}</caption>
         <thead>
           <tr>
-            <th scope="col" className="w-[92px] py-2 px-1 text-left">
+            <th scope="col" className="w-[116px] py-2 px-1 text-left">
               <span className="sr-only">Cocktail</span>
             </th>
             {DIMENSIONS.map((dim, colIdx) => {
               const isActive = activeDimension === colIdx;
               const isColHovered = hoveredCol === colIdx;
-              const isDimmed = activeDimension != null && !isActive && !isColHovered;
+              const isColFocused = focusedCol === colIdx;
+              const isColActive = isColHovered || isColFocused;
+              const isDimmed = activeDimension != null && !isActive && !isColActive;
               return (
                 <th
                   key={dim.key}
                   scope="col"
                   aria-label={dim.label}
-                  className="py-1.5 px-0 text-center text-[10.5px] font-semibold leading-tight"
+                  className="py-1.5 px-0 text-center text-[11px] font-semibold leading-tight"
                   style={{
-                    color: isActive || isColHovered ? "#8C4310" : "#6E3A12",
+                    color: isActive || isColActive ? "#8C4310" : "#6E3A12",
                     opacity: isDimmed ? 0.4 : 1,
                     transition: shouldReduceMotion
                       ? "none"
@@ -74,18 +78,20 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
                       onClick={() => handleColClick(colIdx)}
                       onMouseEnter={() => setHoveredCol(colIdx)}
                       onMouseLeave={() => setHoveredCol(null)}
+                      onFocus={() => setFocusedCol(colIdx)}
+                      onBlur={() => setFocusedCol((p) => (p === colIdx ? null : p))}
                       onKeyDown={(e) => {
                         if (e.key === "Enter" || e.key === " ") {
                           e.preventDefault();
                           handleColClick(colIdx);
                         }
                       }}
-                      className={`w-full py-1 px-0.5 rounded-md border cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#92400E] focus-visible:ring-offset-1${
+                      className={`w-full py-1 px-0.5 rounded-md border cursor-pointer${
                         shouldReduceMotion ? "" : " transition-colors"
                       } ${
                         isActive
                           ? "bg-amber-100/90 border-[#A94E0F]/45"
-                          : isColHovered
+                          : isColActive
                             ? "bg-amber-50 border-transparent"
                             : "bg-transparent border-transparent"
                       }`}
@@ -103,6 +109,8 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
         <tbody>
           {drinks.map((drink, rowIdx) => {
             const isHovered = hoveredRow === rowIdx;
+            const isFocused = focusedRow === rowIdx;
+            const isRowActive = isHovered || isFocused;
             const shortName = getShortName(drink);
             const descId = `${idPrefix}-row-${drink.id}-desc`;
             const rowDescription = getDrinkDimensionsDescription(drink);
@@ -115,7 +123,9 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
                 onClick={onSelectDrink ? () => handleRowClick(drink.id) : undefined}
                 className={onSelectDrink ? "cursor-pointer" : undefined}
                 style={{
-                  backgroundColor: isHovered ? "rgba(251, 191, 36, 0.12)" : "transparent",
+                  backgroundColor: isRowActive ? "rgba(251, 191, 36, 0.12)" : "transparent",
+                  outline: isFocused ? "2px solid #6E3A12" : undefined,
+                  borderRadius: isFocused ? "4px" : undefined,
                   transition: shouldReduceMotion ? "none" : "background-color 150ms ease",
                 }}
               >
@@ -129,6 +139,8 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
                       <button
                         type="button"
                         aria-describedby={descId}
+                        onFocus={() => setFocusedRow(rowIdx)}
+                        onBlur={() => setFocusedRow((p) => (p === rowIdx ? null : p))}
                         onClick={(e) => {
                           e.stopPropagation();
                           handleRowClick(drink.id);
@@ -139,11 +151,11 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
                             handleRowClick(drink.id);
                           }
                         }}
-                        className={`w-full text-left px-1.5 py-1.5 rounded text-[12px] font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#92400E] focus-visible:ring-offset-1${
+                        className={`w-full text-left px-1.5 py-1.5 rounded text-[12px] font-medium cursor-pointer${
                           shouldReduceMotion ? "" : " transition-colors"
                         }`}
                         style={{
-                          color: isHovered ? "#8C4310" : "#6E3A12",
+                          color: isRowActive ? "#8C4310" : "#6E3A12",
                         }}
                       >
                         {shortName}
@@ -156,7 +168,7 @@ const DesktopHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: P
                     <span
                       className="block px-1.5 py-1.5 text-[12px] font-medium"
                       style={{
-                        color: isHovered ? "#8C4310" : "#6E3A12",
+                        color: isRowActive ? "#8C4310" : "#6E3A12",
                       }}
                     >
                       {shortName}
@@ -223,16 +235,16 @@ const MiniBar = ({
       className="flex items-center gap-1.5"
       style={{ opacity: dimmed ? 0.35 : 1 }}
     >
-      <span className="text-[10px] font-semibold text-amber-900 w-16 text-right shrink-0 truncate">
+      <span className="text-caption font-semibold text-amber-900 w-16 text-right shrink-0 truncate">
         {label}
       </span>
-      <div className="relative h-4 flex-1 rounded-sm bg-amber-50 overflow-hidden min-w-0">
+      <div className="relative h-5 flex-1 rounded-sm bg-amber-50 overflow-hidden min-w-0">
         <div
           className={`absolute inset-y-0 left-0 rounded-sm${shouldReduceMotion ? "" : " transition-all duration-300"}`}
           style={{ width: `${widthPct}%`, backgroundColor: bgColor }}
         />
         <span
-          className="absolute inset-0 flex items-center justify-center text-[10px] font-bold tabular-nums"
+          className="absolute inset-0 flex items-center justify-center text-caption font-bold tabular-nums"
           style={{ color: value >= 5 ? textColor : "#6E3A12" }}
         >
           {value}
@@ -274,7 +286,7 @@ const MobileHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: Pr
                 onClick={() => onSelectDimension(idx === null || isActive ? null : idx)}
                 className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs border${
                   shouldReduceMotion ? "" : " transition-colors"
-                } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-1 cursor-pointer ${
+                } cursor-pointer ${
                   isActive
                     ? "bg-amber border-amber text-cream font-semibold shadow-sm"
                     : "bg-amber-50/80 border-amber-200/80 text-warm-brown font-medium hover:bg-amber-100/70"
@@ -292,7 +304,7 @@ const MobileHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: Pr
           const cardContent = (
             <>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[13px] font-semibold text-amber-900">
+                <span className="text-body-sm font-semibold text-amber-900">
                   {getShortName(drink)}
                 </span>
                 {isInteractive && (
@@ -329,14 +341,14 @@ const MobileHeatmap = ({ activeDimension, onSelectDrink, onSelectDimension }: Pr
                   type="button"
                   onClick={() => onSelectDrink?.(drink.id)}
                   aria-label={`${getAriaShortName(drink)}: ${getDrinkDimensionsDescription(drink)}`}
-                  className={`w-full text-left p-3 rounded-lg bg-amber-50/50 border border-amber-100 hover:bg-amber-100/60 active:bg-amber-100${
+                  className={`w-full text-left p-3 rounded-card bg-amber-50/50 border border-amber-100 hover:bg-amber-100/60 active:bg-amber-100${
                     shouldReduceMotion ? "" : " transition-colors"
-                  } cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#92400E] focus-visible:ring-offset-2`}
+                  } cursor-pointer`}
                 >
                   {cardContent}
                 </button>
               ) : (
-                <div className="w-full text-left p-3 rounded-lg bg-amber-50/50 border border-amber-100">
+                <div className="w-full text-left p-3 rounded-card bg-amber-50/50 border border-amber-100">
                   {cardContent}
                 </div>
               )}

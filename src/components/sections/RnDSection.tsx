@@ -2,8 +2,11 @@
 
 import { useMemo } from "react";
 import { motion } from "framer-motion";
+import { ArrowRight } from "@/components/ui/Icons";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Subheading } from "@/components/ui/Subheading";
+import { surfaceCardClasses } from "@/components/ui/SurfaceCard";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { drinks } from "@/data/drinks";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -33,7 +36,7 @@ export const RnDSection = () => {
   }, []);
 
   return (
-    <SectionWrapper id="rnd" drift="left">
+    <SectionWrapper id="rnd">
       <SectionHeading
         title="R&D Lab"
         subtitle="Where each drink stands in development"
@@ -41,9 +44,7 @@ export const RnDSection = () => {
 
       {/* Status Tracker */}
       <div className="mb-16">
-        <h3 className="font-serif text-xl text-text-primary mb-6">
-          Menu Status
-        </h3>
+        <Subheading tier="section" className="mb-6">Menu Status</Subheading>
 
         <div className="space-y-8">
           {STATUS_ORDER.map((status) => {
@@ -65,14 +66,15 @@ export const RnDSection = () => {
                       whileInView={{ opacity: 1 }}
                       viewport={{ once: true }}
                       transition={{ duration: 0.3 }}
-                      className="bg-cream-dark border border-border rounded-lg px-4 py-3 h-full flex flex-col"
+                      className={surfaceCardClasses({ tone: "cream", padding: "compact", className: "h-full flex flex-col" })}
                     >
                       <button
                         type="button"
                         onClick={() => openDrinkModal(drink.id)}
-                        className="font-serif text-text-primary text-sm hover:text-amber transition-colors text-left cursor-pointer"
+                        className="inline-flex items-center gap-1.5 font-serif text-text-primary text-sm hover:text-amber transition-colors text-left cursor-pointer"
                       >
-                        {drink.name} →
+                        <span>{drink.name}</span>
+                        <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                       </button>
                       <p className="text-text-muted text-xs mt-0.5">
                         {drink.subtitle}
@@ -85,7 +87,7 @@ export const RnDSection = () => {
                             </p>
                           )}
                           {drink.openQuestions && (
-                            <p className="text-amber/80 text-xs leading-relaxed">
+                            <p className="text-amber text-xs leading-relaxed">
                               Open: {drink.openQuestions}
                             </p>
                           )}

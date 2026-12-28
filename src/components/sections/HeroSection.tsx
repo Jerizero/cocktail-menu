@@ -3,14 +3,12 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { motion, useMotionValue, useScroll, useTransform } from "framer-motion";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { useIsMobile } from "@/hooks/useIsMobile";
 
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 export const HeroSection = () => {
   const shouldReduceMotion = useReducedMotion();
-  const isMobile = useIsMobile();
   const sectionRef = useRef<HTMLDivElement>(null);
   const metricsRef = useRef({ start: 0, height: 0 });
 
@@ -19,7 +17,7 @@ export const HeroSection = () => {
   const { scrollY } = useScroll();
   const scrollYProgress = useMotionValue(0);
 
-  // Content-level collapse transforms — text and spacing compress, blobs stay put
+  // Content-level collapse transforms — text and spacing compress
   const contentScale = useTransform(scrollYProgress, [0, 0.8], [1, 0.82]);
   const contentY = useTransform(scrollYProgress, [0, 0.8], [0, -40]);
   const contentOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
@@ -76,8 +74,9 @@ export const HeroSection = () => {
     <motion.div
       ref={sectionRef}
       id="hero"
+      tabIndex={-1}
       style={shouldReduceMotion ? {} : { marginBottom: heroMargin }}
-      className="relative min-h-[75vh] flex items-center justify-center overflow-hidden px-4"
+      className="relative min-h-[75vh] flex items-center justify-center overflow-hidden px-4 scroll-mt-14 lg:scroll-mt-16 focus:outline-none"
     >
       <motion.div
         style={contentStyle}
@@ -87,7 +86,7 @@ export const HeroSection = () => {
           initial={shouldReduceMotion ? {} : { opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="font-serif text-5xl sm:text-6xl md:text-7xl lg:text-8xl text-text-primary leading-tight"
+          className="font-serif text-display text-text-primary leading-tight"
         >
           <span className="text-amber">El Campo</span>
         </motion.h1>
@@ -100,7 +99,7 @@ export const HeroSection = () => {
             delay: 0.2,
             ease: [0.22, 1, 0.36, 1],
           }}
-          className="font-serif text-2xl sm:text-3xl text-text-secondary/80 tracking-tight"
+          className="font-serif text-subheading text-text-secondary/80 tracking-tight"
         >
           A Dominican Cocktail Bar Concept
         </motion.p>
@@ -126,10 +125,10 @@ export const HeroSection = () => {
           initial={shouldReduceMotion ? {} : { opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.6, delay: 0.6 }}
-          className="flex items-center justify-center gap-8 text-sm text-text-muted"
+          className="flex items-center justify-center gap-5 text-sm text-text-muted"
         >
           <span>R&amp;D Collection</span>
-          <span className="w-1 h-1 rounded-full bg-text-muted" />
+          <span aria-hidden="true" className="h-3.5 w-px bg-border" />
           <span>15 Drinks</span>
         </motion.div>
       </motion.div>
